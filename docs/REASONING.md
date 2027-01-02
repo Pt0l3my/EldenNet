@@ -2193,6 +2193,50 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2175 | 2027-01-01 | What the stand-in game leaves standing hides what the game takes away | FACT | `#engine` `#tests` `#dialogue` |
 | 2176 | 2027-01-01 | A check asks about what is on the screen, not about all that could be there | FACT | `#engine` `#game-ui` `#safety` |
 | 2177 | 2027-01-01 | What the Linux checks leave for the day of a package | METHOD | `#engine` `#build` `#release` |
+| 2178 | 2027-01-01 | Single questions hide what a talk loses | METHOD | `#lore` `#knowledge` `#method` |
+| 2179 | 2027-01-01 | A question of small words alone is about what was just told | FACT | `#lore` `#knowledge` |
+| 2180 | 2027-01-01 | A land that the talk has named is at hand | FACT | `#lore` `#knowledge` |
+| 2181 | 2027-01-01 | A plural rule that cuts "es" off any word joins strangers | FACT | `#lore` `#knowledge` |
+| 2182 | 2027-01-01 | A name is read whole for as long as its line counts | FACT | `#lore` `#knowledge` |
+| 2183 | 2027-01-01 | What is asked now goes before what was said earlier | FACT | `#lore` `#knowledge` |
+| 2184 | 2027-01-01 | A caller that can't wait asks, and hears later; what begins in between belongs to the other | METHOD | `#engine` `#performance` `#memory-writes` `#dialogue` |
+| 2185 | 2027-01-01 | One wrong exit code in 91 runs isn't the console's writer | FACT | `#engine` `#launcher` `#tests` |
+| 2186 | 2027-01-01 | Two numbers read one after the other can fit together and still be wrong | METHOD | `#engine` `#reader` `#dialogue` `#tests` |
+| 2187 | 2027-01-01 | What a speaker compares a thing with is no subject | FACT | `#lore` `#knowledge` |
+| 2188 | 2027-01-01 | A new subject leaves the old one's lines behind | FACT | `#lore` `#knowledge` |
+| 2189 | 2027-01-01 | Leaving the last subject's lines out costs nothing, and saves room more than it mends replies | FACT | `#lore` `#measuring` |
+| 2190 | 2027-01-01 | A player's short question back is understood with the speaker's own last line, and a cue must name its matter | FACT | `#lore` `#prompt` `#measuring` |
+| 2191 | 2027-01-01 | A direction counted from a named land still misleads whoever stands beyond it | FACT | `#lore` `#knowledge` |
+| 2192 | 2027-01-01 | A name that is not known must lead nowhere | FACT | `#lore` `#knowledge` |
+| 2193 | 2027-01-01 | Every character asked about every title shows what a prompt wrongly denies | METHOD | `#lore` `#measuring` |
+| 2194 | 2027-01-01 | One snapshot looked at twice is one look: a check that waits for a second must ask for another snapshot | FACT | `#reader` `#gal` |
+| 2195 | 2027-01-01 | A rule that takes something out needs a batch of its own of what must stay | METHOD | `#lore` `#measuring` |
+| 2196 | 2027-01-01 | A question that points back may point at one's own past | FACT | `#lore` `#knowledge` |
+| 2197 | 2027-01-01 | Four mends of wording carry to the replies: right 172 of 180 with them, 93 without | FACT | `#lore` `#prompt` `#measuring` |
+| 2198 | 2027-01-01 | A search phrase needs small talk made of its own words | METHOD | `#lore` `#measuring` |
+| 2199 | 2027-01-01 | What was pressed for the player in their own round: every key right, and the record didn't see it | FACT | `#engine` `#dialogue` `#reader` |
+| 2200 | 2027-01-01 | People turned by their own words stay turned as long as something else holds the talk open | FACT | `#engine` `#memory-writes` `#dialogue` |
+| 2201 | 2027-01-01 | A hold of the mouse alone leaves the keys with the game | DECIDED | `#engine` `#graceui` `#overlay` |
+| 2202 | 2027-01-01 | Which way a screen in the world faces is the person's, until it has to be read for a purchase | DECIDED | `#engine` `#overlay` |
+| 2203 | 2027-01-01 | What stands before a screen in the world can't be known from the game's picture without two hooks more | FACT | `#graceui` `#overlay` |
+| 2204 | 2027-01-01 | What the player carries is believed as a whole list, or not at all | METHOD | `#engine` `#gal` `#wares` |
+| 2205 | 2027-01-01 | What a player tells of their own past reaches the replies: 99 of 100 right, 49 before | FACT | `#lore` `#prompt` `#measuring` |
+| 2206 | 2027-01-01 | A thing said with its place was taken for the best-known one of its kind | FACT | `#lore` `#search` |
+| 2207 | 2027-01-01 | What the player would sell is asked for in words that wares are asked for too | FACT | `#engine` `#core` `#wares` |
+| 2208 | 2027-01-01 | No sanitizer sees a std::array written past its end inside another object | METHOD | `#engine` `#testing` |
+| 2209 | 2027-01-01 | A head is named to the other sessions only once it was built | METHOD | `#engine` `#process` |
+| 2210 | 2027-01-01 | The Tarnished's outline is thirteen rods, and it is whole or not there | DECIDED | `#engine` `#gal` `#overlay` |
+| 2211 | 2027-01-01 | News that names nobody is taken for the news of whatever was asked about | FACT | `#lore` `#prompt` `#measuring` |
+| 2212 | 2027-01-01 | A rule that knows the game's words by what was shown misses the first ones said | METHOD | `#engine` `#privacy` `#testing` |
+| 2213 | 2027-01-02 | A sale goes by a purchase's steps, but not by its proof, nor by its trust in the page | DECIDED | `#engine` `#talk` `#testing` |
+| 2214 | 2027-01-02 | What prealpha.26 stands on, and two things its round taught | METHOD | `#engine` `#release` `#testing` |
+| 2215 | 2027-01-01 | A line on a death that leaves out who died is taken for any ruler asked about | FACT | `#lore` `#prompt` |
+| 2216 | 2027-01-01 | "Who rules ...?" found the lord of the land at hand, even when it named a castle elsewhere | FACT | `#lore` `#search` |
+| 2217 | 2027-01-02 | Players tell a land by its look, and a search that waits for its name answers with the land at hand | FACT | `#lore` `#search` |
+| 2218 | 2027-01-01 | A bare word for a place means the one the speaker has just spoken of, not the one at hand | FACT | `#lore` `#search` |
+| 2219 | 2027-01-02 | A speaker with one line on a subject gives it as the answer to any question on that subject | FACT | `#lore` `#prompt` |
+| 2220 | 2027-01-02 | A common word finds the place at hand until the question's own land takes it away | FACT | `#lore` |
+| 2221 | 2027-01-02 | A batch written after the mend finds what the mend itself breaks | METHOD | `#lore` `#method` |
 
 ## Entries
 
@@ -30968,6 +31012,11 @@ still names the person or the place.
   arrives. EldenNet's own press of the talk key asks for two looks in a row, and for the number, the words on the screen
   and the right person in the newer one.
 - Not known: whether the key ever did something else while 7000 stood. The recordings hold no keys. Package 78 asks.
+- *Later (2027-01-01, Lodestar 51, round 74; a thing laid down at a merchant's feet):* the number is the act that the key
+  takes. Five presses under 7000 each began a talk, and one under 2000, the picking up of a thing, picked it up: six of
+  six. Where both can be done, the game offers the picking up first, with a second line for changing the act; the player
+  changed it before each of the five. The character at hand stands there under either number, and the sign for the words
+  reads 1 under 7000 alone, in 17 stretches against 20 of 2000. So a press under 7000, in the same look, begins a talk.
 - METHOD, from the same day: a test's stand-in that passes on only the fields of the kinds it knows turns a new kind into
   an empty one. The test of a tap's end read zeros on Windows, where alone it runs, and the fault was the stand-in
   GraceUI's. A stand-in's branch for "anything else" should hand over the whole.
@@ -31243,3 +31292,487 @@ WHY§2149
 - The packer then refused the package, rightly by its own rule: the file that turns people names the trials' file, to
   open nothing beside it. The packer's mend for that was a day old, on the last package's branch alone, which nobody had
   merged back. A package's branch is merged into the next one as soon as the package is out.
+- Later (2027-01-01): the stand-in cases belong to the same list. The chat box had got a new size that morning, and the
+  change had mended the one case that names a width. Five others knew the old size without naming it: in the order of a
+  sheet's rows, in how many names fit the foot, in a line's height. They were red on the day of the package, each by
+  itself and none for a fault. So a change of a default is followed by every case that shows the thing, before it goes
+  into the shared branch; for the chat box that is a dozen cases and about five minutes.
+
+### 2178. Single questions hide what a talk loses
+
+`2027-01-01` · METHOD · `#lore` `#knowledge` `#method` · refs: B79, B232, WHY§2145
+
+- Each check of the library's search since B79 put single questions to it, tens of thousands of them, and they looked
+  well. Put through 72 whole talks, 124 of 353 later turns found nothing: a short question holds nothing to search by,
+  and what it is about stands a turn or two earlier.
+- A search that serves a conversation has to be measured on conversations, with the answers in them, and one batch has
+  to be written before the mend is tried and one after. The answers have to be whole ones: mine had three words as a
+  rule, and hid a fault that Engine Support found by reading.
+
+### 2179. A question of small words alone is about what was just told
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B79, B232
+
+- "Why?" and "Against whom?" point back as "it" does, though no list of pointing words can hold them: what marks them
+  is that every word is a small one, or stood in the speaker's last line. "You" and "he" never count as the speaker's:
+  nearly every line has one, and "How are you?" would keep what was told before.
+- Bare questions keep the lines of the turn before, and the speaker's own notes with them, which had shown only for a
+  line that says "you". With that and the next entry the turns that find nothing fell from 124 to 46 of 353, and in a
+  batch written afterwards from 17 to 6 of 49.
+
+### 2180. A land that the talk has named is at hand
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B140, B220, B232
+
+- Everyday words for what stands in every land ("the gate", "who rules") count only in the land the two stand in. Once
+  another land is named the next question is about that one, and it got this land's gate or a general line instead.
+- So a named land's own everyday words count as well, for as long as its name stands in the lines that the search
+  reads.
+
+### 2181. A plural rule that cuts "es" off any word joins strangers
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B232
+
+- "Runs" and "runes", "wares" and "wars", "notes" and "not" counted as one word each. Of all the words of the content
+  and of some 55,000 questions, 56 pairs were joined by that alone, one of them rightly. "Es" makes a plural after h,
+  o, s, x and z, and is cut nowhere else now.
+
+### 2182. A name is read whole for as long as its line counts
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B155, B228, B233
+
+- The search reads the last three lines of the Tarnished. A name made of everyday words was read as one thing in the
+  newest only, so a question later "a Great Rune" was a rune again and brought the coin. In twelve talks about such
+  things a third of the lines in the later prompts had come in that way.
+
+### 2183. What is asked now goes before what was said earlier
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B208, B233
+
+- A line's score added up what the newest words and the older ones gave it. Three older words beat one new one, so a
+  question on two people brought what had been told of the first. The newest line's own share is compared first now,
+  and the rest decides only among equals.
+
+### 2184. A caller that can't wait asks, and hears later; what begins in between belongs to the other
+
+`2027-01-01` · METHOD · `#engine` `#performance` `#memory-writes` `#dialogue` · refs: O267, O261, WHY§2161,
+docs/proposals/0018-the-games-talk-taken-over.md
+
+- The file that hides the game's own lines had the fault that turning people showed in play: each call from the game's
+  frame waited for the file's own look and write. A row is up to four writes and as many questions to the system, so
+  the first package that hides would have cost more than the turn did. It was found by reading; no case showed it.
+- The mend is the turn's: orders and outcome left under a lock that is held for a copy, every look and write on the
+  file's own thread, the system asked once for the list's whole stretch of memory and four times a second.
+- What changes for the caller is the time in between. Hidden now has two beginnings, asked for and written. What the
+  core plans by is the second alone, and a line that begins between the two is the game's, for nobody can tell which came
+  first. The test for it lets the writes come late, early or never, and compares what is told with what stands in memory.
+- A rule that compares (a changed number is the game's) went on holding, since the same file reads before each write.
+
+### 2185. One wrong exit code in 91 runs isn't the console's writer
+
+`2027-01-01` · FACT · `#engine` `#launcher` `#tests` · refs: WHY§290
+
+- The launcher's case for a game that Steam starts ended once with exit code 0 in place of 14, under Wine with the MinGW
+  build, after the launcher had said `finish exit=14` (Quarry; 90 runs more were right). Nothing of its work was lost.
+- Suspected: the thread that writes the console is detached and leaves while the process ends. Held against a small
+  program of the same form: 8,400 ends with the thread leaving, and 8,000 with it asleep, gave the right code each time.
+  So that isn't it, and the launcher stays as it is. The cause is open; if it comes again, look at what that case alone
+  has, its error window and its look for the game that Steam started.
+- Later, 2027-01-01: found by Quarry, and it is the writer after all, seen from the other side. A thread that ends
+  with 0 just as its process ends can lend it that code as Linux reads it under Wine; asked from Windows' side, as my
+  small program asked, the code is right each time, so no player ever saw a wrong one. Shown by a program of a few
+  lines: 146 wrong of 516, none of 513 once it waits for its threads. The launcher now waits for its writer when that
+  has nothing left (none wrong of 4,201). Any other case that checks an exit code may still meet it, seldom: a red
+  case with exit 0 and a right `finish` line is this.
+
+### 2186. Two numbers read one after the other can fit together and still be wrong
+
+`2027-01-01` · METHOD · `#engine` `#reader` `#dialogue` `#tests` · refs: WHY§2184, O286
+
+- The purchase's code (`goods_pick.hpp`, called by nothing yet) chose a good when its place and its number fitted our
+  list. Quarry noted that the two are read one after the other while the light moves, so that the new place can come
+  with the number before it, and that this shut the buying for no reason.
+- With such looks put into the made-up shop, the random courses found the worse half: where our list had left a good
+  out, each place may hold the number of the one before it. So the false pair fitted, and the good beside the wanted one
+  was chosen (course 82 of 20,000).
+- A check that two readings fit together is no proof that they belong to one moment. What can't be taken back now needs
+  the same pair from two looks at least 60 ms apart; so does an end that shuts the buying for the rest of the run.
+- The stand-in was too kind before: its looks were always of one moment. A made-up game has to read as badly as the real
+  one may.
+- *Later (2027-01-01, Quarry):* two looks are not enough either. With numbers late by a time and not by a look (up to
+  120 ms), 8 of 60,000 courses still chose the good beside the wanted one. A late number is always the one of the place
+  before, so after each step the number must have changed as well as the place: none wrong in 300,000 courses, up to
+  400 ms late. What is known to change is a better sign than a longer wait.
+
+### 2187. What a speaker compares a thing with is no subject
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B234, WHY§2178
+
+- With full answers in place of three-word ones the search took up "not like a dog" and "trust with a dead rat", and
+  gave hounds and vermin for the next question. Comparisons go out of the speaker's own last line before it is
+  searched by, and for "he" and "she" the words before find no beasts and no mere things.
+
+### 2188. A new subject leaves the old one's lines behind
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: V81, V84, B235, V128
+
+- In talks that go from one thing to the next, a sixth of the library lines in the later prompts belonged to the
+  subject before. Where a question names something new, points at nothing and isn't cut short, they go.
+- What the old words found stays if its text speaks of the new thing: "And Marika's?", after a question on Rennala's
+  husband, is answered by a line on Radagon. Judged by reading; V128 asks the models.
+
+### 2189. Leaving the last subject's lines out costs nothing, and saves room more than it mends replies
+
+`2027-01-01` · FACT · `#lore` `#measuring` · refs: B235, V128
+
+- 400 replies by two models, half with the old lines in sight: right 196 and 196, mixed up 1 and 2. Both models keep
+  to the new subject by themselves. Nine of ten prompts are 127 to 382 bytes shorter. In one talk the larger model
+  brought the old subject up again in 10 of 10 replies with its lines, and in none without.
+- The price: a question that leaves its noun out ("And hers?") is taken for a wider one somewhat more often.
+
+### 2190. A player's short question back is understood with the speaker's own last line, and a cue must name its matter
+
+`2027-01-01` · FACT · `#lore` `#prompt` `#measuring` · refs: B232, B237, V127
+
+- "For whom?", "By whom?", "Who?" after what the character has just said: right 168 of 200 with the lines that the
+  speaker's own words find, 89 without, over two models. Two things undid it. A note that begins "Asked what for, you
+  say ..." was taken for the answer to "For whom?" about something else, in nearly every reply.
+- And where the line that answers "Who?" holds no name and the one beside it does, the smaller model gives the
+  neighbour's.
+
+### 2191. A direction counted from a named land still misleads whoever stands beyond it
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: WHY§2104, B237, V125
+
+- "From <land> the way is north beyond the gate" was told as the way, in all eight replies, inside the very place it
+  leads to. A way to a place is for those who haven't reached it; from there on the line says what lies there and what
+  comes after.
+
+### 2192. A name that is not known must lead nowhere
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B236, WHY§1923
+
+- Where a prompt says "You know nothing of this yourself: X", the search still brought what stands next to X in the
+  encyclopedia, and a model joins the two: the prompt had told what it says it doesn't know. Now the sentence and the
+  search ask one function. The names' test had passed for 18 characters on just such a neighbour.
+
+### 2193. Every character asked about every title shows what a prompt wrongly denies
+
+`2027-01-01` · METHOD · `#lore` `#measuring` · refs: B221, B236
+
+- 44 characters by 401 titles, 17,644 questions, no model, 19 seconds. Held against whom each one's own files name, it
+  found a lady who was told that she knew nothing of a man who had served her, and of a creature sworn to her.
+
+### 2194. One snapshot looked at twice is one look: a check that waits for a second must ask for another snapshot
+
+`2027-01-01` · FACT · `#reader` `#gal` · refs: O286, WHY§2186
+
+- Before a line of the game's own list is chosen for the player, three things are held against what the screen shows:
+  which list it is, by its number of lines; where the light stands; that it went where it was sent. Each of them was
+  taken from the first look that had it. Quarry's made-up players showed what comes of that when the game shows a thing
+  a moment late: another line is chosen, with a light 17 to 120 ms late after a turn of the camera, or with a window
+  seen before its last line. Nobody has seen the game do either. The mends wait 100 ms after the light may have moved,
+  and take a window's lines as they are now (test/late-light, test/late-lines).
+- The second mend let "fewer lines than before" count on the second look only, and its test passed. In the program it
+  was no protection: the engine's thread wakes several times between two snapshots, about ten of which come a second,
+  and looks at the same one each time. The test's step had moved the clock and the snapshot together. Now a look counts
+  by the snapshot's own time, and the test wakes five times on one snapshot.
+- So whatever waits for a second look compares the snapshot's time, never the clock or a count of calls. LineTaps and
+  the steps for buying do; OpenQuestion didn't.
+
+### 2195. A rule that takes something out needs a batch of its own of what must stay
+
+`2027-01-01` · METHOD · `#lore` `#measuring` · refs: B234, B238
+
+- The rule that cuts comparisons out of a speaker's own words was measured on talks that had comparisons to cut.
+  Nobody asked what else has the same shape: "It looked like a dragon" speaks of the dragon, and "Nothing is worse
+  than a bear" of the bear.
+- A second reader found it within thirty questions, along with "Why would you?" and a beast called "he".
+
+### 2196. A question that points back may point at one's own past
+
+`2027-01-01` · FACT · `#lore` `#knowledge` · refs: B225, B239
+
+- What a player tells of their own life finds nothing, so that "My mother was a tailor" brings no sewing. Fifty
+  questions of the other kind, "My sister has the scarlet rot. Can it be cured?", found nothing either, in 83 of 300
+  tries.
+- A name of several words stays now, as one of a single word did, and where the question says "it", "they" or "any
+  left", what was told counts as an earlier line does. "He", "she" and "Do you like them?" point at nothing that a
+  character could know.
+
+### 2197. Four mends of wording carry to the replies: right 172 of 180 with them, 93 without
+
+`2027-01-01` · FACT · `#lore` `#prompt` `#measuring` · refs: B237, V129, WHY§2190, WHY§2191
+
+- Two models, nine questions, the lines as they were beside the lines as they are. The cue that names its matter, the
+  name in the line that answers "Who?", "the common runes" and a way told from where the speaker stands all hold.
+- Where a line still spoke of "the lord" without his name, the smaller model put a neighbour's name or a like-sounding
+  one there in 3 of 10 replies.
+
+### 2198. A search phrase needs small talk made of its own words
+
+`2027-01-01` · METHOD · `#lore` `#measuring` · refs: B240
+
+- "Kills me", "my future", "summer" and "banished" each found the right line for the question they were written for.
+  Twenty idle sentences made of the same words showed what else they find: "You kill me with your jokes" brought death
+  and waking.
+- The great batch of single questions then showed that "banished" alone also takes a kind of knight.
+
+### 2199. What was pressed for the player in their own round: every key right, and the record didn't see it
+
+`2027-01-01` · FACT · `#engine` `#dialogue` `#reader` · refs: O286, 0024§11, WHY§2177
+
+- prealpha.25, one sitting with a character made for tests: three ways into the game's own page asked for, all three
+  opened (the list stood after 0.31 s, the line was chosen after 5 to 7 s), and four lines of lists chosen for the
+  player, all four as meant.
+- EldenNet's own record calls each of the four "gone", with 2, 0, 0 and 1 presses counted: the list's window goes away
+  with the choosing press, before the number of the chosen line can be read. So the check for a wrong choice saw
+  nothing. What was right is known from the player alone, until the line's number is waited for a little longer.
+- Later (2027-01-01, Engine Support): waiting longer would not have helped. After our own choosing press the next window
+  is up within one look (LIKELY the shop's page), so the windows' count has gone on, and the number of the chosen line
+  stands until that next window only. By hand "left" and "known" are told, LIKELY because nothing follows at once. A
+  window that goes with the next one up at once is now told in the log as what it is, neither as a line that was missed
+  nor as a proven one (0b2af0800); whether it was the right line, the page that came says, by its kind.
+
+### 2200. People turned by their own words stay turned as long as something else holds the talk open
+
+`2027-01-01` · FACT · `#engine` `#memory-writes` `#dialogue` · refs: O261, WHY§2148, WHY§2161
+
+- The turn was given back at the talk's end, and a chat box that stays open keeps the talk open: one person stood
+  turned for 119 s. What the owner sees is somebody who stares for minutes after their last word.
+- So it hangs on the words alone now: from the first of them, asked or unasked, until ten seconds after the last is
+  off the screen and the voice is still. The chat box turns nobody and holds nobody.
+
+### 2201. A hold of the mouse alone leaves the keys with the game
+
+`2027-01-01` · DECIDED · `#engine` `#graceui` `#overlay` · refs: 0024§11, G54
+
+- To click on the screen beside somebody the player needs the pointer, and while it is up they want to walk on. So the
+  screen asks GraceUI for the mouse alone: keys, hotkeys and the pad stay the game's, and the right button gives the
+  mouse back to the camera for as long as it is held. Goods still take every device, for they are scrolled by keys.
+- With the chat box open there are two panels and one hold. GraceUI moves the same hold from one to the other on a
+  second request, so the input never falls back to the game in between, and ends once. The screen's entries take the
+  box's pointer by a list that the holder names.
+
+### 2202. Which way a screen in the world faces is the person's, until it has to be read for a purchase
+
+`2027-01-01` · DECIDED · `#engine` `#overlay` · refs: 0024§11, O261
+
+- A screen that always faces the camera looks pinned to the glass. It now turns with the player no further than a head
+  does, seventy degrees to either side of where the body looks, and further only for those who can turn round.
+- While goods are in use it faces the player in any case: it holds their keys then, and nobody should have to walk
+  back into view to get them free.
+
+### 2203. What stands before a screen in the world can't be known from the game's picture without two hooks more
+
+`2027-01-01` · FACT · `#graceui` `#overlay` · refs: 0024§11, O65, G54
+
+- GraceUI draws after the game has finished its picture, and the game's depth isn't kept for it by then. Taking it
+  means listening to two more calls of the graphics driver's, which is the owner's to allow (GraceUI's G59).
+- What needs no hook: the Tarnished's own outline, from joints that EldenNet reads beside the camera, as up to sixteen
+  rods with round ends. It covers the case seen most, the player standing between the camera and the screen, and no
+  wall.
+
+### 2204. What the player carries is believed as a whole list, or not at all
+
+`2027-01-01` · METHOD · `#engine` `#gal` `#wares` · refs: O285, O286, 0024§11, WHY§2194
+
+- The list of what the player has (Lodestar's rounds 44 to 47) has a count of its own: how many of its places hold a
+  thing. So the reading proves itself: its head is read before and after, and as many full places must have been met as
+  that count says. A list read at the wrong place, or while the game was changing it, comes to another number, and is
+  told as none, with the reason; it is read anew three seconds later.
+- What is worn is known by the gear's own numbers only. Where two of the player's things have the same number, nobody
+  can say which of them is in the hand, so both count as maybe worn, and what may be worn is never offered for sale.
+- A thing that sells for nothing is left to the player's own hand as well (Quarry): what proves a sale is that the runes
+  rise by the sum, and with a sum of nothing a right sale and none at all look the same.
+- Still leads, held back from a release by the layout: the number that each thing keeps of its own, and which entry of a
+  talk opens the page for selling.
+
+### 2205. What a player tells of their own past reaches the replies: 99 of 100 right, 49 before
+
+`2027-01-01` · FACT · `#lore` `#prompt` `#measuring` · refs: V130, B239, B240
+
+- Two models, ten questions, 400 replies. Five of the questions begin with the player's own past, and five ask for
+  lines that are new or newly found. As shipped 192 of 200 are right and none is wrong; before, 66 were right and 29
+  wrong.
+- Only "How long has the war lasted?" fell short, on one model: "long past" was taken for a length of time. A line
+  that says something is over says "ended".
+
+### 2206. A thing said with its place was taken for the best-known one of its kind
+
+`2027-01-01` · FACT · `#lore` `#search` · refs: B241, B228, B220
+
+- "Castle" alone means the one everybody speaks of, and that is meant. But "the castle in the snow" found it too, in
+  65 of 80 tries with six such phrases. The phrases are now names read whole. A side of the sky stays out of the list:
+  what lies "in the south" depends on where the speaker stands.
+
+### 2207. What the player would sell is asked for in words that wares are asked for too
+
+`2027-01-01` · FACT · `#engine` `#core` `#wares` · refs: O285, O286, 0024§11, WHY§2204
+
+- "Can I sell you something?" opens the player's own things; "What can you offer me?" asks for the other's. My first
+  signs took the second for the first, and "Take your hands off me." as well. Quarry found it by trying both versions
+  on the same lines before any package.
+- So each sign of selling needs the thing ("this", "my sword") or a plain wish to sell, and a sentence with "no" in it
+  sells nothing. Sixteen lines that don't sell stand in the tests beside those that do.
+
+### 2208. No sanitizer sees a std::array written past its end inside another object
+
+`2027-01-01` · METHOD · `#engine` `#testing` · refs: WHY§2207
+
+- A sixth kind was added to an enum, and a count by kind still had five places: the sixth went into the number behind
+  it. Every suite was green, and neither GCC's nor Clang's sanitizers said anything (Quarry tried it with this fault).
+- The sanitizers' builds now have libstdc++'s own checks as well (`_GLIBCXX_ASSERTIONS`), which stop there. And a count
+  of an enum's kinds stands beside the enum, where an array takes its size from it.
+
+### 2209. A head is named to the other sessions only once it was built
+
+`2027-01-01` · METHOD · `#engine` `#process` · refs: WHY§1076, WHY§2207
+
+- I pushed a merge and named it to three sessions while its build still ran. It didn't compile, Lore lost time finding
+  out why, and two others had begun on it.
+- A holding branch may be pushed at any time. In a message a head stands only with what was built and run on it.
+
+### 2210. The Tarnished's outline is thirteen rods, and it is whole or not there
+
+`2027-01-01` · DECIDED · `#engine` `#gal` `#overlay` · refs: 0024§11, O285, WHY§2203, WHY§2063
+
+- From the joints of the common body (Lodestar's 677 looks, each length within 10 mm): head, chest, pelvis, shoulders,
+  hips, arms and legs, each a rod with round ends and a radius of our own for a body with its clothes.
+- Every rod is held to the lengths it can have and to a place near the feet, and one that fails takes the outline with
+  it: a half body would cut holes into the screen that nobody could explain. The log counts how each look ended.
+- The foot's own joint isn't certain, so the leg goes on past the calf by the length that is missing.
+- It is read in the same moment as the camera and the heads, and only while the screen beside somebody is up.
+
+### 2211. News that names nobody is taken for the news of whatever was asked about
+
+`2027-01-01` · FACT · `#lore` `#prompt` `#measuring` · refs: V131, B242, B241
+
+- Ten questions on the later lands, two models, 400 replies. Right went from 43 to 77 of 100 on one model and from 49
+  to 71 on the other. What is left comes from one line that everybody hears, on the one who ruled "the castle on the
+  cliffs".
+- Where the search brings nothing, or where nothing it brings says who lives there, the models gave that line as the
+  answer: 31 of 80 replies on other castles. A standing line has to say whose news it is, since it stands beside every
+  question. It now names the place.
+
+### 2212. A rule that knows the game's words by what was shown misses the first ones said
+
+`2027-01-01` · METHOD · `#engine` `#privacy` `#testing` · refs: O285, PAGES§4.9
+
+- The words of an entry on a person's list are the game's, and no file of ours may keep them. The rule went by the list
+  that the talk had shown so far. A talk that begins with a click on the floating screen has shown none yet, so its first
+  line was kept word for word in the journey's database, and a later request quoted it.
+- The case that found it asks the database itself after a run with the mouse. Every other case had opened the chat box
+  first.
+- An entry's words are now known as the game's before the line is taken. For a rule of this kind the test begins with the
+  shortest way to the line, with nothing shown before it.
+- *Later, 2027-01-01:* there was a second way, found by Quarry by reading: an entry that waited for its turn as the talk
+  ended came back in the next box as the player's draft. Joined with what the player typed behind it, it was no longer
+  the entry word for word, and was kept. An entry now waits only as what it is and is gone with its talk. So a rule that
+  compares whole lines holds only where such a line can't be joined with another before it is asked.
+
+### 2213. A sale goes by a purchase's steps, but not by its proof, nor by its trust in the page
+
+`2027-01-02` · DECIDED · `#engine` `#talk` `#testing` · refs: O286, WHY§2199; feat/support 55d4af8a8 (`goods_pick`, `goods_taps`, `own_goods`), test/own-sold 3d89dca6e (`sale`)
+
+- One piece of a thing of the player's own is sold from our screen by the same steps as a good is bought: to its place by
+  single presses, two looks that agree, the choice, the box that asks how many, and out. Nothing calls it yet, and no
+  package holds it.
+- **The proof is another one.** A purchase is known by its price, for nothing else takes runes while a shop is open. Runes
+  come from elsewhere too, so a sale is known by the list of what the player carries: one piece fewer of it, and less of
+  nothing else. That list is read with the page already up, before anything is chosen, and again from the press on that
+  sells. No list, no choice.
+- **The trust is each page's own.** That the light goes where we think is shown once in a run, without choosing. Shown on
+  the page for buying it says nothing of the page for selling, whose sorts each begin a row and leave empty places (round
+  74). A page found in another order shuts itself alone; a wrong thing bought or sold shuts both.
+- **An empty place has to be told as one.** Our side takes "nothing stands here" (0) and "it couldn't be read" (no number)
+  for two things, and on the second it presses nothing. Whether the game tells them apart is for package 79. Until then
+  also open: whether the page's count holds the empty places; either count is taken.
+- **Nothing is begun while one thing of that page is unknown to us**, for one thing more can push all behind it on by a
+  row. On the buying page a good left out moves the rest by one place, which is allowed for.
+- 36 deliberate faults were put in, one at a time: 32 are caught, and the four others change nothing that can come about.
+- Later (2027-01-02, Quarry, feat/support ba33c09ab): two faults found by reading. From an empty place to a thing the
+  place may come before the number, and an old 0 was taken for another order, which shuts selling; each place's own
+  number is known there, so the old one is told by that. And a wrong or a short sale with the player's hand after the
+  choice shut nothing; the list proves that something went wrong, so it shuts now. A purchase keeps its rule: a player who
+  takes more pieces in the game's box pays another sum rightly.
+
+### 2214. What prealpha.26 stands on, and two things its round taught
+
+`2027-01-02` · METHOD · `#engine` `#release` `#testing` · refs: WHY§2209, WHY§2212, O261, O285, O286
+
+- Engine 286a0565f with GraceUI 0.2.203 (fd5c43ed2). GCC: all 139 tests and the eval's 1,409; MinGW 107 of 107; the
+  cases with GraceUI and those on the package's own files as the handover of 1 January tells.
+- The stand-in game draws 540 lines, and GraceUI's new smaller face makes the words there thinner than the measure that
+  asked for a bright pixel: nine cases failed on words that stood in the picture. A measure of ink goes with the size of
+  the letters, so a new face means a look at the picture before a look at the code.
+- People who walk round the player in the stand-in game have the screen out of sight by the time of a click. The case
+  lets them stand still first. In play the same holds: nobody sees the screen from behind somebody who sits, and a
+  merchant's goods go away after two seconds unseen.
+
+### 2215. A line on a death that leaves out who died is taken for any ruler asked about
+
+`2027-01-01` · FACT · `#lore` `#prompt` · refs: V132, V131, WHY§2211
+
+- Since B242 the news names the castle whose lord is dead. That kept it out of questions on the castle in the snow,
+  but not out of those on a castle in a marsh or on the king: 27 of 50 such replies on A and 17 of 50 on D still gave
+  it. A place alone isn't enough, since "the one who ruled" fits every ruler.
+- V133 tries the lord's name, and a heading that says the line is news.
+
+### 2216. "Who rules ...?" found the lord of the land at hand, even when it named a castle elsewhere
+
+`2027-01-01` · FACT · `#lore` `#search` · refs: B245, B241, B232
+
+- Words that stand for the land at hand, such as "who rules" and "the gate", are left out once the talk names another
+  land. A place told by its land alone ("the castle in the snow") has no name in it, so they weren't, and four of five
+  speakers were given their own land's lord.
+- Such phrases are listed in `whole_names`; one that is a place of another land now counts as a name.
+
+### 2217. Players tell a land by its look, and a search that waits for its name answers with the land at hand
+
+`2027-01-02` · FACT · `#lore` `#search` · refs: B246, B232, B245
+
+- "What is the village in the snow?" found whichever village stood nearest to the speaker. The library's words for
+  what stands around ("village", "any caves", "merchant") now follow six looks as they follow a land's name: the snow,
+  the plateau, the red land, the peninsula, the mountain, the lake.
+- The harm is in the sentence before the question ("I spent a night in the snow. Who rules this land?"), so the look
+  counts only in the sentence that asks.
+
+### 2218. A bare word for a place means the one the speaker has just spoken of, not the one at hand
+
+`2027-01-01` · FACT · `#lore` `#search` · refs: B243, B140, V131
+
+- "The castle" means the one that stands in the land where the two are (B140). Whoever has just invited the Tarnished
+  to a house elsewhere means that house: fifteen of 23 questions put to such a speaker brought the lines on another
+  house of the same kind, which happens to stand near.
+- The speaker's own standing line tells which is meant, when it holds the place's name. Over 13,450 other questions
+  nothing changes.
+
+### 2219. A speaker with one line on a subject gives it as the answer to any question on that subject
+
+`2027-01-02` · FACT · `#lore` `#prompt` · refs: V133, B247, B182, V95, V94
+
+- Asked who lives in a castle he has no word on, a speaker who had heard of one castle's dead lord gave that lord in
+  60 of 60 replies of two models. Naming the lord, or calling the line news, changed nothing. Where the speaker had a
+  line of their own on the place, the name did help: 2 of 10 became 9 on the smaller model.
+- So the wording of the line isn't the fault. The prompt has to say that the thing asked about is unknown, as it
+  already does for a name nobody knows.
+
+### 2220. A common word finds the place at hand until the question's own land takes it away
+
+`2027-01-02` · FACT · `#lore` · refs: B249, B248, B246, B245, B241, ESR54
+
+- "The fort in the red land" brought up the fort at hand, as "the castle in the red land" did, and the tower, the
+  church, the gate and the bridge in their turn. Each had been mended by a phrase of its own, and the next question
+  showed the next word.
+- The rule goes the other way now: once a question tells a land by its look, no single common word finds a place of
+  any other land, and only a name does. Of 13,450 older questions it changed two.
+
+### 2221. A batch written after the mend finds what the mend itself breaks
+
+`2027-01-02` · METHOD · `#lore` `#method` · refs: B249, B248, B247, B232
+
+- The phrase "in the sky" first stood for the city in the clouds. Of 13,450 older questions it changed one for the
+  worse, which looked like a matter of one land. Twelve new questions, written after the rule, had "What is that bird
+  in the sky?" among them, and that one lost the birds overhead for seven speakers.
+- The phrase now counts only with a castle or a city in front of it.

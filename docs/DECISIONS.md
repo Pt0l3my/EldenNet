@@ -6360,6 +6360,12 @@ to the Tarnished that nobody asked for turns its speaker too, and lets go about 
 stands: the same place in memory alone, only who stands free and at peace, and the switch, which now says People turn
 to you when they speak.
 
+*Later (2027-01-01, the owner after their round with prealpha.25).* "NPCs should turn and track player when they speak,
+both by request or voluntarily. they should also turn back after 10 seconds they are finished talking." So whoever
+speaks to the Tarnished turns to them, asked or unasked, and is given back ten seconds after the last of their words,
+heard or read, and no longer at the talk's end: a chat box that stays open, or is opened, holds nobody. The note of the
+same day above named four seconds for a line nobody asked for; it is ten for both now. All else stands.
+
 **Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
 is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
 never one the game is moving.
@@ -7174,6 +7180,18 @@ the answer, "and not through traditional game UI and menus". The rows' and answe
 so this stays the first question. Pressing the game's keys for the player, and putting the game's own window out of
 sight, are questions of their own.
 
+*Note (2027-01-01, the owner after their round with prealpha.25).* "it seems sell menu does not exist yet in floating
+NPC menu." So the screen is to show what the player has to sell, as it shows what a merchant has: their own things with
+names and pictures, how many, and what each brings. That is a reading of the player's own goods, by the same rules: in
+memory alone, and in a log or a record as counts and nothing else. What of it is sold is O286's.
+
+*Note (2027-01-01, two things found in the same round).* An entry chosen as the first thing of a talk, with no chat box
+open, was kept word for word in the journey's database and in the requests' file, against "in memory alone", in
+prealpha.23 to 25; and so was an entry whose talk ended before its answer, once the player typed on behind it. Both
+files are on the player's own PC. From prealpha.26 on an entry's words are known as the game's before its line is taken.
+And where the player has a voice of their own, an entry they choose is said aloud with it, so its words go to their own
+speech server as every line of theirs does; that stays, for the choice is their line.
+
 ## O286
 
 **May EldenNet answer the game's own list or question for the player?** · *2026-12-28 · Decided by the owner: the choice too, at once*
@@ -7234,6 +7252,11 @@ no write, no call and no hook, tried on a character made for tests, with what ca
 comes with it, the one the game itself shows for talking. First, a button leads into the game's own page, where the player
 buys or sells by hand (prealpha.25). Then, once a reading package has shown what the shop has lit and how its box for the
 number of pieces reads, "Buy" on our screen does the whole purchase, behind a switch of its own. Proposal 0024 §10.
+
+*Note (2027-01-01, the owner after their round with prealpha.25).* Every key pressed for them was the right one, and the
+game's own page opened each time. But "it seems sell menu does not exist yet in floating NPC menu": a button that leads
+into the game's own page for selling isn't what they meant. So selling gets a list on our screen, and then a button that
+sells, by the road that "Buy" will take, behind the same switch and with the same checks. Proposal 0024 §11.
 
 ## O287
 

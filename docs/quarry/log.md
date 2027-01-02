@@ -3695,3 +3695,188 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What the words brought with them (ESQ88):** lists were compared whole, so two that differ in the open entry alone became two once it had words, also where it isn't on the screen. Now only the lines that stand there are compared. That holds
   whichever talks the game has, so no count over its scripts was needed.
 - **A trap on the way:** one kind of count row (kind of offer, kind of question, scripts) looked as if it said how many entries hang on a question. It says how many scripts have both. The reader's own header told; the figure was caught before it went out.
+
+*Later (2027-01-01):* Engine took it (K1470), Support's cases with GraceUI are green on it, and it is in `wip/b41` since f8d744e8b, for the package
+after prealpha.25.
+
+### y1.238 Under Wine a program may be told to have ended with the code of a thread that ended beside it
+
+`2027-01-01` · FACT for the counts, LIKELY for the cause inside Wine · `#method` `#testing` `#launcher` · refs: QY385, QY388; WHY§290; `test/launcher-end`
+
+- **The case:** `launcher-steam-starts-it` was red once: exit code 0, while the launcher's own log had `finish exit=14`. Then green 90 times of 90.
+- **Found** with the cheapest thing that ends the same way, a wrong option, again and again: 8 of 4,558 ended with 0 in place of 2. A case of 12 s gave nothing in 150 runs.
+- **The cause:** the launcher's console is written by a thread that ends with 0 just as the process ends. A program of a few lines with 24 such threads was told wrong in 146 of 516 runs, and in none of 513 when it waited for them first. LIKELY Wine's process
+  ends with the code of whichever thread is the last to go.
+- **Only Linux sees it.** Asked from a program inside Wine (`GetExitCodeProcess`), the code was right in all 590 runs of the same program. So no player was ever told a wrong one. Our tests start Wine from Linux, and each that checks an exit code may
+  fail so, seldom, and for any program with a thread that ends late.
+- **The mend:** the launcher waits for its writer, once that has nothing left: none wrong of 4,201. With a console that takes no lines nobody waits, as before.
+- **For the next such case:** a control that does nothing but end tells soon whose fault it is. And a seldom thing is looked for with a short program in a loop, not with the long case.
+
+### y1.239 A page's place and its number may not come together: after a step both must have changed
+
+`2027-01-01` · FACT for the trials, SPECULATION for the game · `#method` `#menus` · refs: O286; docs/ops/spikes/2026-12-28-a-key-for-the-player.md §11; QY386, ESQ93, QY388; `test/page-number`
+
+- **What was read:** `goods_pick`, Support's pure code that leads the light to a good on the game's page and chooses it there. Nothing calls it yet, and nothing of it is in a package.
+- **First reading (QY386):** five holes, four of them shown by a trial, all mended by Support the same evening.
+- **Second reading, with a made-up shop of my own:** the number of the lit thing may come later than its place. Two looks 60 ms apart were to tell, and one frame can last longer than that. With numbers up to 120 ms late 8 of 60,000 rounds chose the good beside
+  the wanted one, where a good that we leave out had made the false pair fit, and 2,242 shut buying for the run. Whether the game's number is ever late, nobody has seen.
+- **No clock is needed:** the late number is always the one of the place before. So while it is that one, and stands on the page once, the light is still on its way. None wrong and none shut in 300,000 rounds, with numbers up to 400 ms late.
+- **Two made-up shops found different things.** Support's had looks with a false pair, mine had numbers late by a time. Whoever writes the code also writes what they thought of into its shop; a second one by somebody else is cheap.
+
+### y1.240 After the camera was turned, the first look may still show the light where it was
+
+`2027-01-01` · FACT for the trials, SPECULATION for the game · `#method` `#menus` · refs: O286; GraceUI's D540; QY389; y1.239; `test/late-light`
+
+- **What was read:** the picker that answers the game's own list for the player (`line_pick`, `line_taps`), in the package the owner plays since prealpha.25; with the method of y1.239, a light that the game shows later than it moved.
+- **The hole:** while the player turns the camera under our box, the mouse moves the light too. When the turn is over the picker believed the first look. With a light shown 17 ms late another line was chosen in 35 of 30,000 made-up rounds, 33 ms: 229,
+  66 ms: 1,076, 120 ms: 3,261. With a light that is never late: none. Whether the game's ever is, nobody knows; LIKELY a frame at most.
+- **Without a turn** none was wrong up to 33 ms, and none at 120 ms as long as the word on each tap is true. A tap that is said never to have arrived, though it did, gave 24 wrong of 10,000 at 66 ms.
+- **The mend:** a look counts from 100 ms after a turn or after such a tap, and from 50 ms after the mouse was held back for the choice. None wrong up to 100 ms. Past it, it goes wrong again (44 of 10,000 at 120 ms).
+- **Its price:** whoever turns the camera without end chooses by hand more often. Of those who turn it now and then, 2,264 of 2,310 still got their line.
+- **A lesson on the way:** the message to the others said at first that nothing goes wrong without a turn. That had been thought, not measured, and the trial showed the case with the untrue word.
+
+### y1.241 The lines of a talk's window were counted at its first look alone
+
+`2027-01-01` · FACT for the trials, SPECULATION for the game · `#method` `#menus` `#talk` · refs: O285, O286; y1.237, y1.240; QY390; `test/late-lines`
+
+- **The hole:** which list of a talk stands on the screen is told by the number of its lines (`open_question`), and that number was taken at the window's first look and kept. Should the game put the window up before all its lines are in it, a list is told with
+  too few. That matters most where an entry in the middle hangs on something unknown: with as many lines as are sure it counts as not there, each entry below it is told one place too high, and the line chosen for the player would be the one above.
+- **Shown** with the made-up talks that the code's own test plays: with one window in four seen before its last line, 914 that were told as certain weren't what stood there. Without that, none.
+- **Whether the game does so** nobody has seen. In two rounds of the owner's all thirteen windows of the first merchant had their five lines at once. A number of none counts as no window, so the worst case there is, a number that is still 0, was safe already.
+- **The mend:** more lines than before, or a kind that can be read only now, are believed at once, and what was told is looked for anew. Fewer are believed on the second look: a window that is just going may lose its lines before its choice is read, and
+  what was told of it says which choice that was. With it all 28,789 told are right, and as many as before: 21,050 of them to choose from, 5,074 entries by the number of lines alone.
+- **A gain beside it:** a window whose kind could not be read at the first look could never be chosen from, as long as it stood. Now it can once the kind is read.
+
+*Later (2027-01-01):* Support took it and mended a gap in it (ESQ96, dff095c01): the thread that looks wakes several times between two snapshots and was shown the same one each time, so "the second look" came some milliseconds after the first with nothing new
+in it. Only another snapshot counts as another look now. And the other half of the same hole, which Support saw and I had begun on: the core told the shell a line's place, and the shell took the number of lines from the newest snapshot. Should the window have
+changed in between, the place was the old list's and the number the new one's. `ChosenAnswer` names both now, and a place told of a window with another number of lines is refused.
+
+### y1.242 What a thing sells for stands LIKELY in its own row, and a shop can test it without a sale
+
+`2027-01-01` · LIKELY for the places, FACT for the public figures and the trials, SPECULATION where said · `#devkit` `#wares` `#method` · refs: K1497; QY391, QY392, ESQ98; O285, O286; `test/sell-value`
+
+- **The wish** (the owner, relayed with K1497): their own goods on EldenNet's screen as the trader's are, to sell from there. Mine of it: what a thing sells for, and whether anybody takes it.
+- **The places** are leads from memory, as those of the order within a kind were, three of which have since held in play: goods 0x14, weapons and armour 0x20, talismans 0x18, ashes 0x20 (the least sure). Below 0 LIKELY means that nobody takes it.
+- **Public figures to hold them against** (eldenring.wiki.fextralife.com, read 2027-01-01): a longsword costs 1,000 runes and sells for 100, a shield likewise, an upgrade stone costs 200 and sells for 100; a rune that is worth 200 sells for 200. The pages
+  name one sum for each weapon and say nothing of upgrades, nor of what can't be sold.
+- **Two checks that need nobody's help**, in the log as counts alone. Of a kind's rows: a sum for a good part of them or the mark for none, mostly round, and the same few sums over and over, as no number that names a thing is. Of a shop's goods: none paid for in
+  runes sells for more than it costs, or the game would give runes without end.
+- **What they don't show** is that the sum is the one given. A sale does: the runes held rise by it, and by nothing else.
+- **An upgraded weapon** has no row of its own, so what it brings isn't known, and none is told. SPECULATION: the same as a plain one. (A search of public pages on 2027-01-01 found none that says either.)
+- **The player's own things** aren't in a shop's rows. So the game's thread can be asked now what things are by their kind and number alone, 32 at once: name, picture's number, tab, place in the order and sum. What the player carries, Lodestar looks for.
+- *Later, 2027-01-01 (more public figures, for the count's rule):* talismans sell for 100, 500, 1,000 and 2,000, each better one for more than the one before; armour for 100 or 200. So both kinds have more than one sum, which the rule asks for, and it can say yes to each.
+
+### y1.243 The talismans' order does hold: a rule made for many of a sort said no where few are
+
+`2027-01-01` · FACT for the counts in play and the trials, LIKELY for the place · `#devkit` `#wares` `#method` · refs: K1497, K1498; QY391; O285; `test/sell-value`
+
+- **The case:** in the owner's round the orders of goods, weapons and armour held by the count, and the talismans' didn't: 79 rows of 73 sorts in 73 stretches, where chance would give 79. The log's `holds=0` was read as "there is none for them yet".
+- **Read again:** a talisman and its better ones are one sort, so nearly each is a sort of its own. The rule asked for 16 stretches fewer than chance gives, and here there are six at most to win. All six were won: each of the few that belong together stands beside
+  its own. By chance that happens less than once in fifty million times (six pairs of two: only every second row was looked at, so none has three). And 30 neighbours stand the other way round than in the table, so it isn't the table's order either.
+- **The mend:** where each sort is in one stretch, the rule asks how likely chance would be to do that, and takes less than one in ten million as proof. None of 600,000 tables made by chance passed.
+- **The lesson:** a count that can't say yes says nothing with its no. Each such rule should tell a third thing, or be tried on every shape of table that it will meet.
+
+### y1.244 One look without the game's offer isn't "no talk here": two places that took it for that
+
+`2027-01-01` · FACT for the code and its tests, SPECULATION for whether it ever happened in play · `#devkit` `#talk` `#method` · refs: O286; proposal 0024 §6, §10; Lodestar 47; `test/late-offer`
+
+- **What is known:** the game's offer to talk can come and go within a tenth of a second while the player stands still (Lodestar 47). So the shell presses the talk's key only on two looks in a row that have it.
+- **The other way round it wasn't held to.** The core answered "Buy" or "Sell" pressed on a look without the offer with "Step closer" at once, and never asked the shell, which would have waited two seconds for it. And the shell took a call of theirs on such a look for a
+  talk under way: no key was pressed, and the wish ran out after six seconds.
+- **The mend:** the core waits half a second for the offer. Before a tap of ours, the offer must have been gone for 0.3 s with them speaking to count as a talk; after our tap nothing changed.
+- **The rule it follows from:** where a sign is known to flicker, both answers need more than one look, the no as well as the yes. It is the third of its kind within a day (y1.240 for the light, y1.241 for the lines).
+- *Later, the same day:* merged by Engine for prealpha.26. Core and shell pass with GCC and, under Wine, with clang-cl (1,340 and 346). Whether it ever happened in play is still open.
+
+### y1.245 For a sale the thing's number isn't enough, as it is for a purchase
+
+`2027-01-01` · METHOD, with what is from memory marked · `#wares` `#safety` · refs: the spike of 2026-12-28 §11; QY394; Lodestar 89; O286; y1.242
+
+- **A purchase** may go by the lit good's own number, for a trader rarely has one thing twice, and where they do nothing is bought.
+- **In the player's own pack** weapons don't stack. Two entries of one number may differ in the ash on them, or one is worn, and the number says "right" for both. The list that Lodestar found has a handle for each entry: the sale must go by that, or leave alone whatever stands there
+  twice by number.
+- **A wrong sale is worse than a wrong purchase:** LIKELY no trader sells a thing back (from memory). So the first version leaves out what is worn while that isn't certain, weapons made stronger, and what has no sum.
+- **What an upgraded weapon sells for** is to be read off the game's page with it lit alone (Lodestar's package 79): nobody has to lose one to find out.
+
+### y1.246 A list of names that grows by one: what was sized by hand for it, and what the new name means in the player's words
+
+`2027-01-01` · FACT for the code and the trials, METHOD · `#method` `#wares` `#talk` · refs: K1500; QY397, QY398; O285; `test/sell-lead`
+
+- **What was added:** a lead of its own for an entry of a talk's list that opens the page for selling, between two that were there.
+- **The first fault:** the log's counts by lead stood in an array of five, written by hand in another file. The last name, "leave", was the sixth from then on and was counted past the end, into the number behind it. Nothing failed: no test had an entry of that
+  kind, and neither the compiler nor the sanitizers of GCC and clang say anything of a `std::array` indexed past its end (tried with this very case). The standard library's own assertions stop at it (`_GLIBCXX_ASSERTIONS`), and no build of ours had them on.
+- **The mend:** the number of the names stands beside them, the array takes it from there, and a test counts each of them.
+- **Looked for elsewhere:** the other arrays in `src/` and `devkit/` with a size written by hand that a list of names indexes, found by a script that goes by the names alone (so it may miss some). None is too short.
+- **The second fault:** the new wish, to sell something, was asked before the wish for goods, and took lines from it. With a trader who does both, "What can you offer me?" opened the player's own goods, and "Take your hands off me." did too. Both versions of the file tried side by side
+  on forty lines showed it in a minute. The list of lines written by somebody else, which the older rule is held to, had none of them.
+- **The rule:** a new wish is tried with the others' lines as well as its own, where both can be meant. And who adds a name to a list looks for whatever counts that list.
+- *Later, the same day:* Engine Support wrote some forty lines of their own and 15 of them went wrong (ESQ103), among them "I have no runes, can I sell you something?": a "no" anywhere refused the sale. A refusal has to stand beside what it refuses. They are in the tests now
+  (`test/sell-lead`, 57ff698b7; the core's suite 1,342 of 1,342). The older list of somebody else's lines stopped one of my additions in turn: "are you buying this?" asks whether one believes it.
+- *Later, the same day:* all suites built with `_GLIBCXX_ASSERTIONS` (natively, GCC, on feat/support 361de6c29 with wip/b41 45e586edb and the mend): nothing stopped in augur, core, devkit, gal, launcher, llm, overlay, prompt, proto, recall, shell, store and voice. So no other index past an end that a test
+  reaches. The one test that failed was an older expectation (QY400).
+- *Later, the same day:* the tools' suite and the recall sets pass so too. The head named in the line above is 45e586edd; its last letter was written wrong.
+
+### y1.247 Words that no file may take: known by comparing the whole line, so nothing may join them with others
+
+`2027-01-01` · FACT for the code and the test, by reading where marked · `#privacy` `#talk` `#method` · refs: O285; ES290 (ESQ104); QY400; `test/pressed-words`
+
+- **The rule (O285):** the words of an entry of somebody's own list stay in memory. When the player presses one, the journey keeps "(asked for something on their list)" instead, and the log of calls leaves the words out. Both know them by comparing the whole line with the entries that were shown.
+- **Engine Support's find:** an entry pressed on the floating screen begins a talk that has shown no list yet, so it was compared with nothing and kept as the player's own line. Their own stand-in case found it, by looking into the files afterwards.
+- **A second way, tried in a test:** an entry pressed while an answer is still to come waits. When the talk ends first, a waiting line comes back as the draft of the next box. That is right for what the player typed. An entry was then joined with what they typed next, equalled nothing any more,
+  and was kept word for word. Three rarer ways of the same kind by reading: as the box moves to somebody else, behind a pick, and a line given back to the input.
+- **The mend:** an entry waits only as what it is and never becomes a draft. The last talk's entries are known too, for a line may go on to the next partner.
+- **The rule it follows from:** where something is known by equality, whatever joins, cuts or cleans the text between the place that knows it and the place that asks loses it. Each such place is to be looked at, or the thing carries its own mark.
+- *Later, the same day:* the other road to a file is GraceUI, which is handed these words to draw and whose log goes into
+  the log pack. Grace read its code for it (fd5c43ed2, 0.2.203) and says no for all: a refused list is named in the log by
+  the place and the rule, never by its words; the sheet of pictures is in memory; no panel's content goes to the browser
+  or to a file. Our own line in that log holds a count (`en-overlay`, by reading). A full memory dump of the game would
+  hold whatever was in memory; it never leaves the player's PC (O71).
+
+### y1.248 A sale is proved by the list of what is carried, and not by the runes alone
+
+`2027-01-01` · METHOD · `#wares` `#talk` · refs: O286; WHY§2204; round 74; [the draft](2027-01-01-a-sale-in-one-go.md)
+
+- **The draft** says what a sale does otherwise than a purchase (§11 of the plan for the key). Runes fall for nothing but a purchase. They rise for other reasons too, when something dies near by of a wound or by a summoned spirit. So what proves a sale is that the one thing is there with one piece fewer and all else is as it was; the runes only have to be up by the sum or more.
+- **In the first version** only what there are two or more of, one piece for each press, of the kind that the page opens with: no trader gives a thing back.
+- **The page for selling has empty places** (round 74): each sort begins a row of its own, and the light goes to the empty ones too. So the lock that the page for buying has opened says nothing of this one.
+- **Not known:** whether the page keeps an order that the player chose. Then ours leads nowhere, and the first step finds it out.
+- *Later, the same day:* the proof and the places of such a page are built as pure code (`test/own-sold`, 3d89dca6e), held
+  by 20,000 courses by chance in which other things die, are found and move about in the list. Each rule taken out makes a
+  test fail; the first run of that trial showed that one rule had no test.
+
+### y1.249 A count of nothing found says nothing when the thing looked at was never made
+
+`2027-01-01` · METHOD · `#method` `#tests` · refs: QY403
+
+- **What happened:** a wording was to be tried that keeps GCC from a false warning. The command printed how many lines of
+  the compiler's answer said "warning:", and it said 0. The file hadn't compiled at all: its one error isn't a warning. The
+  wording was in a message to a peer already, swept and ready to go.
+- **What found it:** reading the lines around the changed one, which called a function that a pointer doesn't have.
+- **The rule:** a count of faults is told only beside the exit code of what was to be looked at. The same holds for a
+  search that finds nothing in a file that isn't there, and for a suite whose filter matches no test.
+
+### y1.250 A target that nobody builds rots, and a filter that matches nothing says "success"
+
+`2027-01-02` · FACT for the builds, METHOD · `#method` `#tests` · refs: QY406, QY408; `test/fuzz-builds`, `test/sale-late`
+
+- **What was found:** the random-input target for the menu's commands didn't compile on prealpha.26's last head. The
+  function it called left the menu on 25 December, the day the target was written. No round of ours builds these targets,
+  so nobody saw it for a week, and the run over all of them stopped there. It had also never been told of the pages added since 25 December (voices, samples,
+  the search model, packing the logs): it gave them no facts, so each of their commands was refused at the door.
+- **The mend:** it compiles, has the facts, answers what goes to the DLL as the DLL does, and has three seeds that get
+  through. That was looked at by printing the answers to them, and not taken from the run's own word, which says "nothing
+  found" either way. The first minute found nothing.
+- **The rule:** these targets are built and run once on each package's last head, in Quarry's round. And a new page gives
+  its facts to that target in the same commit.
+- **Twice the same day, a good word about nothing:** the test program said "SUCCESS" for a filter with a comma in it,
+  which matched no case. So the number of cases run is read with the word (see y1.249).
+
+### y1.251 From an empty place the old number is a 0 that means something
+
+`2027-01-02` · FACT for the code and the cases, SPECULATION for the game · `#wares` `#talk` · refs: O286; WHY§2213; QY408; `test/sale-late`
+
+- **The steps of a purchase** take the lit thing's number as late when it is still that of the place before, where that
+  number stands on the page once. On the page for selling the empty places all have 0. So on the way down from one of them
+  a number that came late was the thing's number, which fits no order of ours, and selling was shut for that run.
+- **The mend:** to sell, every place's own number is known. The old number at a place that should have another is late.
+- **Beside it:** a wrong or a short sale shuts it also where the player's hand came after the choice.
+- **Not known:** how late the game's number comes, and whether an empty place has one at all. Package 79 reads it.

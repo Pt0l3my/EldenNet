@@ -125,13 +125,21 @@ end the steps that were not gathered by number, with a second run of the job, wh
   character near, five times a second. The report's `felled_rows` then hold a row for each state of each character:
   alive or dead, whom the field names (no one, the player, one near by its kind's number, another), and from when to
   when. A character that lives again has a new row. Their handles are compared in memory and written nowhere.
-- `bodies = true`, in `[seek]` (since package 61; it needs `fields`): ten times a second, characters asked for by their
+- `bodies = true`, in `[seek]` (since package 61; it needs `fields`): about five times a second (round 71), characters asked for by their
   handles through the table's `[chr_sets]`, a lead or not, near or not: the holders of the great foes' bars, the talk's
   speaker, those on the set of the summoned, and whoever reads type 19 in the slots of the place of the fight, or with no
   bar of the place that the nearest stands in. The report tells a row a state (`bodies_rows`: which character, how it
   came to be asked for, found or not, near too, its two numbers, type, team, dead bit, health as none, some or all, the
   looks and times), and how the eight nearest were found by their handles beside the near list (`bodies_near`). No
   handle is written.
+- `bodies_of = [543430010, 533181010]`, in `[seek]` beside `bodies` (from package 78 on): one to eight npc rows. Whoever has
+  one of them, or reads the type of an invader (9), is then looked for in every list the game keeps, whether the list of
+  who is near has them or not: the open field's list of bodies, a stretch of it at each look, and the four small sets.
+  Once met they are asked for at every look, in rows of `bodies_rows` of their own (how: 6), and so is whoever the player
+  locks on to (how: 7), by the lock alone. `bodies_sets` has the number of the set that each character's handle names, by
+  the character's number in those rows. The recording's list of who is near names them too: bit 8 of a row's flags says that
+  the near list left them out, bit 16 that the job looks for them; and its places for bodies near go to them first, up to a
+  hundred metres away.
 - `points = true`, in `[seek]` (since package 64; it needs a `[[watch]]`): for the player's body and up to four near it
   (within eight metres, alive), a walk from the body's own object through its pointers, six steps deep at most, once
   the body has stood still for half a second. Of each object only the places are kept where three numbers are a point
@@ -179,6 +187,13 @@ end the steps that were not gathered by number, with a second run of the job, wh
   reads as letters in either kind of text, and where a pointer stands (only how far it moved, or how far the next is from it). `marker:1` to `marker:4` ask
   for the passes, `marker:5` for a marker that has moved since. A press before its line's pass is done ends the search, and the
   report says so (`turn_missed`). THE MOUSE moves the lit line, so such a job says to leave it alone.
+- `[[seek.marker]]`, two to four times (from package 78 on; a shop's page, Engine's K1433): one such search after another in
+  one run, each with four presses of its own, which come after those of the one before (a shop's lit good, then the number
+  of pieces in the box). A search begins at its `from`, anew behind the menus' object, and that ends the one before: it
+  follows nothing any more, and the log tells its counts (`stage=marker_ended`); the report has those of the last, and
+  `turn_missed` for any of them. Each has its own file with a cap of its own: `lodestar-turns.bin`, `lodestar-turns-2.bin`
+  and so on, and `turns.py` reads each by itself. The stages are counted on: `marker:6` to `marker:10` are the second's.
+  What must be seen to go as its page closes is therefore asked before the next search begins. Not beside `turns`.
 - `[seek.marker]` beside `turns` (from package 77 on; the compass): a switch afterwards. Once the view's search has come to
   its fifth stage, the same objects are gone through again, led by four presses with something shown, away, shown and away,
   so `at` must be `[1, 2, 1, 2]`. Kept is what is one thing whenever it is shown and another whenever it is away: one bit of
@@ -197,6 +212,12 @@ end the steps that were not gathered by number, with a second run of the job, wh
   the save loads. The log alone tells it: `stage=uses` (how many of each), `stage=user` (where one begins, how long it is,
   how often it is called), `stage=use` (the places it reaches from the same registers, whether it reads, writes, changes or
   takes the address, and of how many bytes) and `stage=caller`. Places and lengths; no instruction and no byte of one.
+- `part = [0x1038, 0x38]`, in `[seek]` beside `uses` (from package 78 on): who sets one byte, the second number, of the part
+  that stands at the first number in an object, where the code only passes the part's address on. The address is followed
+  through registers, through calls by their own address up to four deep, and into the functions of the part's own table.
+  The log: `stage=part` (how many take the address, hand it on, and how many calls go by a pointer and so can't be
+  followed) and `stage=setter`, 64 at most, each with its place, its length and by which way it was reached. And `whole=`
+  on `stage=user` and `stage=setter` is where the function begins that the piece belongs to.
 - `talk_words = true`, in `[seek]` (since package 65): from the first press on, EldenNet's own reader proves the sheet of
   the talk's lines and the tables of their texts by the layout's `[talk_words]`, and looks up each line spoken once. The
   report has counts alone (`talk_words`): the state and the test that failed, if one did; how many lines were heard; and

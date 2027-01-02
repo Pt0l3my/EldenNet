@@ -207,6 +207,13 @@ What the trials allow is three parts, so that the one that writes has as little 
    builder reads in the finished file which kinds it has. Each kind has its own switch and its own table of calls. What
    they share is the export, the lock, the thread that looks, and the word that puts everything back.
 
+   *2027-01-01 (what the first package that turns people told, WHY§2161):* no call of the hand's waits any more, these
+   lines' included. The keeper leaves an order for a row and takes a copy of how it stands with it: asked for, held, or
+   gone. The hand's own thread alone looks at the game's memory and writes there, one order at a time, under no lock, and
+   asks the system about the list's stretch of memory four times a second and not at every look. So a row counts as
+   hidden a little after it was asked for, once all of it is written. A line that the game begins before we know of that
+   is the game's: nobody can tell whether it read the row before or after, so the order is taken back (rule 2).
+
 What follows from it for the rules of §3:
 
 - **Rule 1.** A line is hidden only once our own words for its passage are ready. Without a silent sound, or without the
@@ -231,5 +238,6 @@ What could go wrong, for the question to the owner before the first package that
 | EldenNet stops in the middle of a talk | Up to one second more of hidden lines, then the game's | The hand puts back by itself |
 | The game itself is ended by force | Nothing: the rows live in memory alone | A save keeps nothing of a text's number (P4); of a voice's, LIKELY |
 | Another person says the same row at that moment | Nothing: the row is left alone | Checked at each look |
+| The writes cost the game's frame time, as they did when somebody was turned in prealpha.24 | A tenth of the frames, LIKELY more with several rows | No call of the hand's waits: the looks and the writes are a thread's of their own, and the log tells what each step on the game's thread cost |
 | Another player comes into the world | Nothing of ours: the lines go on as the game has them | The same gate that silences EldenNet lets every row go, whatever the core names |
 | A game of another version | Nothing is hidden | The places are found and checked at each start; one doubt, and no row is given to the hand |
