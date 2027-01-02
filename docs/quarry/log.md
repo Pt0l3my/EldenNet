@@ -4058,3 +4058,44 @@ note of 2027-01-01); GoodsDeal, LineTaps, Purchase; `test/deal-wait` (ff20536f1)
 - **Two bounds with two jobs.** The waits for the page now begin once the line is through. And one bound holds from the
   order to the choice, fifteen seconds, for the core stops waiting at twenty-five: without it a longer wait would only
   have moved the fault to where the core says "can't tell" while there is still a press to come.
+
+### y1.261 The line that said "again", and no button to press again
+
+`2027-01-02` · FACT (played through the core, with and without the mend) · `#devkit` `#tests` · refs: O286 (its note of
+2027-01-01), proposal 0024 §12, the plan of 2026-12-28 §11 step 8; `test/goods-stay` (5b668c523)
+
+- **What happened.** The goods that were open on the screen beside somebody were forgotten as soon as a talk of the
+  game's own began, and a purchase in one go begins one. So the screen didn't come back after it, and the first press of
+  a start told the player to press "Buy" again where there was none.
+- **How it was found.** Not by a test, but by reading the plan's last step beside the code, after a walk of 1,263
+  random courses had found nothing: the walk asked only whether an order was right, and not what the player is left with.
+  It asks both now.
+- **The mend:** what was open is kept beside while the game's talk runs, and is open again after it. It is the player who
+  puts it away.
+
+### y1.262 A bound of somebody else's that begins at the player's press
+
+`2027-01-02` · FACT (read in both sides' code; the words played through the core) · `#devkit` `#tests` · refs: O286 (its
+note of 2027-01-01); Purchase, GoodsTaps, GraceUI's presses on goods; `test/slow-way` (c95444e2f)
+
+- **GraceUI presses on goods for thirty seconds after the player's own press,** and not after EldenNet's order. The core
+  let the way to the shop's page (walking up to them, their greeting, the line of their list) have thirty as well.
+- **So a long greeting** would have left two or three seconds for what needs up to ten, and it would have stopped halfway,
+  perhaps with the game's box open, with words that blamed the player's hand.
+- **The way has twenty seconds now.** What ends by it says that the talk took too long. Before, it said that the shop had
+  closed, just as it opened.
+
+### y1.263 A light that is kept "by its id" is lost once in between the id isn't there
+
+`2027-01-02` · FACT (GraceUI's rule told by Grace; the rest tested) · `#devkit` `#tests` · refs: O286 (its note of
+2027-01-01), K1509; Wares, GoodsList; `test/same-kind` (ae0871494)
+
+- **The goods came back with the first kind open,** and with the light on its first thing. Who sells five of one material
+  would have turned to its kind, and looked for it, five times. They come back on the kind they went with now, for two
+  minutes, until the player turns to another.
+- **The light needs more than an id.** GraceUI keeps it on a row over a hidden panel, but not over a list that hasn't got
+  the row, and the player's own goods come in a few at a time. "marked" is the member for that: while the player hasn't
+  moved the light, it waits on the marked row.
+- **A random input that never gets there says nothing.** With every row marked on purpose the target still passed for 15,000
+  runs: the goods have to be told, shown, pressed, put away and shown again. A seed that does so found it at once, and
+  is kept. A new rule in a target deserves one fault put in by hand.
