@@ -270,9 +270,8 @@ struct CoreInput {
     bool own = false;  // the player's own things that may be sold for them, and not a shop's goods
   };
   struct BuyOver {
-    std::uint32_t ware = 0;
+    BuyGood good;  // as it was asked for (Outputs::buy)
     BuyEnd end = BuyEnd::Untold;
-    bool selling = false;  // as the order said
   };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {

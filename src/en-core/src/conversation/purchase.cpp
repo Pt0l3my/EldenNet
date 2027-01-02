@@ -122,7 +122,7 @@ bool Purchase::want(proto::ChrHandle body, std::uint32_t ware, std::uint32_t run
     notice_ = "You need " + std::to_string(lacks) + (lacks == 1 ? " more rune for it." : " more runes for it.");
     return false;
   }
-  at_ = At{BuyGood{body, ware, it->price, selling_}, now};
+  at_ = At{BuyGood{body, ware, it->price, selling_, ++orders_}, now};
   return true;
 }
 
@@ -139,8 +139,8 @@ void Purchase::ended(BuyEnd end, Mono now) {
   at_.reset();
 }
 
-void Purchase::over(std::uint32_t ware, BuyEnd end, Mono now) {
-  if (at_ && at_->asked && at_->good.ware == ware) ended(end, now);
+void Purchase::over(const BuyGood& good, BuyEnd end, Mono now) {
+  if (at_ && at_->asked && at_->good == good) ended(end, now);
 }
 
 Purchase::Out Purchase::step(Mono now) {

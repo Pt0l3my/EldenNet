@@ -40,7 +40,8 @@ struct BuyGood {
   proto::ChrHandle body;
   std::uint32_t ware = 0;
   std::uint32_t price = 0;
-  bool selling = false;  // the player's own, one piece of it, on the page for that
+  bool selling = false;     // the player's own, one piece of it, on the page for that
+  std::uint32_t order = 0;  // counts up, so that an answer that comes late is never taken for another order's
 
   friend bool operator==(const BuyGood&, const BuyGood&) = default;
 };
@@ -94,7 +95,7 @@ class Purchase {
   [[nodiscard]] bool want(proto::ChrHandle body, std::uint32_t ware, std::uint32_t runes, Mono now);
   // How the way in ended: the entry is being chosen in their list, or nothing came of it.
   void led(bool chosen) noexcept;
-  void over(std::uint32_t ware, BuyEnd end, Mono now);
+  void over(const BuyGood& good, BuyEnd end, Mono now);
 
   struct Out {
     std::optional<BuyGood> buy;  // once
@@ -118,6 +119,7 @@ class Purchase {
   void ended(BuyEnd end, Mono now);
 
   bool selling_ = false;
+  std::uint32_t orders_ = 0;
   std::vector<WareNow> wares_;
   std::optional<At> at_;
   bool shut_ = false;

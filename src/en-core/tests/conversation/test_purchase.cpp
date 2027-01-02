@@ -47,13 +47,14 @@ TEST_CASE("a purchase: the shell is asked once, after the way in, and its answer
   c.p.led(true);
   c.step();
   c.step();
-  CHECK(c.asked == std::vector<BuyGood>{{kSmith, 7, 400}});
+  CHECK(c.asked == std::vector<BuyGood>{{kSmith, 7, 400, false, 1}});
   CHECK(c.said.empty());
   CHECK_FALSE(c.want(7));  // one at a time
-  c.p.over(8, BuyEnd::Bought, c.t);  // another's answer
+  c.p.over({kSmith, 8, 90'000, false, 1}, BuyEnd::Bought, c.t);  // another's answer
+  c.p.over({kSmith, 7, 400, false, 0}, BuyEnd::Wrong, c.t);      // and one to an earlier order of the same
   c.step();
   CHECK(c.p.busy());
-  c.p.over(7, BuyEnd::Bought, c.t);
+  c.p.over(c.asked.at(0), BuyEnd::Bought, c.t);
   c.step();
   CHECK_FALSE(c.p.busy());
   CHECK(c.said == std::vector<std::string>{"Bought, for 400 runes."});
@@ -105,7 +106,7 @@ TEST_CASE("a purchase: no answer is never taken for a no") {
   c.step(1);
   REQUIRE(c.said.size() == 1);
   CHECK(c.said[0].find("can't tell whether it was bought") != std::string::npos);
-  c.p.over(7, BuyEnd::Bought, c.t);  // too late
+  c.p.over(c.asked.at(0), BuyEnd::Bought, c.t);  // too late
   c.step();
   CHECK(c.said.size() == 1);
   // Before the shop was open nothing can have been bought.
@@ -121,8 +122,8 @@ TEST_CASE("a sale: what isn't told is the player's to sell, and the runes held a
   CHECK(c.p.busy());
   c.p.led(true);
   c.step();
-  CHECK(c.asked == std::vector<BuyGood>{{kSmith, 8, 90'000, true}});
-  c.p.over(8, BuyEnd::Bought, c.t);
+  CHECK(c.asked == std::vector<BuyGood>{{kSmith, 8, 90'000, true, 1}});
+  c.p.over(c.asked.at(0), BuyEnd::Bought, c.t);
   c.step();
   for (const std::uint32_t no : {6u, 9u}) {  // not to be sold for them, or without a sum
     CHECK(c.want(no));
@@ -150,7 +151,7 @@ TEST_CASE("a purchase or a sale: every end has its words, and two of them shut i
     CHECK(c.want(7));
     c.p.led(true);
     c.step();
-    c.p.over(7, end, c.t);
+    c.p.over(c.asked.at(0), end, c.t);
     c.step();
     REQUIRE(c.said.size() == 1);
     CHECK_FALSE(c.said[0].empty());

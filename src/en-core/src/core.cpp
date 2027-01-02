@@ -1064,7 +1064,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](CoreInput::TalkOpened& o) { way_.opened(o.body, o.end); },
                  [&](CoreInput::WaresNow& w) { (w.own ? sale_ : purchase_).wares(std::move(w.wares)); },
                  [&](CoreInput::BuyOver& b) {
-                   (b.selling ? sale_ : purchase_).over(b.ware, b.end, std::max(now, clock_));
+                   (b.good.selling ? sale_ : purchase_).over(b.good, b.end, std::max(now, clock_));
                  },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
