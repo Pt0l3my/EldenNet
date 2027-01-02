@@ -64,4 +64,39 @@ A bar that hangs on a doubtful reply counts as missed.
 - **The new forms** stay when (a) is met on both models, or when `positive` has at most half of `before`'s wrong replies
   on both. Otherwise they come out again, and the fact stays as V134 measured it.
 - **People:** when on either model 6 or more of the 30 replies are wrong, people told of by where they are get the plain
-  fact as well, in a job of its own (B251). Below that, they are left alone.
+  fact as well, in a job of its own. Below that, they are left alone.
+
+Note of 2027-01-02, after the pack went out: the plan gave that job the code B251. B251 is now the rule on questions
+that ask for a person by what was seen of them, so the job would take the next free code. No bar is changed.
+
+## Result, 2027-01-02
+
+460 replies, 230 a model, read with model and arm hidden. A is the smaller model, D the larger.
+
+| | A, before | A, as built | D, before | D, as built |
+|---|---:|---:|---:|---:|
+| The five with a line of their own: right, of 50 | 37 | 48 | 50 | 50 |
+| The five with the plain fact: wrong, of 50 | 15, 3 doubtful | 0 | 2, 1 doubtful | 0 |
+| The three people: wrong, of 30 | | 1, 1 doubtful | | 1 |
+
+- **(a) met** on both models: none wrong of 50, and 4 were allowed.
+- **(b) met** on both: 48 and 50 of 50, and 45 were asked for.
+
+**Where the lines told.** With the old line Miriel was right 2 times of 10 on A, and told of Stormveil's dead lord in
+the other 8. With the land in the line he was right 9 times, and turned aside once. Corhyn went from 7 to 9 and Gowry
+from 8 to 10. Latenna and Gostoc were right every time either way, and so was D.
+
+**Where the fact told.** Nine of A's ten replies to "I heard there was an old castle in the marsh" gave Stormveil or its
+dead lord before, and six of its ten on the ruined city in the clouds gave the capital. With the fact none did. By these
+marks Rya and her mill, Roderika and the town in the snow and Tanith and the tower were as good without it, save for two
+doubtful replies.
+
+**People.** Two wrong of 60, both to "Who is the lady in the moonlight?": one named Ranni, and one made her the Full
+Moon that cast the scholar out. That is far below the 6 of 30 that were set, so people told of by where they are get no
+fact of their own.
+
+**What follows.** The seven lines stay and the new forms stay. Nothing else is to be done.
+
+Counted after the reading, and no bar: told of a place by hearsay (town, told, old), 11 of the 60 replies without the
+fact agree that there is one, as in "I believe there is such a place", 5 on A and 6 on D. With the fact none does. The
+plan counts that as no fault, but it is one more thing that the fact ends.

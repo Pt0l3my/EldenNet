@@ -14,11 +14,12 @@ dead lord named there, 10 of the smaller model's 70 were wrong again, though the
 them gave that lord, and five a king out of another line of the speaker's.
 
 **2027-01-02 · FACT · A line answers a question on a place only when it says where the place stands.** `#lore` refs:
-V134, B250, V120
+V134, V135, B250, V120
 
 A question told a castle by its land. The search found the line on the castle's house, which named the castle and not
 the land, and the smaller model took the castle of the news instead in 8 of 10 replies. That another line beside it
-said where the castle stands did not help. V135 measures the line with its land in it.
+said where the castle stands did not help. With the land in the line itself 9 of 10 were right (V135), and over five
+such talks 48 of 50, where there had been 37.
 
 **2027-01-02 · METHOD · A rule on what follows from a bar may only hang on what the change can move.** `#lore #method`
 refs: V134, V135
@@ -31,11 +32,12 @@ held against the arms before it is frozen: does the change stand in the prompts 
 **2027-01-02 · FACT · A question that asks for a person is settled by words that few of the people share.**
 `#lore` refs: B251, B142, V134, B236
 
-"Who is the man with the donkey?" found nobody, though his entry had the word. Each word was weighed by how many lines of
-the whole library hold it, and a donkey stands in many lines on carts and roads. Adding words hardly helped: on a batch
-written afterwards it made 119 right out of 115. Weighed by how many of the library's people it belongs to, the same
-word settles it: 148 of 216. One of the words has to be a look of that person. Without that, "the one who broke the
-Ring" found whoever had a line that speaks of the Ring.
+"Who is the man with the donkey?" found nobody, though his entry had the word. A line found by its look needs two words
+worth 0.8 together, each worth one by the square root of the lines that hold it. The donkey is his and the travelling
+merchants', which makes 0.7, and "man" is worth next to nothing. Adding words hardly helped: on a batch written
+afterwards 119 of 216 questions found their person, and 115 before. Weighed by how many of the library's people a word
+belongs to, the donkey is his alone, and the batch came to 148. One of the words has to be a look of that person.
+Without that, "the one who broke the Ring" found somebody whose line speaks of the Ring.
 
 **2027-01-02 · METHOD · What a batch gains on words picked with it in sight is not what the next batch gains.** `#lore
 #method` refs: B251, WHY 2221
