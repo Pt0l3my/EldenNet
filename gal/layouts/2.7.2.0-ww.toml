@@ -1267,23 +1267,21 @@ crown_mm = 200
 # are round 55's as well: 677 looks at the player, standing, seated, crouched and jumping, in which each length stayed
 # within 10 mm (the upper arm 286, the forearm 234, the thigh 444, knee to calf 237, chest to neck 215), the left and
 # the right the same, and one other person's within 3 mm of theirs. The radii are ours, rather a little thin than thick.
-# Since 2027-01-02 no wider than the body itself (the owner wants no gap round it): by a picture of that day the head is
-# 80 from its middle to its side and ends 180 over its joint. What a player wears over it may be wider than that.
 # The foot isn't known for certain, so the leg goes on from the calf.
 rods = [
-  [78, 79, 80, 100, 60, 160],     # neck to head
-  [21, 78, 90, 0, 140, 300],      # chest to neck
-  [18, 21, 140, 0, 120, 600],     # pelvis to chest
-  [23, 51, 70, 0, 150, 600],      # shoulder to shoulder
-  [99, 112, 120, 0, 60, 450],     # hip to hip
-  [23, 27, 55, 0, 190, 400],      # the left arm
-  [27, 29, 45, 130, 150, 340],
-  [51, 55, 55, 0, 190, 400],      # the right arm
-  [55, 57, 45, 130, 150, 340],
-  [99, 102, 80, 0, 300, 600],     # the left leg
-  [102, 104, 60, 210, 150, 340],
-  [112, 115, 80, 0, 300, 600],    # the right leg
-  [115, 117, 60, 210, 150, 340],
+  [78, 79, 120, 50, 60, 160],     # neck to head
+  [21, 78, 120, 0, 140, 300],     # chest to neck
+  [18, 21, 170, 0, 120, 600],     # pelvis to chest
+  [23, 51, 90, 0, 150, 600],      # shoulder to shoulder
+  [99, 112, 130, 0, 60, 450],     # hip to hip
+  [23, 27, 65, 0, 190, 400],      # the left arm
+  [27, 29, 55, 130, 150, 340],
+  [51, 55, 65, 0, 190, 400],      # the right arm
+  [55, 57, 55, 130, 150, 340],
+  [99, 102, 90, 0, 300, 600],     # the left leg
+  [102, 104, 70, 210, 150, 340],
+  [112, 115, 90, 0, 300, 600],    # the right leg
+  [115, 117, 70, 210, 150, 340],
 ]
 status = "lead"
 # A broad sitting body. Round 60: the two joints 103 to 106 mm apart, the head's 766 to 780 mm over the feet and at most

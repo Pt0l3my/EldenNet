@@ -183,8 +183,12 @@ class Market {
       case 12:
         if (owed_) {  // one that isn't the order's
           say("a stray end");
-          const BuyGood keep = *owed_;
-          over(keep.ware + 50, BuyEnd::Wrong, keep.selling);
+          BuyGood other = *owed_;  // another thing's, or an earlier order's of the same one
+          if (pick(2) == 0)
+            other.ware += 50;
+          else
+            --other.order;
+          over(other, BuyEnd::Wrong);
           if (!owed_) fault("another's end was taken for the order's");
         }
         return;
@@ -245,7 +249,7 @@ class Market {
   }
 
   void event(proto::UiEvent e) { feed(CoreInput{std::move(e)}); }
-  void over(std::uint32_t ware, BuyEnd end, bool selling) { feed(CoreInput{CoreInput::BuyOver{ware, end, selling}}); }
+  void over(const BuyGood& good, BuyEnd end) { feed(CoreInput{CoreInput::BuyOver{good, end}}); }
   [[nodiscard]] bool native() const { return line_ || window_ || page_; }
 
   // The game and the shell, each in its time.
@@ -285,7 +289,7 @@ class Market {
       const BuyEnd end = calm_ ? BuyEnd::Bought : pick(24) == 0 ? BuyEnd::Wrong : kEnds[pick(10)];
       answer_at_ = 0;
       const BuyGood g = *owed_;
-      over(g.ware, end, g.selling);
+      over(g, end);
       if (page_ && pick(2) == 0) {
         page_ = false;
         list();
