@@ -957,7 +957,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.offers", true},
                 {"offers.screen", "key"},
                 {"offers.size", 100},
-                {"offers.faces_me", false},
+                {"offers.faces_me", true},
                 {"features.game_answers", false},
                 {"features.buy_here", false},
                 {"features.turns", false},

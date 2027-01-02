@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "2ef596d9da31f127"
+    "hash": "c7e332ce46025a45"
   },
   "settings": [
     {
@@ -256,9 +256,9 @@
     {
       "key": "offers.faces_me",
       "type": "bool",
-      "default": false,
+      "default": true,
       "label": "Always turned to me",
-      "help": "The screen beside a person turns only as far as they can: for someone who sits, as far as their head goes, so from behind them you see it at a slant. Turn this on and it faces you wherever you stand. Takes effect at once.",
+      "help": "The screen beside a person faces you wherever you stand. Turn this off and it turns only as far as they can: for someone who sits, as far as their head goes, so from behind them you see it at a slant. Takes effect at once.",
       "synonyms": [
         "menu",
         "goods",

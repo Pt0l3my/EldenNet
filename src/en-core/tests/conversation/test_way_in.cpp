@@ -351,7 +351,10 @@ TEST_CASE("the way in through the core: \"Sell\" opens the game's talk and its l
     CHECK(r.open_talk == std::vector<proto::ChrHandle>{kKeeper});
     CHECK(r.calls == before);                            // the person says nothing to it
     CHECK(r.last.ui.chat.view == proto::BoxView::Open);  // it holds the keys until the talk is there
+    CHECK_FALSE(r.last.ui.chat.unseen);
     r.talk_opens();
+    CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+    CHECK(r.last.ui.chat.unseen);  // the same over their list, and nobody sees it
     CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
     CHECK(r.calls == before);
     CHECK(r.way == std::vector<What>{What::Asked, What::Opened, What::Chosen});
@@ -406,7 +409,13 @@ TEST_CASE("the game's own key beside an open talk of ours: the list of theirs is
       r.look(500);
       REQUIRE(r.last.ui.chat.view != proto::BoxView::Open);
       r.talk_opens(true, line_first, false);
+      CHECK(r.last.ui.chat.view == proto::BoxView::Closed);  // it is the player's to open (the owner, 2027-01-02)
+      REQUIRE(r.last.ui.hint);
+      CHECK(r.last.ui.hint->verb == proto::HintVerb::Answer);
+      (void)r.event(proto::UiEvent{proto::UiEvent::OpenChat{{}}});
+      r.look(200);
       CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+      CHECK_FALSE(r.last.ui.chat.unseen);
       CHECK(r.last.ui.chat.offers == std::vector<std::string>{"Buy lamps", "Sell", "Leave"});
       CHECK(r.chosen.empty());
       CHECK(r.open_talk.empty());

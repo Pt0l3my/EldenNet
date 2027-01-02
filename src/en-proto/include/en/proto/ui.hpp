@@ -152,6 +152,9 @@ struct ChatBox {
   // O286: a list or a question of the game's own waits for the line; `offers` are its answers. The box opened by itself
   // and takes the mouse all the same: the game's lit line stands still while it is up, and an answer can be clicked.
   bool question = false;
+  // A box that only holds the player's keys and pad away from the game's window while an entry they wished for is
+  // chosen there: nothing of it is drawn, and the mouse stays the game's.
+  bool unseen = false;
   // O243: the partner has no body near and this journey holds their portrait: whose (a persona's id), and the journey
   // it was taken on. Shown beside the box, where GraceUI can draw it. Empty: none.
   std::string portrait;

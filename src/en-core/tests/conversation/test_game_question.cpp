@@ -57,6 +57,7 @@ struct Ford {
   std::optional<proto::UiEvent> ui, page_ui;
   std::optional<proto::LlmEvent> llm;
   std::string voice;
+  std::optional<std::int64_t> wanted;  // an entry the player wished for before the list came
   Voice heard;
   proto::SpeechNow aloud;
   std::vector<ContentFile> prompts;
@@ -97,6 +98,7 @@ struct Ford {
     in.decision_prompts = prompts;
     in.parts = &parts;
     in.voice = &aloud;
+    in.wanted = wanted;
     in.person = [&](proto::ChrHandle h) -> std::optional<TakenPerson> {
       if (!there) return std::nullopt;
       if (h != kFerryman) return std::nullopt;
@@ -338,6 +340,91 @@ TEST_CASE("the game's question: after a silence the person says once that there 
   CHECK(f.said.size() == 1);
   CHECK(f.count(QuestionNote::What::Failed) == 1);
   CHECK(f.model.chat.returned == 0);
+}
+
+// The owner, 2027-01-02: "going back to choices menu does not mean the user wants chatbox open as well."
+TEST_CASE("the game's question: over somebody's list no box opens by itself, however often it comes up") {
+  Ford f;
+  for (std::uint32_t id = 9; id < 12; ++id) {
+    f.box.known(list(id));
+    f.run(3 * kSilence);
+    CHECK(f.opened == 0);
+    CHECK(f.model.chat.view == proto::BoxView::Closed);
+    CHECK(f.tasks.empty());  // and nobody says that there is a choice to make
+    REQUIRE(f.model.hint);
+    CHECK(f.model.hint->verb == proto::HintVerb::Answer);
+    CHECK(f.model.hint->target == kFerryman);
+  }
+  f.does(proto::UiEvent{proto::UiEvent::OpenChat{{}}});
+  CHECK(f.opened == 1);
+  CHECK(f.model.chat.view == proto::BoxView::Open);
+  CHECK_FALSE(f.model.chat.unseen);
+  CHECK(f.model.chat.offers.size() == 3);
+  f.types("leave");
+  REQUIRE(f.chosen.size() == 1);
+  CHECK(f.chosen[0].number == 9);
+  f.box.chosen(11, ChoiceEnd::Done);
+  f.step();
+  f.box.known(list(12));  // the same list, back from a page of the game's
+  f.run(kSilence + 200);
+  CHECK(f.opened == 1);
+  CHECK(f.model.chat.view == proto::BoxView::Closed);
+  f.box.known(ford(13));  // a question is another thing: there the player is to see that there is a choice
+  f.step();
+  CHECK(f.opened == 2);
+  CHECK(f.model.chat.view == proto::BoxView::Open);
+}
+
+TEST_CASE("the game's question: an entry wished for before is chosen with the keys held and nothing to be seen") {
+  Ford f;
+  f.wanted = 6;
+  SUBCASE("it is there") {
+    f.box.known(list());
+    f.step();
+    CHECK(f.model.chat.view == proto::BoxView::Open);
+    CHECK(f.model.chat.unseen);
+    CHECK(f.model.chat.question);
+    REQUIRE(f.chosen.size() == 1);
+    CHECK(f.chosen[0].index == 1);
+    f.wanted.reset();
+    SUBCASE("and comes about") {
+      f.box.chosen(9, ChoiceEnd::Done);
+      f.step();
+      CHECK_FALSE(f.model.hint);
+    }
+    SUBCASE("and doesn't") {
+      f.box.chosen(9, ChoiceEnd::ByHand);
+      f.step();
+      CHECK(f.notices == std::vector<std::string>{"Choose \"Ask after the ford\" in the game's own window."});
+      CHECK(f.model.hint);
+    }
+  }
+  SUBCASE("it isn't") {
+    f.wanted = 5;
+    f.box.known(list());
+    f.step();
+    CHECK(f.last.wanted == false);
+    f.wanted.reset();
+    CHECK(f.chosen.empty());
+  }
+  SUBCASE("it isn't certain yet, and the player would rather not wait") {
+    GameQuestion q = list();
+    q.whole = false;
+    f.box.known(q);
+    f.step();
+    CHECK(f.model.chat.unseen);
+    SUBCASE("Escape") { f.closes(proto::CloseReason::Escape); }
+    SUBCASE("the talk key") {
+      f.does(proto::UiEvent{proto::UiEvent::OpenChat{{}}});
+      CHECK(f.model.chat.view == proto::BoxView::Open);
+      CHECK_FALSE(f.model.chat.unseen);
+      f.run(QuestionBox::kWholeMs + 100);
+    }
+    CHECK(f.chosen.empty());
+  }
+  f.run(1'000);
+  CHECK(f.opened == 1);
+  CHECK(f.model.chat.view == proto::BoxView::Closed);
 }
 
 TEST_CASE("the game's question: with the answers not known no box opens, and the person still says that they wait") {

@@ -2229,7 +2229,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     GraceUiPanelDesc under = box_.desc;
     if (portrait_.shown) under.height = std::max(under.height, portrait_.desc.height);
     const GraceUiPanelDesc want =
-        box.view != proto::BoxView::Closed ? surfaces::page_clear_of(display_, base, under) : base;
+        box.view != proto::BoxView::Closed && !box.unseen ? surfaces::page_clear_of(display_, base, under) : base;
     // Asked once for each place: a refusal (a defect, counted) is not asked again every frame.
     if (want.y != page_.desc.y && want.y != page_asked_y_) {
       page_asked_y_ = want.y;
@@ -2289,7 +2289,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     bool opening = false;
     // A question's box (O286) has the mouse, and any other that opened by itself leaves it to the game: where one comes
     // right after the other, input is let go and asked for anew.
-    if ((holding_ || away_) && box.question != for_question_) {
+    if ((holding_ || away_) && (box.question != for_question_ || box.unseen != for_unseen_)) {
       release(nullptr, std::nullopt);
       asked_ = false;
     }
@@ -2341,6 +2341,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     }
     if (opening) {
       for_question_ = box.question;
+      for_unseen_ = box.unseen;
       editor_.set(box.draft, box.max_chars, box.max_bytes);
       box_conv_ = box.conv;
       returned_ = box.returned;  // what was given back before this opening is not taken again
@@ -2433,10 +2434,16 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       surfaces::BoxHands hands = hands_;
       hands.looks = looks;
       const float strip_alpha = strip_frame.empty() ? 0.0f : strip_frame.back().alpha;
-      caret_ = surfaces::paint_box(box_.painter, faces_, surfaces::at_size(display_, made_style_), made_style_, box,
-                                   edit, strip_page, strip_alpha, scroll_, history_,
-                                   box.view == proto::BoxView::Open ? addressing() : surfaces::Addressing{}, &painted_,
-                                   box.view == proto::BoxView::Open && mouse_ ? hover_ : surfaces::BoxHover{}, hands);
+      if (box.unseen) {  // a panel shows, and holds the keys, only with something in it: one pixel, as good as clear
+        painted_ = surfaces::HitMap{};
+        caret_ = surfaces::Caret{};
+        box_.painter.rect(0.0f, 0.0f, 1.0f, 1.0f, 0x01000000u);
+      } else {
+        caret_ = surfaces::paint_box(
+            box_.painter, faces_, surfaces::at_size(display_, made_style_), made_style_, box, edit, strip_page,
+            strip_alpha, scroll_, history_, box.view == proto::BoxView::Open ? addressing() : surfaces::Addressing{},
+            &painted_, box.view == proto::BoxView::Open && mouse_ ? hover_ : surfaces::BoxHover{}, hands);
+      }
       history_drawn_ = history_moves_;
       hover_drawn_ = hover_moves_;
       address_drawn_ = address_moves_;
@@ -2469,14 +2476,14 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
         // call-out (NPC §9.7), whose box has nothing to click, while the world does not wait: the camera is the player's.
         // A question's box (O286) has it however it opened, its pointer on the input row: a stray click does nothing.
         const bool key = pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ && !box.callout;
-        const bool mouse = pointer_cap_ && (key || box.question);
+        const bool mouse = pointer_cap_ && !box.unseen && (key || box.question);
         on_line_ = !key;
         GraceUiInputAnswer a{};
         const GraceUiStatus st = take_input(mouse, a);
         if (holding_) {
           typed_edits_ = editor_.edits();
           typed_at_ = now;
-          opened_ = Opened{pressed_, box_.last_submit};
+          if (!box.unseen) opened_ = Opened{pressed_, box_.last_submit};
           if (hands_.pad) ask_keyboard();  // NPC §5.6: opened by the pad's chord
         } else {
           hide(box_);

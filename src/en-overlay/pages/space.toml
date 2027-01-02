@@ -758,13 +758,14 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 
-# How far round that screen turns (the owner, 2027-01-01 and 02): with the person, or to the player wherever they stand.
+# How far round that screen turns (the owner, 2027-01-01 and 02): to the player wherever they stand, or with the person.
+# On as shipped since the owner played with both.
 [[setting]]
 key = "offers.faces_me"
 type = "bool"
-default = false
+default = true
 label = "Always turned to me"
-help = "The screen beside a person turns only as far as they can: for someone who sits, as far as their head goes, so from behind them you see it at a slant. Turn this on and it faces you wherever you stand. Takes effect at once."
+help = "The screen beside a person faces you wherever you stand. Turn this off and it turns only as far as they can: for someone who sits, as far as their head goes, so from behind them you see it at a slant. Takes effect at once."
 synonyms = ["menu", "goods", "wares", "floating", "screen", "turn", "face", "behind", "side", "angle"]
 home = "settings.interface"
 effect = "now"

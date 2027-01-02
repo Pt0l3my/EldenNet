@@ -514,6 +514,7 @@ class Surfaces {
   surfaces::BoxHands hands_;
   std::optional<GraceUiStatus> keyboard_;
   bool mouse_asked_ = false;
+  bool for_unseen_ = false;    // the box that holds the keys shows nothing (ChatBox::unseen)
   bool on_line_ = false;       // the box opened by itself: its pointer starts on the input row, not on the gear
   bool for_question_ = false;  // it opened as a question's (ChatBox::question)
   bool mouse_ = false;

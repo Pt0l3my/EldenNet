@@ -49,14 +49,15 @@ an entry, with the chat box open or without it. Your keys still move you, and th
 camera, as the hint says. The screen stands on the side they can look to, so walk round to them if you have lost sight
 of it. It goes while the game's own menu is open, and for a fight, after which **N** brings it back. On the same page,
 **Beside them in the world** shows the screen whenever the game offers you a talk with them, only with the key, or
-never, **Size beside them** sets how large it is, and **Always turned to me** has it face you wherever you stand.
+never, **Size beside them** sets how large it is, and with **Always turned to me** off it turns only as far as the
+person can.
 
 Click an entry that opens a trader's wares, and that screen shows the goods: their pictures, their prices and how many
-are left, as they are for sale at that moment, with the words on the one you look at. They are to look at: you buy in
-the game's own page. With **Beside them in the world** on Never, no goods are shown.
+are left, as they are for sale at that moment, with the words on the one you look at. You buy in the game's own page, or
+from here if you turn that on (below). With **Beside them in the world** on Never, no goods are shown.
 
 Click an entry to sell something, or ask whether they would buy from you, and the screen shows what you have instead:
-how many of each, what one brings where EldenNet can tell, and what you use now. Nothing is sold there either.
+how many of each, what one brings where EldenNet can tell, and what you use now.
 
 | While the goods show | Key | Pad |
 |---|---|---|
@@ -67,17 +68,23 @@ how many of each, what one brings where EldenNet can tell, and what you use now.
 | Put the screen away | N | None |
 
 **Answer the game's lists and questions in your own words** is a switch on the same page, off at first and in test
-builds alone for now. With it on, the chat box opens when someone's own list or question waits for you in the game, and
-holds the answers. Say what you want, or click one: EldenNet lights the line that fits and chooses it, as if you had
-pressed the game's keys yourself. It doesn't ask again, and some choices are for good. Say nothing for twelve seconds,
-and they tell you that there is a choice to make. **Esc** puts the box away, to choose by hand.
+builds alone for now. With it on, the chat box opens when someone's question waits for you in the game, and holds the
+answers. Over their own list it stays closed, and the hint says that **B** opens it. Say what you want, or click it:
+EldenNet lights the line that fits and chooses it, as if you had pressed the game's keys yourself. It doesn't ask again,
+and some choices are for good. Say nothing to a question for twelve seconds, and they tell you that there is a choice to
+make. **Esc** puts the box away, to choose by hand.
 
 The same switch opens the game's own pages for you. The goods beside a trader then have a button, **Buy in the shop**,
 and your own have **Sell in the shop**. Any other entry that has a page in the game opens it when you click it or ask
 for it. There you buy and sell as ever.
 
-Allow EldenNet those keys first: in the menu, **GraceUI › Installed mods › The game's lists**. Nothing is ever pressed
-on a page of goods.
+**Buy and sell from the floating screen in one go** does the rest as well, and is off at first. With it on, the buttons
+read **Buy** and **Sell one**: EldenNet opens the shop, goes to the thing, buys or sells one and doesn't ask again. It
+sells only tools that you have two or more of, and takes no step on the game's page unless it can tell which thing is
+lit. Everything else you buy or sell in the shop yourself.
+
+Allow EldenNet those keys first: in the menu, **GraceUI › Installed mods › The game's lists**, and for the goods the
+line of their own there. Until you do, nothing is ever pressed for you.
 
 One companion goes where you go, once your story has come to it. With nobody else near, **B** speaks to her, and no hint
 shows.

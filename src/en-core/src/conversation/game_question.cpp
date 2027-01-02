@@ -81,13 +81,17 @@ void QuestionBox::known(std::optional<GameQuestion> q) {
   drop(true);
   q_ = std::move(q);
   put_away_ = done_ = told_ = opened_ = false;
+  unasked_ = q_ && q_->list && (!box_ || box_->unseen);
   fresh_ = q_.has_value();
   again_at_ = 0;
   history_.clear();
   talk_.clear();
   choosing_.reset();
   ended_.reset();
-  if (box_) box_->note.clear();
+  if (box_) {
+    box_->note.clear();
+    box_->unseen = unasked_;
+  }
 }
 
 void QuestionBox::chosen(std::uint32_t id, ChoiceEnd end) {
@@ -133,7 +137,8 @@ void QuestionBox::on_ui(const proto::UiEvent& e, const QuestionIn& in, QuestionO
   } else if (std::holds_alternative<U::Typing>(e.event)) {
     quiet_since_ = in.now;
   } else if (std::holds_alternative<U::OpenChat>(e.event)) {
-    put_away_ = false;
+    put_away_ = unasked_ = false;
+    if (box_) box_->unseen = false;
     again_at_ = 0;
   } else if (const auto* c = std::get_if<U::Close>(&e.event)) {
     if (!box_) {
@@ -236,6 +241,7 @@ void QuestionBox::take_wanted(std::int64_t entry, const QuestionIn& in, Question
   const auto at = std::ranges::find(q_->answers, entry, &GameAnswer::number);
   if (at == q_->answers.end()) {
     out.wanted = false;
+    if (box_->unseen) shut(in.now);
     return;
   }
   if (!(q_->whole && at->sure) && in.now - known_at_ < kWholeMs) return;
@@ -366,8 +372,8 @@ QuestionOut QuestionBox::step(const QuestionIn& in) {
     }
     shut(in.now);
   }
-  if (!box_ && !put_away_ && !choosing_ && !q_->answers.empty() && in.now >= again_at_) {
-    box_ = Box{kQuestionBoxes + boxes_++, 0, {}};
+  if (!box_ && !put_away_ && (!unasked_ || in.wanted) && !choosing_ && !q_->answers.empty() && in.now >= again_at_) {
+    box_ = Box{kQuestionBoxes + boxes_++, 0, {}, unasked_};
     shut_.reset();
     out.opened = true;
   }
@@ -388,7 +394,7 @@ QuestionOut QuestionBox::step(const QuestionIn& in) {
     if (!was && !line_->said().empty()) note(QuestionNote::What::Told, out, 0, in.now - line_asked_, true);
     if (line_->state() != SpokenLine::State::Up) line_over(in, out);
   }
-  if (put_away_ || match_ || asked_ || line_ || choosing_ || !in.page_free) {
+  if (put_away_ || unasked_ || match_ || asked_ || line_ || choosing_ || !in.page_free) {
     quiet_since_ = in.now;
   } else if (!told_ && in.calls && in.now - quiet_since_ >= kSilenceMs) {
     told_ = true;
@@ -405,7 +411,7 @@ QuestionOut QuestionBox::step(const QuestionIn& in) {
 void QuestionBox::show(proto::UiModel& ui) const {
   if (!live_ || !who_) return;
   if (!box_) {
-    if (put_away_ && !done_ && ui.chat.view == proto::BoxView::Closed) {
+    if ((put_away_ || (unasked_ && !q_->answers.empty())) && !done_ && ui.chat.view == proto::BoxView::Closed) {
       ui.hint = proto::TalkHint{proto::HintVerb::Answer, who_->name, q_->body};
     }
     return;
@@ -414,6 +420,7 @@ void QuestionBox::show(proto::UiModel& ui) const {
   b.view = proto::BoxView::Open;
   b.conv = box_->id;
   b.question = true;
+  b.unseen = box_->unseen;
   b.state = match_ || asked_ || choosing_ ? proto::ConvState::Awaiting : proto::ConvState::Open;
   b.partner = who_->name;
   b.heard_by = {who_->name};

@@ -375,7 +375,7 @@ struct SpaceState {
   en::shell::FloatingSettings floating;  // Floating Text's, likewise
   std::uint8_t offers_screen = 1;  // when the screen beside somebody shows, likewise (kOffersScreen's index)
   std::uint32_t offers_size = 100;  // how large it is
-  bool offers_faces_me = false;     // and whether it always turns to the Tarnished
+  bool offers_faces_me = true;      // and whether it always turns to the Tarnished
   en::shell::Settings file;  // settings.toml as last read (the defaults if it was refused), for what changes by hand
   bool file_read = false;    // whether it was ever read without a problem: a refused edit then keeps what it held
 };

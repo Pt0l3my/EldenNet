@@ -802,10 +802,10 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
   CHECK(parse_settings("[offers]\nscreen = \"near\"\nsize = 200\n", false).settings.offers_size == 200);
   CHECK_FALSE(is_behaviour_key(kOffersSizeKey));
   // And whether it turns to the player wherever they stand (the owner, 2027-01-02).
-  CHECK_FALSE(parse_settings("", false).settings.offers_faces_me);
-  const auto faces = edit_settings("", {SettingsEdit{"offers.faces_me", false, true, {}, false, 0}}, false);
+  CHECK(parse_settings("", false).settings.offers_faces_me);
+  const auto faces = edit_settings("", {SettingsEdit{"offers.faces_me", false, false, {}, false, 0}}, false);
   REQUIRE(faces.ok);
-  CHECK(parse_settings(faces.text, false).settings.offers_faces_me);
+  CHECK_FALSE(parse_settings(faces.text, false).settings.offers_faces_me);
   CHECK_FALSE(is_behaviour_key(kOffersFacesKey));
 }
 

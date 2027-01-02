@@ -1,9 +1,12 @@
 // A question of the game's, or somebody's open list, answered by what the Tarnished says (O286; proposal 0024 §9).
 //
-// While the game's own window waits, the chat box stands open with the answers in it, and over them the question. What
-// is said there is matched to an answer, by rule (answer_meant.hpp) or by a model; the shell then lights that line in
-// the game's window and chooses it (ChosenAnswer). Nobody is asked twice, and no key is the player's to press.
+// While a question of the game's waits, the chat box stands open with the answers in it, and over them the question.
+// What is said there is matched to an answer, by rule (answer_meant.hpp) or by a model; the shell then lights that line
+// in the game's window and chooses it (ChosenAnswer). Nobody is asked twice, and no key is the player's to press.
 //
+// - **Over somebody's open list** no box opens by itself, each time it comes up, and nobody speaks of a choice: the
+//   talk key opens one (the owner, 2027-01-02). For an entry that the player wished for before (way_in.hpp) a box that
+//   shows nothing holds their keys until it is chosen (ChatBox::unseen).
 // - **Words that give no answer** bring the question back: the person takes them up in a few words and puts the choice
 //   again (question_task.hpp). Never a guess.
 // - **After kSilenceMs without a word** the person says once that there is a choice to make, and what it is. The time
@@ -186,6 +189,7 @@ class QuestionBox {
     proto::ConvId id = 0;
     std::uint32_t returned = 0;
     std::string note;
+    bool unseen = false;  // it only holds the keys for an entry that was wished for
   };
   struct Match {
     proto::RequestId request = 0;
@@ -227,6 +231,7 @@ class QuestionBox {
   std::optional<Box> box_;
   std::optional<Mono> shut_;
   bool put_away_ = false;  // by the player, for this window
+  bool unasked_ = false;   // a list for which the talk key wasn't pressed: no box opens by itself
   bool done_ = false;      // chosen: the window is about to go
   bool told_ = false;      // the silence was spoken to
   Mono known_at_ = 0;      // when its answers were first there

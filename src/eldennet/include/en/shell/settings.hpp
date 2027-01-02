@@ -139,7 +139,7 @@ struct Settings {
   FloatingSettings floating;      // floating.*: Floating Text's size, height and names
   std::uint8_t offers_screen = 1;   // offers.screen, by kOffersScreen's index: with its key alone
   std::uint32_t offers_size = 100;  // offers.size: per cent of the screen's own size in the world
-  bool offers_faces_me = false;     // offers.faces_me: it turns to the Tarnished wherever they stand
+  bool offers_faces_me = true;      // offers.faces_me: it turns to the Tarnished wherever they stand
   VoiceSettings voice;            // voice.*: the spoken voices' switch, server, volume and fallbacks
   bool book_whole = false;        // encyclopedia.whole: the whole book shows (encyclopedia.hpp), by its page's switch
   bool setup_done = false;        // setup.done: First light was finished (setup.hpp); a mark, on no page
