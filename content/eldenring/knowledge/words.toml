@@ -636,3 +636,177 @@ with   = ["sky", "heavens", "horizon", "enormous", "yonder", "tall", "brighter",
 unless = ["my garden", "flowers", "herbs", "seed", "seeds", "a flag", "banner", "village", "campfire", "window",
           "statue", "tower", "castle", "dragon", "small", "you planted", "star", "moon", "lantern"]
 topic  = "great tree"
+
+[[both]]
+says   = ["with legs", "has legs", "on legs", "have legs", "giant legs", "four legs", "walking", "walks around",
+          "moving around"]
+with   = ["castle thing", "stone castle", "stone building", "building", "church", "mausoleum", "stone tomb",
+          "temple", "stone house", "stone thing", "chapel"]
+unless = ["walking to", "walking into", "walking past", "walking by", "walking in", "walking towards",
+          "walking toward", "walking up", "i was walking", "walking inside", "jar", "jars", "hand", "hands"]
+topic  = "walking tomb"
+
+[[both]]
+says   = ["sign", "signs", "symbol", "symbols"]
+with   = ["on the floor", "on the ground", "on the dirt", "on the grass", "on the stones", "glowing", "red", "gold",
+          "golden", "yellow", "white", "lit up"]
+unless = ["road sign", "sign of", "signs of", "no sign", "sign post", "signpost"]
+topic  = "summon sign"
+
+[[both]]
+says   = ["the wind", "windy", "the sky", "the clouds", "cloudy", "raining", "the rain"]
+with   = ["so loud", "so grey", "so gray", "so strong", "so dark", "always", "constantly", "all the time",
+          "every day", "ever stop", "never stops", "never stop", "all day", "nonstop", "howling", "so much"]
+unless = ["tree", "star", "stars", "moon", "dragon", "red", "golden", "gold", "castle"]
+topic  = "weather here"
+
+[[both]]
+says   = ["bird", "birds"]
+with   = ["skull", "skeleton", "skeletal", "bony", "bones", "made of bone", "no skin", "no feathers", "cane",
+          "walking stick", "iron rod"]
+topic  = "deathbird"
+
+[[both]]
+says   = ["building", "buildings", "castle", "palace", "towers", "spires", "big place", "huge place", "fortress",
+          "domes"]
+with   = ["middle of the lake", "middle of the water", "in the lake", "on the lake", "over the lake",
+          "above the lake", "above the water", "out on the water", "on the big rock", "blue lights"]
+unless = ["dragon", "sunken", "sunk", "ruins", "under the lake"]
+topic  = "raya lucaria"
+
+[[both]]
+says   = ["barrier", "magic wall", "glowing wall", "forcefield", "force field", "glowing seal", "magic seal",
+          "blue seal", "invisible wall"]
+with   = ["gate", "gates", "school", "academy", "bridge", "the door"]
+unless = ["cave", "tomb", "tower"]
+topic  = "sealed gates"
+
+[[both]]
+says   = ["wheel", "wheels", "wheeled", "rolling", "rolls", "rolled", "roll"]
+with   = ["crush", "crushed", "crushes", "iron", "metal", "on fire", "flames", "ran over me", "ran me over",
+          "over me", "machine", "machines", "spikes", "spiked", "ramp", "grave", "tunnel"]
+unless = ["woman", "women", "lady", "maiden", "sheep", "ball", "wagon", "cart", "carriage", "troll", "trolls", "jar",
+          "jars", "beetle", "bug", "stone ball", "boulder", "water"]
+topic  = "chariot"
+
+[[both]]
+says   = ["knight", "knights", "horsemen", "horseman", "riders", "rider"]
+with   = ["see through", "see-through", "ghost", "ghosts", "ghostly", "transparent", "made of magic",
+          "made of light", "magic sword", "magic swords", "magic bow"]
+unless = ["headless", "no head", "black", "gold", "golden"]
+topic  = "royal knights"
+
+[[both]]
+says   = ["frog", "frogs", "froggy", "toad", "toads"]
+with   = ["people", "men", "man", "guys", "guy", "folk", "shield", "shields", "club", "clubs", "little", "small",
+          "faces", "face", "heads", "head", "soldiers"]
+unless = ["smoke", "breath", "mist", "eyes", "fog"]
+topic  = "frog heads"
+
+[[both]]
+says   = ["red", "orange"]
+with   = ["goo", "puddle", "puddles", "pool", "pools", "sludge", "slime", "swamp", "mud", "muck", "liquid", "gunk",
+          "stuff on the ground", "stuff on the floor", "water"]
+unless = ["blood", "bloody", "wine", "tears", "flask", "underground", "potion"]
+topic  = "scarlet rot"
+
+[[both]]
+says   = ["bug", "bugs", "insect", "insects", "centipede", "centipedes"]
+with   = ["spit", "spits", "spitting", "spear", "spears", "many legs", "lots of legs", "so many legs", "many arms",
+          "lots of arms", "tall as", "man sized", "stands up", "standing up"]
+unless = ["ant", "ants", "ball", "beetle", "scarab", "glowing"]
+topic  = "pests"
+
+[[both]]
+says   = ["stone", "rock", "statue", "statues"]
+with   = ["arrow", "arrows", "bow", "bows", "shoots", "shoot", "shooting", "shot at me"]
+unless = ["throw", "throws", "throwing", "catapult", "catapults", "cat", "cats", "imp", "imps", "sell", "buy",
+          "smithing"]
+topic  = "golem"
+
+[[both]]
+says   = ["lift", "elevator", "shaft", "platform"]
+with   = ["deep", "underground", "under the ground", "down forever", "going down", "goes down", "went down",
+          "so long", "stars", "bottom"]
+unless = ["medallion", "plateau", "altus", "cliff", "castle"]
+topic  = "underground river"
+
+[[both]]
+says   = ["city", "big town", "huge town"]
+with   = ["walled", "golden", "gold", "giant walls", "huge walls", "high walls", "big walls", "massive", "huge",
+          "golden roofs", "under the tree", "by the tree"]
+unless = ["underground", "under the ground", "stars", "lake", "sorcery", "below", "river", "ghosts"]
+topic  = "royal capital"
+
+[[both]]
+says   = ["dragon"]
+with   = ["leaning on", "on the city", "in the city", "over the city", "on the capital", "in the capital",
+          "on the roof", "on the roofs", "on the buildings", "on the walls", "petrified", "turned to stone",
+          "made of stone"]
+unless = ["church", "breath"]
+topic  = "stone dragon"
+
+[[both]]
+says   = ["yellow"]
+with   = ["mad", "madness", "crazy", "insane", "eyes", "eye", "screaming", "burn", "burning"]
+unless = ["dog", "dogs", "cat", "flowers", "flower", "robe", "robes", "tree"]
+topic  = "yellow flame"
+
+[[both]]
+says   = ["seed", "seeds"]
+with   = ["gold", "golden", "glow", "glows", "glowing", "shiny", "shining", "bright", "sparkling"]
+unless = ["plant seeds", "my garden", "farm"]
+topic  = "golden seed"
+
+[[both]]
+says   = ["ghost", "ghosts", "ghostly"]
+with   = ["crying", "cry", "cries", "weeping", "sobbing", "muttering", "mumbling", "talking", "whispering",
+          "standing around", "sitting", "people", "person", "lady", "old man", "villagers"]
+unless = ["ash", "ashes", "summon", "horse", "jellyfish", "knight", "knights", "your family", "wolf", "wolves"]
+topic  = "pale shade"
+
+[[both]]
+says   = ["wagon", "wagons", "cart", "carts", "coach"]
+with   = ["giant", "giants", "troll", "trolls", "ogre", "ogres", "pulled", "pulling", "pulls", "chained", "a chest"]
+unless = ["your cart", "my cart", "donkey"]
+topic  = "carriage"
+
+[[both]]
+says   = ["gold armour", "gold armor", "golden armour", "golden armor", "gold knight", "golden knight", "golden guy",
+          "golden man", "gold guy", "all gold", "in gold", "shiny gold"]
+with   = ["horse", "horseback", "horseman", "rider", "riding", "mounted", "steed", "on a horse", "halberd"]
+topic  = "golden rider"
+
+[[both]]
+says   = ["chest", "box", "crate"]
+with   = ["sends me", "sent me", "somewhere else", "took me", "takes me", "teleport", "teleported", "teleports",
+          "woke up", "smoke", "mist", "trap"]
+unless = ["my chest", "music"]
+topic  = "trapped chest"
+
+[[both]]
+says   = ["wind", "air", "gust", "breeze"]
+with   = ["out of the ground", "from the ground", "column", "jump in", "jump into", "shoots up", "going up",
+          "blowing up", "upward", "upwards", "swirling", "launch", "launches", "spinning"]
+unless = ["the sky", "dragon", "castle"]
+topic  = "updraught"
+
+[[both]]
+says   = ["wings", "winged", "bat", "bats"]
+with   = ["woman", "women", "lady", "ladies", "sing", "sings", "screech", "screeches", "screeching", "girl",
+          "old hag", "hag"]
+unless = ["valkyrie", "statue", "statues", "red hair"]
+topic  = "winged dame"
+
+[[both]]
+says   = ["bottle", "bottles", "vial", "vials"]
+with   = ["clouds", "cloud", "smoke", "throws", "throwing", "throw", "powder", "on fire", "spark", "sparks"]
+unless = ["drink", "tears", "flask", "wine"]
+topic  = "perfumer"
+
+[[both]]
+says   = ["bird", "birds"]
+with   = ["their shield", "their shields", "his shield", "the shield", "shields", "shield", "crest", "banner",
+          "banners", "tabard"]
+unless = ["hawk", "castle"]
+topic  = "cuckoo"

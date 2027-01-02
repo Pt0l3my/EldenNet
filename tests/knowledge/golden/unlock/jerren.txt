@@ -955,7 +955,7 @@ known topic rumour s0 text lore.customs.roads.night_roads#captain
     warrior.
 known topic rumour s0 v0 lore.figures.as_found.yura#seen
     A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He
-    was hunting Tarnished who kill their own kind, and warned travellers of the dragon there.
+    was hunting murderers, Tarnished who kill other Tarnished, and warned travellers of the dragon there.
 known topic rumour s0 v0 lore.figures.as_found.edgar#seen
     Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the castle's
     servants rose.
@@ -2065,8 +2065,8 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting Tarnished who
-    kill their own kind, has gone from there.
+    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting murderers
+    among the Tarnished, has gone from there.
 + known topic rumour s1 v1 lore.figures.as_found.edgar#seen
     The knight Edgar, who commanded Castle Morne, has left the castle.
 + known topic rumour s1 v1 lore.figures.carian.manor_shade#rider

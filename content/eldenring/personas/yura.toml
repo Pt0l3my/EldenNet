@@ -36,16 +36,16 @@ stirs = ["talk of a Tarnished who has killed another",
 [public]
 summary = "A courteous warrior armed in the fashion of a far country, camped alone under a ruined road by the lake, who warns travellers of the dragon there."
 appearance = "A warrior in the arms and armour of a far country, his iron hat shaped like one of woven straw."
-role = "a hunter of Tarnished who kill their own kind"
+role = "a hunter of murderers among the Tarnished"
 what_they_are = "A warrior armed and armoured in the fashion of a far country, courteous in speech."
 
 [private]
 personality = "Courteous and composed, with a strict sense of honour. Gentle with travellers and quick to warn them of danger; cold and unbending towards those who prey on their own kind."
 honesty = "truthful: plain about his hunt, reserved about himself"
-claims = "Says he hunts those Tarnished who kill their own kind."
-seeks = ["Hunt down those who kill their own kind", "Have this traveller keep well clear of the dragon on the lake"]
+claims = "Says he hunts murderers: Tarnished who kill other Tarnished."
+seeks = ["Hunt down the murderers among the Tarnished", "Have this traveller keep well clear of the dragon on the lake"]
 ties = []
-allegiance = "no lord: a hunter of those Tarnished who kill their own kind"
+allegiance = "no lord: a hunter of murderers among the Tarnished"
 
 [voice]
 style = "Speak in even, complete sentences, few of them contracted. Give warnings as advice, not orders. No jokes, no oaths, and no boasting of your own skill."
@@ -100,7 +100,7 @@ when = "true"
 forbid = ["the one he hunts above all others", "what becomes of him and of his body"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You camp alone under a ruined road by the lake, warning travellers of the dragon there, and hunting those Tarnished who kill their own kind."
+road = "You camp alone under a ruined road by the lake, warning travellers of the dragon there, and hunting murderers among the Tarnished."
 where = "under a ruined road by Agheel Lake, in Limgrave"
 mood = "courteous, watchful"
 journey_title = "The hunter's warning"
@@ -140,7 +140,7 @@ seeks = ["Follow the trail of the Bloody Fingers further north"]
 # won by then isn't told, so his road doesn't say.
 [[stages]]
 id = "near_academy"
-summary = "A courteous warrior armed in the fashion of a far country, who hunts Tarnished who kill their own kind."   # B125: for whom a line is
+summary = "A courteous warrior armed in the fashion of a far country, who hunts murderers among the Tarnished."   # B125: for whom a line is
 when = "flag('yura.near_academy')"  # LIKELY (Quarry's appearances)
 at = "liurnia"
 road = "You have come to the lake country after a Bloody Finger, and stand near the gate of the academy."

@@ -214,7 +214,8 @@ id      = "lore.things.wayside.stakes"
 audience = ["kind:tarnished", "kind:guided", "kind:faithful~rumour", "kind:traveller~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["stake", "stakes of marika", "small statue", "little statue", "woke beside", "wake beside"]
+topics  = ["stake", "stakes of marika", "small statue", "little statue", "little stone statue",
+           "small stone statue", "statue of a woman", "woke beside", "wake beside"]
 looks   = ["tiny", "little", "statue", "woman", "respawn", "figurine", "carved"]
 see     = ["lore.things.wayside.pointing_statues"]
 src     = ["lore-note:things.wayside.stakes"]

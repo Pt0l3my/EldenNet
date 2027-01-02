@@ -66,7 +66,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["hunting Tarnished who kill their own kind, has gone from there. That was Yura, who is there no longer."]
+prompt_has = ["hunting murderers among the Tarnished, has gone from there. That was Yura, who is there no longer."]
 prompt_lacks = ["has been seen camping"]
 
 [[step]]
