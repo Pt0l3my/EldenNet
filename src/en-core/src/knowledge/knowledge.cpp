@@ -1398,6 +1398,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   for (const Persona& p : pack.personas) {
     KnowledgePersona info;
     info.id = p.id;
+    info.called = called_by(p.names());
     const nlohmann::json& rec = p.record;
     if (const auto own = rec.find("private"); own != rec.end() && own->is_object()) {
       if (const auto ties = own->find("ties"); ties != own->end() && ties->is_array()) {

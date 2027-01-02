@@ -166,14 +166,42 @@ std::string sentence_title(std::string title) {
   return title;
 }
 
-// Whether a line asks: it holds a question mark, or opens with a word that opens a question.
+// Whether what stands after a comma asks: "The hooded sellers with donkeys, what's their deal", "I'm hurt, can you help
+// me". "The knight, who was dead" and "the gate, where he fell" ask nothing, and a "who" or a "where" does so only of
+// somebody or something pointed at ("who is he").
+bool asks_after_comma(std::span<const std::string> words) {
+  static constexpr auto kOfWhat = std::to_array<std::string_view>({"what", "whats", "why", "how", "hows"});
+  static constexpr auto kOfWhom = std::to_array<std::string_view>({"who", "where", "whos", "wheres"});
+  static constexpr auto kDoes = std::to_array<std::string_view>(
+      {"is", "are", "was", "were", "do", "does", "did", "can", "could", "will", "would", "should", "have", "has"});
+  static constexpr auto kPointed = std::to_array<std::string_view>(
+      {"i", "you", "he", "she", "it", "we", "they", "this", "that", "these", "those", "there"});
+  const auto among = [&](const auto& list, std::size_t k) {
+    return k < words.size() && std::ranges::find(list, words[k]) != list.end();
+  };
+  if (among(kOfWhat, 0)) return words.size() == 1 || (words[1] != "a" && words[1] != "an");
+  if (among(kOfWhom, 0)) return words.size() == 1 || among(kPointed, 1) || (among(kDoes, 1) && among(kPointed, 2));
+  return among(kDoes, 0) && among(kPointed, 1);
+}
+
+// Whether a line asks: it holds a question mark, or a sentence of it opens with a word that opens a question, or what
+// stands after a comma does. Who types in a hurry leaves the mark out.
 bool is_question(std::string_view line, const std::vector<std::string>& words) {
   static constexpr std::array<std::string_view, 33> kFirst = {
       "who", "whom", "whose", "what", "which", "when", "where", "why", "how", "do", "does",
       "did", "is", "are", "was", "were", "am", "have", "has", "had", "can", "could",
       "will", "would", "shall", "should", "may", "might", "must", "whats", "whos", "hows", "wheres"};
-  return line.find('?') != std::string_view::npos ||
-         (!words.empty() && std::find(kFirst.begin(), kFirst.end(), words.front()) != kFirst.end());
+  const auto opens = [](const std::vector<std::string>& said) {
+    return !said.empty() && std::ranges::find(kFirst, said.front()) != kFirst.end();
+  };
+  if (line.find('?') != std::string_view::npos || opens(words)) return true;
+  for (std::size_t from = 0; from < line.size();) {
+    const std::size_t to = std::min(line.find_first_of(".!,;:\n", from), line.size());
+    const std::vector<std::string> said = topic_words(line.substr(from, to - from));
+    if (from > 0 && line[from - 1] == ',' ? asks_after_comma(said) : opens(said)) return true;
+    from = to + 1;
+  }
+  return false;
 }
 
 // Whether a line is put to the speaker's own person: it says "you", and one of `words` stands in it, once the phrases of
@@ -1082,6 +1110,11 @@ std::vector<std::string> Knowledge::context_keys(std::string_view npc, std::stri
   return out;
 }
 
+std::string Knowledge::said_to(std::size_t subject, std::string_view line) const {
+  const KnowledgePersona* who = subject_at(subject);
+  return without_address(line, who != nullptr ? who->called : CalledBy{}, &spelling_);
+}
+
 LineRead Knowledge::line_read(std::string_view line, std::span<const std::string> leave) const {
   return Reading{spelling_, slips_, held_, idioms_}.plainly(line, leave);
 }
@@ -1504,11 +1537,15 @@ std::vector<std::string> pointed_at(std::span<const std::string> newest,
 }  // namespace
 
 std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagState& fs, const WorldView& view,
-                                                const TurnTalk& talk, std::span<const Seen> seen, const Recall& recall,
+                                                const TurnTalk& given, std::span<const Seen> seen, const Recall& recall,
                                                 std::vector<std::string>* turn_keys,
                                                 std::vector<std::string>* spoken) const {
   std::vector<KnowledgeLine> out;
   const std::vector<OpenUnit> open = open_units(subject, fs, view, seen, recall);
+  std::vector<std::string> player;
+  for (const std::string& line : given.player) player.push_back(said_to(subject, line));
+  TurnTalk talk = given;
+  talk.player = player;
 
   // A character's own bio first (NPC §4.5): what it knows at every state, then the last of its later truths that hold.
   std::vector<const OpenUnit*> always, later;
@@ -2510,7 +2547,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // takes the place of the last one that neither the talk nor the moment found: what merely stands beside another line,
   // or around. It makes no line strong, brings nothing beside it and gives the turn no key: its words were not a name.
   std::vector<Described> described;
-  if (n > 0 && talk.player[n - 1].find('?') != std::string::npos) {
+  if (n > 0 && is_question(talk.player[n - 1], newest.words)) {
     std::vector<std::string> besides;  // a name said whole describes nothing else either
     for (const Spoken& piece : whole.rest) besides.insert(besides.end(), piece.words.begin(), piece.words.end());
     described = describes(whole.names.empty() ? newest.words : besides, scored);
