@@ -663,8 +663,16 @@ struct MenuKey {
   bool up = false;
   friend bool operator==(const MenuKey&, const MenuKey&) = default;
 };
-void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkHint& hint, std::string_view key,
-                const MenuKey& menu = {});
+// The whole line: whom the talk key speaks to, where there is somebody, and while the mouse is ours, that its right
+// button, held, turns the camera (the owner, 2027-01-02). That goes where a long name leaves no room for it.
+struct HintLine {
+  std::optional<proto::TalkHint> talk;
+  std::string key;
+  MenuKey menu;
+  bool looks = false;
+  friend bool operator==(const HintLine&, const HintLine&) = default;
+};
+void paint_hint(Painter& p, const Faces& f, const Display& d, const HintLine& line);
 
 // ---- The lower third over time: fades, the cross-fade, and the frame PageShown acknowledges ----
 

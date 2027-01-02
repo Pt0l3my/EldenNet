@@ -473,7 +473,7 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     r.beside();
     REQUIRE(r.last.ui.person);
     CHECK_FALSE(r.last.ui.person->talking);
-    // What is kept of it, in the journey and for the logs: that something on their list was asked for. The entry's words
+    // What is kept of it, in the journey and for the logs: that the Tarnished turned to their wares. The entry's words
     // are the game's, and no box has shown the list in this talk.
     std::vector<std::string> titles;
     CallRecord calls;
@@ -488,7 +488,7 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     take();
     CHECK(r.last.ui.chat.view != proto::BoxView::Open);
     CHECK(r.last.ui.chat.state != proto::ConvState::Closed);
-    CHECK(r.kept == std::vector<std::string>{std::string(kFromTheList)});
+    CHECK(r.kept == std::vector<std::string>{std::string(kToTheirWares)});
     CHECK(std::find(titles.begin(), titles.end(), "Buy lamps") != titles.end());
     r.look(200);
     CHECK(r.calls == 1);
@@ -501,6 +501,48 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     (void)r.event(ask("Buy lamps"));
     r.look(200);
     CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+  }
+  // The owner, 2027-01-02: "can you make it so that the floating NPC menu does not open up with chatbox? those should
+  // open/close separately."
+  SUBCASE("the box and the goods have nothing to do with each other") {
+    Stall r;
+    r.beside();
+    (void)r.event(ask("Buy lamps"));
+    r.look(200);
+    const auto goods = [&] { return r.last.ui.person && r.last.ui.person->open == 4; };
+    REQUIRE(goods());
+    // The box opened over them, and closed: the talk ends with it, the goods stay.
+    (void)r.event(proto::UiEvent{proto::UiEvent::OpenChat{}});
+    r.look(200);
+    REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+    CHECK(goods());
+    (void)r.event(proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, {}, {}}});
+    r.look(20'000);
+    REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
+    CHECK(goods());
+    (void)r.event(proto::UiEvent{proto::UiEvent::PutAway{}});
+    r.look(200);
+    REQUIRE(r.last.ui.person);
+    CHECK_FALSE(r.last.ui.person->open);
+    // An entry pressed beside the open box leaves it open, with what is typed in it.
+    r.box();
+    (void)r.event(ask("Buy lamps"));
+    CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+    r.look(3'000);
+    CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+    CHECK(goods());
+  }
+  SUBCASE("they stay past the end of a talk in which nothing more is said") {
+    Stall r;
+    r.beside();
+    (void)r.event(ask("Buy lamps"));
+    r.look(150'000);
+    REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
+    REQUIRE(r.last.ui.person);
+    CHECK(r.last.ui.person->open == 4);
+    r.far_m = 60.0f;  // and go as the player does
+    r.look(1'000);
+    CHECK_FALSE(r.last.ui.person);
   }
   SUBCASE("what leads to a page of the game's needs no talk of ours") {
     Stall r;
@@ -602,7 +644,7 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
       press("Buy lamps");  // their answer to the first is still to come
       r.look(200);
       CHECK(r.calls == 1);
-      REQUIRE(r.kept == std::vector<std::string>{std::string(kFromTheList)});
+      REQUIRE(r.kept == std::vector<std::string>{std::string(kToTheirWares)});
       r.far_m = 60.0f;  // they are left standing
       r.look(20'000);
       REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
@@ -615,7 +657,7 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
       const std::string line = r.last.ui.chat.draft + " And the ferry?";
       (void)r.event(proto::UiEvent{proto::UiEvent::Submit{line, {}, {}}});
       r.look(200);
-      CHECK(r.kept == std::vector<std::string>{std::string(kFromTheList), "And the ferry?"});
+      CHECK(r.kept == std::vector<std::string>{std::string(kToTheirWares), "And the ferry?"});
     }
   }
   SUBCASE("and what the player typed themselves comes back as before") {

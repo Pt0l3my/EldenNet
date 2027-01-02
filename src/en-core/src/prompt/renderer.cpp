@@ -154,7 +154,7 @@ json turns(std::span<const Turn> ts) {
   json out = json::array();
   for (const Turn& t : ts) {
     if (t.text.empty()) continue;
-    out.push_back({{"tarnished", t.who == Turn::Who::Tarnished}, {"text", t.text}});
+    out.push_back({{"tarnished", t.who == Turn::Who::Tarnished}, {"text", t.text}, {"trade", to_string(t.trade)}});
   }
   return out;
 }
@@ -278,6 +278,15 @@ std::string name_alone(std::string_view name, const json& title) {
 }
 
 }  // namespace
+
+std::string_view to_string(Trade t) noexcept {
+  switch (t) {
+    case Trade::None: return "";
+    case Trade::Buy: return "buy";
+    case Trade::Sell: return "sell";
+  }
+  return "";
+}
 
 proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context) {
   const std::string persona = context.persona.empty() ? std::string("(unnamed)") : std::string(context.persona);
@@ -441,9 +450,11 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     if (!context.recap[i].empty()) recap.push_back(context.recap[i]);
   }
   d["recap"] = recap;
+  d["trade"] = to_string(context.trade);
   // Lines that only greet, thank or take leave take nothing for granted, so block 11 leaves the Recall ask out
   // (the owner's reading of the prompts, 2026-12-25; O181).
-  d["pleasantry"] = context.plainly || (!context.recap.empty() &&
+  d["pleasantry"] = context.plainly || (context.trade != Trade::None && context.recap.empty()) ||
+                    (!context.recap.empty() &&
                     std::all_of(context.recap.begin(), context.recap.end(),
                                 [&](const std::string& l) { return only_courtesy(l, context.name); }));
   // One that speaks of ending or hurting themselves comes before everything else of the turn (own_harm.hpp).

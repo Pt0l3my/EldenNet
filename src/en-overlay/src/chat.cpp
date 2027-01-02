@@ -457,6 +457,7 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         return true;
       }
       if (e.hotkey_id != 0 && e.hotkey_id == menu_) {
+        if (menu_up_ && goods_up_) out.emplace_back(proto::UiEvent::PutAway{});  // the goods go with it
         menu_asked_.press(menu_up_);
         return true;
       }
@@ -1455,15 +1456,12 @@ void Surfaces::release_beside() {
   looking_ = false;
 }
 
-// An entry on the screen beside somebody was pressed: said to them as the box's own button says it.
+// An entry on the screen beside somebody was pressed: said to them, whether the chat box is open or not. A box that is
+// open stays as it is, with what is typed in it.
 void Surfaces::press_entry(std::string_view row, std::vector<proto::UiEvent>& out) {
   const auto at = beside::entry_of(row);
   if (!at || *at >= beside_entries_.size()) return;  // of a list that has changed since
-  if (holding_ && last_box_ && !heard_names_.empty() && heard_names_.front() == last_box_->partner) {
-    out.emplace_back(proto::UiEvent::Submit{beside_entries_[*at], heard_keys_.front(), !style_.stay});
-  } else {
-    out.emplace_back(proto::UiEvent::Ask{beside_who_.body, beside_entries_[*at]});
-  }
+  out.emplace_back(proto::UiEvent::Ask{beside_who_.body, beside_entries_[*at]});
 }
 
 void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now) {
@@ -1520,7 +1518,7 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
   beside_entries_ = goods_up_ ? std::vector<std::string>() : model.person->entries;
   const floating::Stature is = floating::tall_of(tall_, model.person->body);
   const beside::Who who{beside_.id, model.person->body, is.tall_m * is.share, beside_scale_,
-                        goods_up_ || model.person->turns};
+                        beside_faces_ || model.person->turns};
   if (who != beside_who_) stand_->who(beside_who_ = who);
   if (beside_.shown) {
     if (wants != 0) hold_beside(wants, now);
@@ -2512,24 +2510,24 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     out.emplace_back(proto::UiEvent::Typing{});
   }
 
-  // ---- The hint and its marker (not while the box is open).
+  // ---- The hint and its marker (not while the box is open), and while the box or the screen beside somebody has the
+  // mouse, that the right button turns the camera (the owner, 2027-01-02).
+  surfaces::HintLine line;
   if (model.hint && box.view != proto::BoxView::Open) {
+    line.talk = model.hint;
+    line.key = key_words_;
     // Beside the talk key the one that shows their menu, for somebody who has one and nobody else (the owner).
-    surfaces::MenuKey menu;
     if (stand_ != nullptr && beside_when_ != beside::When::Never && model.person && !model.person->covered &&
         model.person->body == model.hint->target) {
-      menu = surfaces::MenuKey{menu_words_, menu_up_};
+      line.menu = surfaces::MenuKey{menu_words_, menu_up_};
     }
-    const bool changed = !last_hint_ || *last_hint_ != *model.hint || last_hint_words_ != key_words_ ||
-                         last_hint_menu_ != menu || !hint_.shown;
-    if (changed && due(hint_, now)) {
+  }
+  line.looks = look_flag() != 0 && ((holding_ && mouse_) || (beside_wants_ & GRACEUI_WANT_MOUSE) != 0);
+  if (line.talk || line.looks) {
+    if ((last_hint_ != line || !hint_.shown) && due(hint_, now)) {
       hint_.painter.reset(hint_.desc.width, hint_.desc.height, white_, 0.5f, 0.5f);
-      surfaces::paint_hint(hint_.painter, faces_, display_, *model.hint, key_words_, menu);
-      if (submit(hint_, now, false)) {
-        last_hint_ = model.hint;
-        last_hint_words_ = key_words_;
-        last_hint_menu_ = menu;
-      }
+      surfaces::paint_hint(hint_.painter, faces_, display_, line);
+      if (submit(hint_, now, false)) last_hint_ = std::move(line);
     }
   } else {
     hide(hint_);

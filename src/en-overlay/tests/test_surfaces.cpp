@@ -976,7 +976,7 @@ TEST_CASE("surfaces: the hint, its key boxed, and the marker") {
   proto::TalkHint hint{proto::HintVerb::Speak, "Lantern-Keeper", proto::ChrHandle{0x500}};
   Painter p;
   p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  paint_hint(p, ff.faces(), kHd, hint, "T");
+  paint_hint(p, ff.faces(), kHd, {hint, "T", {}, false});
   std::string why;
   CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
   // "T", "Speak", the dash and the name: their glyphs with ink.
@@ -985,24 +985,39 @@ TEST_CASE("surfaces: the hint, its key boxed, and the marker") {
   for (const bool up : {false, true}) {
     Painter both;
     both.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-    paint_hint(both, ff.faces(), kHd, hint, "T", MenuKey{"N", up});
+    paint_hint(both, ff.faces(), kHd, {hint, "T", {"N", up}, false});
     CHECK_MESSAGE(valid(both, panel.width, panel.height, why), why);
     CHECK(both.glyphs() == p.glyphs() + 1 + std::string("Showmenu").size());  // as many letters as "Hide menu"
     Painter unbound;
     unbound.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-    paint_hint(unbound, ff.faces(), kHd, hint, "T", MenuKey{"", up});
+    paint_hint(unbound, ff.faces(), kHd, {hint, "T", {"", up}, false});
     CHECK(unbound.glyphs() == p.glyphs());
   }
+  // While the mouse is ours, what its right button does (the owner, 2027-01-02): behind the rest, by itself with the box
+  // open, and not at all where a name leaves no room.
+  const std::size_t looks = std::string("RightmousebuttonHoldtoturnthecamera").size();
+  const auto with_looks = [&](const std::optional<proto::TalkHint>& talk) {
+    Painter l;
+    l.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    paint_hint(l, ff.faces(), kHd, {talk, "T", {}, true});
+    CHECK_MESSAGE(valid(l, panel.width, panel.height, why), why);
+    return l.glyphs();
+  };
+  CHECK(with_looks(hint) == p.glyphs() + looks);
+  CHECK(with_looks({}) == looks);
+  proto::TalkHint long_name = hint;
+  long_name.name = std::string(70, 'o');
+  CHECK(with_looks(long_name) == 1 + 5 + 1 + 70);
   hint.verb = proto::HintVerb::Next;
   Painter n;
   n.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  paint_hint(n, ff.faces(), kHd, hint, "T", MenuKey{"N", false});
+  paint_hint(n, ff.faces(), kHd, {hint, "T", {"N", false}, false});
   CHECK(n.glyphs() == std::string("SpeaktoLantern-Keepernext").size());  // no key for "Speak to … next"
   hint.verb = proto::HintVerb::CallOut;
   hint.name = "Castle soldier";
   Painter c;
   c.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  paint_hint(c, ff.faces(), kHd, hint, "T");
+  paint_hint(c, ff.faces(), kHd, {hint, "T", {}, false});
   CHECK_MESSAGE(valid(c, panel.width, panel.height, why), why);
   CHECK(c.glyphs() == 1 + std::string("Callout").size() + 1 + std::string("Castlesoldier").size());
 }

@@ -2087,7 +2087,8 @@ void Core::person_menu(Outputs& out) {
   for (const TalkRow& row : rows_->rows) {
     m.entries.push_back(row.words);
     const bool own = row.leads == TalkRow::Leads::Sell;
-    if (!m.talking || !open || row.entry != *open || !(own || row.leads == TalkRow::Leads::Shop)) continue;
+    // They stay as the talk ends: the chat box has nothing to do with this screen (the owner, 2027-01-02).
+    if (!open || row.entry != *open || !(own || row.leads == TalkRow::Leads::Shop)) continue;
     goods_ = m.open = open;
     m.selling = own;
   }
