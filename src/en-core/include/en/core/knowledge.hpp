@@ -516,6 +516,11 @@ inline constexpr double kLooksSum = 1.0;
 // So many words of a line's looks make it what was asked about: in a turn full of what the talk named, the
 // best such line takes the last place.
 inline constexpr std::size_t kLooksSure = 3;
+// "Who is the man with the donkey?" asks for a person (Lore's B251): a word gives one by the square root of the people
+// whose lines or looks hold it, whatever else in the library does, and a person's words must come to this.
+inline constexpr double kWhoSum = 1.0;
+// Another who comes this near the best is told of as well.
+inline constexpr double kWhoNear = 0.8;
 inline constexpr int kPickFloor = 2;
 
 // The turn's situation (proposal 0010 §2.2 points 1 and 4, §2.3), in the game's own ids: the knowledge model maps them
@@ -955,6 +960,19 @@ class Knowledge {
   // The looks (Lore's B142) by stem: the units, as LibraryText counts them, ascending. Apart from the texts' own words, so
   // that no word of theirs weighs less for being somebody's look as well.
   std::vector<std::pair<std::string, std::vector<std::size_t>>> looks_with_;
+  // The people the library tells of, for a question that asks for one by what was seen of them (Lore's B251).
+  struct Person {
+    std::string id;    // its entries' `about`, or the one entry's id
+    bool he = false;   // what their lines call them; both or neither where that leaves it open
+    bool she = false;
+  };
+  struct TellsOf {
+    std::size_t person = 0;
+    bool look = false;  // one of their looks, and not merely a word of their lines or of what these are searched by
+  };
+  std::vector<Person> people_;
+  std::vector<std::size_t> person_of_;                                      // by unit; kNoPart where it is no person's
+  std::vector<std::pair<std::string, std::vector<TellsOf>>> people_with_;  // by stem: each person once, ascending
   void index_texts();
   NameSpelling spelling_;
   void index_names();  // the words that are no misspelled name: what the library writes small, and every search word

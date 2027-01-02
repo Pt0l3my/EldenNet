@@ -1268,16 +1268,83 @@ void Knowledge::index_words(const ContentPack& pack) {
   slips_.settle();
 }
 
+namespace {
+
+// Whom a question asks for: "Who is the man with the donkey?", "I met a girl by the lake. Who is she?" (Lore's B251).
+// "Who are the soldiers by the gate?" asks for no one person.
+struct AskedFor {
+  bool somebody = false;
+  bool he = false;  // the one asked for is a man, or a woman; neither where the question leaves it open
+  bool she = false;
+};
+AskedFor asked_for(std::span<const std::string> words) {
+  static constexpr auto kHe = std::to_array<std::string_view>(
+      {"boy", "bloke", "brother", "chap", "father", "fellow", "gentleman", "guy", "he", "king", "lad", "man", "men",
+       "nobleman", "prince", "son"});
+  static constexpr auto kShe = std::to_array<std::string_view>(
+      {"daughter", "girl", "lady", "lass", "maid", "maiden", "mother", "noblewoman", "princess", "queen", "she",
+       "sister", "witch", "woman", "women"});
+  static constexpr auto kIs = std::to_array<std::string_view>({"is", "s", "was"});
+  static constexpr auto kOne = std::to_array<std::string_view>({"he", "she", "that", "the", "this"});
+  const auto in = [](const auto& list, const std::string& w) {
+    return std::find(list.begin(), list.end(), w) != list.end();
+  };
+  AskedFor out;
+  for (std::size_t i = 0; i + 1 < words.size() && !out.somebody; ++i) {
+    std::size_t at = i + 1;
+    if (words[i] == "who" && in(kIs, words[at])) ++at;
+    else if (words[i] != "whos") continue;
+    out.somebody = at < words.size() && in(kOne, words[at]);
+    // The first of these words says it: "the girl with the man's sword".
+    for (std::size_t k = at; out.somebody && k < words.size() && !out.he && !out.she; ++k) {
+      out.he = in(kHe, words[k]);
+      out.she = in(kShe, words[k]);
+    }
+  }
+  return out;
+}
+
+// How often a line calls somebody he, and how often she; each counts for `weight`.
+void count_called(const std::string& text, std::size_t weight, std::size_t& he, std::size_t& she) {
+  static constexpr auto kHe = std::to_array<std::string_view>({"he", "him", "himself", "his", "man", "nobleman"});
+  static constexpr auto kShe = std::to_array<std::string_view>(
+      {"girl", "her", "hers", "herself", "lady", "noblewoman", "she", "woman"});
+  for (const std::string& w : topic_words(text)) {
+    he += std::find(kHe.begin(), kHe.end(), w) != kHe.end() ? weight : 0;
+    she += std::find(kShe.begin(), kShe.end(), w) != kShe.end() ? weight : 0;
+  }
+}
+
+}  // namespace
+
 void Knowledge::index_texts() {
   if (described_ == 0) return;
+  std::map<std::string, std::map<std::size_t, bool>> people_with;  // by stem, by person: whether it is a look of theirs
+  std::vector<std::pair<std::size_t, std::size_t>> called;         // by person: he, she
   std::map<std::string, std::vector<std::size_t>> with;
   std::map<std::string, std::vector<std::size_t>> looks_with;
   std::map<std::string, std::size_t> first;
   std::size_t unit = 0;
   for (const LoreEntry& e : files_.entries) {
     if (e.by_name) continue;
+    std::size_t person = kNoPart;
+    if (e.id.starts_with("lore.figures.")) {
+      const std::string& whose = e.about.empty() ? e.id : e.about;
+      const auto known = std::find_if(people_.begin(), people_.end(), [&](const Person& q) { return q.id == whose; });
+      person = static_cast<std::size_t>(known - people_.begin());
+      if (known == people_.end()) {
+        people_.push_back(Person{.id = whose});
+        called.emplace_back();
+      }
+    }
+    const auto tells = [&](const std::vector<std::string>& words, bool look) {
+      for (const std::string& w : words) {
+        for (std::string& s : stems(w)) people_with[std::move(s)][person] |= look;
+      }
+    };
     for (const KnPart& p : e.parts) {
       const std::string id = p.id == "base" ? e.id : e.id + "#" + p.id;
+      person_of_.push_back(person);
       // The search words it brings: a part its own, and the entry's stand with its first text alone, not with every part.
       std::vector<std::string> topical;
       for (const std::vector<std::string>* topics : {&p.topics, p.id == "base" ? &e.topics : nullptr}) {
@@ -1285,6 +1352,12 @@ void Knowledge::index_texts() {
         for (const std::string& t : *topics) {
           for (std::string& w : topic_words(t)) topical.push_back(std::move(w));
         }
+      }
+      if (person != kNoPart) {
+        tells(topical, false);
+        tells(p.looks, true);
+        // "man" among the looks says it outright, whoever else the lines speak of.
+        for (const std::string& look : p.looks) count_called(look, 100, called[person].first, called[person].second);
       }
       for (const std::string& look : p.looks) {
         for (std::string& s : stems(look)) {
@@ -1305,6 +1378,10 @@ void Knowledge::index_texts() {
             if (inside) break;
             for (std::string& w : topic_words(other)) words.push_back(std::move(w));
           }
+          if (person != kNoPart) {
+            tells(words, false);
+            count_called(text, 1, called[person].first, called[person].second);
+          }
           words.insert(words.end(), topical.begin(), topical.end());
           for (const std::string& w : words) {
             for (std::string& s : stems(w)) {
@@ -1322,6 +1399,15 @@ void Knowledge::index_texts() {
   texts_with_.assign(std::make_move_iterator(with.begin()), std::make_move_iterator(with.end()));
   text_of_.assign(first.begin(), first.end());
   looks_with_.assign(std::make_move_iterator(looks_with.begin()), std::make_move_iterator(looks_with.end()));
+  for (std::size_t i = 0; i < people_.size(); ++i) {
+    // Others are spoken of in somebody's lines too ("the champion who left her"): three times as often says it.
+    people_[i].he = called[i].first > 0 && called[i].first >= 3 * called[i].second;
+    people_[i].she = called[i].second > 0 && called[i].second >= 3 * called[i].first;
+  }
+  for (const auto& [stem, whose] : people_with) {
+    std::vector<TellsOf>& list = people_with_.emplace_back(stem, std::vector<TellsOf>{}).second;
+    for (const auto& [person, look] : whose) list.push_back({person, look});
+  }
 }
 
 namespace {
@@ -2330,6 +2416,68 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     double sum = 0.0;
     std::size_t looks = 0;
     std::vector<bool> words{};  // of the question: which it holds, in its text or its looks
+    bool asked_for = false;     // the person whom the question asks for (B251)
+  };
+  // The people who fit what a question says of somebody ("Who is the man with the donkey?"), the best first, each with
+  // the open line that holds most of it (Lore's B251). A word gives one by the square root of the people whose lines or
+  // looks hold it, and one of the words at least must be a look of theirs: "the one who broke the Ring" is not whoever
+  // has a line that speaks of the Ring. Where the newest line has found a person, they are the one.
+  const auto people_told = [&](std::span<const std::string> question, const AskedFor& who,
+                               const std::vector<Scored>& among_these) {
+    std::vector<Described> found;
+    struct Fits {
+      double sum = 0.0;
+      std::size_t looks = 0;
+    };
+    std::vector<Fits> fits(people_.size());
+    std::vector<std::vector<std::size_t>> units_of;  // by word
+    for (const std::vector<std::string>& stems_of : describing_words(question)) {
+      std::map<std::size_t, bool> whose;
+      std::vector<std::size_t>& units = units_of.emplace_back();
+      for (const std::string& s : stems_of) {
+        if (const std::vector<TellsOf>* at = under(people_with_, s)) {
+          for (const TellsOf& t : *at) whose[t.person] |= t.look;
+        }
+        if (const std::vector<std::size_t>* at = under(looks_with_, s)) {
+          units.insert(units.end(), at->begin(), at->end());
+        }
+      }
+      for (const std::size_t t : holding(stems_of).first) units.push_back(texts_[t].unit);
+      for (const auto& [person, look] : whose) {
+        fits[person].sum += 1.0 / std::sqrt(static_cast<double>(whose.size()));
+        fits[person].looks += look ? 1 : 0;
+      }
+    }
+    std::map<std::size_t, std::pair<std::size_t, Described>> best;  // by person: how many of the words the line holds
+    for (const Scored& s : among_these) {
+      const OpenUnit& u = *s.unit;
+      if (!u.library || !u.id.starts_with("lore.figures.")) continue;
+      const std::size_t* const first = under(text_of_, u.id);
+      const std::size_t person = first == nullptr ? kNoPart : person_of_[texts_[*first].unit];
+      if (person == kNoPart) continue;
+      const Person& p = people_[person];
+      if ((who.he && p.she) || (who.she && p.he)) continue;
+      if (s.talk >= kPickNewest) return std::vector<Described>{};
+      const Fits& f = fits[person];
+      if (f.sum < kWhoSum || f.looks == 0) continue;
+      std::size_t holds = 0;
+      for (const std::vector<std::size_t>& units : units_of) {
+        holds += std::find(units.begin(), units.end(), texts_[*first].unit) != units.end() ? 1 : 0;
+      }
+      const auto had = best.find(person);
+      if (had != best.end() && had->second.first >= holds) continue;
+      best[person] = {holds, Described{.line = &s, .sum = f.sum, .looks = f.looks, .asked_for = true}};
+    }
+    for (auto& [person, d] : best) found.push_back(std::move(d.second));
+    std::sort(found.begin(), found.end(), [&](const Described& a, const Described& b) {
+      if (a.sum != b.sum) return a.sum > b.sum;
+      const bool near_a = in_land(a.line->unit->subjects);  // of two who fit alike, the one of the land at hand
+      const bool near_b = in_land(b.line->unit->subjects);
+      return near_a != near_b ? near_a : a.line->unit->id < b.line->unit->id;
+    });
+    while (found.size() > 1 && found.back().sum < kWhoNear * found.front().sum) found.pop_back();
+    std::erase_if(found, [](const Described& d) { return d.line->talk > 0; });
+    return found;
   };
   // The open library lines that hold kDescribedWords or more of a question's own words, the words coming to
   // kDescribedSum in it; the most first. None of them named: a line the talk gives anything is left out. A word may
@@ -2338,6 +2486,10 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   const auto describes = [&](std::span<const std::string> question, const std::vector<Scored>& among_these) {
     std::vector<Described> found;
     if (described_ == 0) return found;
+    if (const AskedFor who = asked_for(question); who.somebody) {
+      found = people_told(question, who, among_these);
+      if (!found.empty()) return found;
+    }
     const std::vector<std::vector<std::string>> words = describing_words(question);
     if (words.size() < kDescribedWords) return found;
     std::vector<std::size_t> shared(texts_.size(), 0);  // by text: how many of the words it holds
@@ -2524,8 +2676,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     if (beside_only == topic.rend()) {
       // All that is left was found by the talk or the moment. One line gives way, the last, and only to somebody or
       // something whose looks the question tells. (Nothing is left where the standing lines alone fill the turn.)
-      const bool sure = !topic.empty() && over == described.size() && described.front().looks >= kLooksSure &&
-                        !topic.back().own;
+      const bool sure = !topic.empty() && over == described.size() && !topic.back().own &&
+                        (described.front().asked_for || described.front().looks >= kLooksSure);
       if (sure) topic.pop_back();
       described.resize(described.size() - over + (sure ? 1 : 0));
       break;

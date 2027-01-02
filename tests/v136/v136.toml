@@ -1,0 +1,90 @@
+# V136: does a speaker tell of the right person, when the question only says what was seen of them?
+# docs/lore/reviews/V136 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v136/v136.toml --jobpack <folder>
+schema = 1
+name = "v136"
+
+# Nobody has looks: these questions find nobody, as before B251.
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v136-who-is-the-man-with"
+code = "donkey"
+kind = "test_question"
+scenario = "../scenarios/talk/v136-boc-donkey.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v136-who-is-the-man-with"
+code = "mask"
+kind = "test_question"
+scenario = "../scenarios/talk/v136-kenneth_haight-mask.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v136-who-is-the-man-with"
+code = "hole"
+kind = "test_question"
+scenario = "../scenarios/talk/v136-kale-hole.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v136-who-is-the-man-with"
+code = "fur"
+kind = "test_question"
+scenario = "../scenarios/talk/v136-kale-fur.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v136-who-is-the-man-with"
+code = "anvil"
+kind = "test_question"
+scenario = "../scenarios/talk/v136-thops-anvil.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v136-who-is-the-man-with"
+code = "balcony"
+kind = "test_question"
+scenario = "../scenarios/talk/v136-corhyn-balcony.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v136-who-is-the-man-with"
+code = "book"
+kind = "test_question"
+scenario = "../scenarios/talk/v136-roderika-book.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v136-who-is-the-man-with"
+code = "giant"
+kind = "test_question"
+scenario = "../scenarios/talk/v136-miriel-giant.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10
+
+[[run]]
+pack = "v136-who-is-the-man-with"
+code = "arm"
+kind = "test_question"
+scenario = "../scenarios/talk/v136-corhyn-arm.toml"
+turns = [1]
+arms = ["positive", "without"]
+repeat = 10

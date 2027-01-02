@@ -466,6 +466,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b215 ? "B215-what-the-books-hold"
                         : b216 ? "B216-what-a-newcomer-asks"
                         : b224 ? "B224-a-players-own-words"
+                        : e.id == "lore.figures.carian.manor_shade" ? "B251-who-is-the-man-with"
                         : b229 ? "B229-the-names-they-say"
                         : b236 ? "B236-names-nobody-knows"
                         : b240 ? "B240-a-hundred-plain-questions"
@@ -610,7 +611,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.by_name.moongrum", "lore.figures.by_name.miriam",
                    "lore.figures.carian.rennala", "lore.figures.carian.ranni", "lore.figures.carian.iji",
                    "lore.figures.carian.blaidd", "lore.figures.carian.seluvis", "lore.figures.carian.pidia",
-                   "lore.figures.carian.loretta", "lore.figures.carian.made_anew", "lore.figures.dragons.ekzykes", "lore.figures.dragons.greyll",
+                   "lore.figures.carian.loretta", "lore.figures.carian.manor_shade", "lore.figures.carian.made_anew",
+                   "lore.figures.dragons.ekzykes", "lore.figures.dragons.greyll",
                    "lore.figures.dragons.smarag", "lore.figures.dragons.adula", "lore.figures.dragons.makar",
                    "lore.figures.dragons.lansseax", "lore.figures.further_on.rya",
                    "lore.figures.further_on.corhyn_on_the_road", "lore.figures.further_on.corhyn_in_the_capital",

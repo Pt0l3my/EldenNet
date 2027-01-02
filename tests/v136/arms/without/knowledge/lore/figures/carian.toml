@@ -1,0 +1,202 @@
+# The library: figures / carian (proposal 0006 §3; B10, the queen's house by name). Our own words, written from the
+# research note docs/authoring/lore/figures/carian.md and never from the game's text. What others hold of the queen
+# of the lake's academy, by plain name (O196). Reviewed by Lore, as the owner delegated (O194). Since B46 what is
+# past, or simply so, waits on nothing: its audience says who knows it.
+schema = 1
+
+# The queen of the lake, before and after the news of her fall: a reader gets the later version only when it has that
+# news.
+[[entry]]
+id      = "lore.figures.carian.rennala"
+about   = "rennala"
+audience = ["home:liurnia", "home:raya_lucaria", "heard"]
+subjects = ["boss:rennala", "w:queen_fallen", "region:raya_lucaria", "region:liurnia"]
+when    = ["true"]
+spoiler = 0
+topics  = ["rennala", "queen of the academy", "queen of the lake", "carian", "with the egg", "with an egg", "holding an egg"]
+see     = ["lore.places.liurnia.lake_country", "lore.peoples.sorcerers.academy_folk"]
+src     = ["lore-note:figures.carian.rennala"]
+lexicon = ["Rennala"]
+content = "base"
+drafted = "assisted"
+review  = "A1-the-late-state-audit"
+
+  [[entry.part]]
+  id      = "queen"
+  topics  = ["rennala", "rules the academy", "rule the academy", "rules raya lucaria", "runs the academy", "leads the academy", "head of the academy", "in charge of the academy", "rules liurnia", "rule liurnia", "queen of liurnia", "headmaster"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Rennala is the queen who keeps to the great library of the lake's academy."
+    [[entry.part.version]]
+    when    = ["world('queen_fallen')"]
+    spoiler = 1
+    text    = "Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives."
+
+  # B19: why she keeps to her library, as her own academy holds it and the lake country tells it. The champion is not
+  # named (the held-back names' rule). Told so that it holds after her fall.
+  [[entry.part]]
+  id      = "left"
+  audience = ["home:raya_lucaria", "home:liurnia~rumour", "kind:sorcery~rumour", "kind:learned~rumour"]
+  topics  = ["rennala's husband", "left her", "broken heart"]
+  lexicon = ["Marika"]
+  text    = "The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke of it."
+
+  # B38: level 2: the others are not named, since one is met under another name.
+  [[entry.part]]
+  id      = "children"
+  audience = ["home:liurnia", "home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour", "kind:far~rumour", "tie:lore.figures.carian.rennala"]
+  topics  = ["rennala's children", "rennala's son", "rennala's sons", "rennala have children", "radahn's mother", "radahn's father", "radahn's parents", "radahn's brother", "radahn's family"]
+  lexicon = ["Rennala", "Radahn"]
+  text    = "Rennala bore children to the champion who left her, and the general Radahn is the best known of them."
+
+  # B120: all three by name, for those of the house alone, once the Tarnished serves the one met under another name.
+  [[entry.part]]
+  id      = "three"
+  audience = ["tie:lore.figures.carian.rennala"]
+  when    = ["reached('liurnia') && passed('ranni.in_service')"]
+  spoiler = 2
+  topics  = ["radahn", "rykard", "rennala's children", "radagon's children", "children of radagon", "radagon have with", "ranni's brother", "ranni's family", "your lady's brother", "your lady's family", "her brother"]
+  lexicon = ["Rennala", "Radagon", "Radahn", "Rykard", "Ranni"]
+  text    = "Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni."
+
+# B229: the one the book calls Renna at first. Her name is said by nobody before the two have met in her tower.
+[[entry]]
+id      = "lore.figures.carian.ranni"
+about   = "ranni"
+called  = "Ranni"
+audience = ["faction:carian", "tie:lore.figures.carian.ranni", "kind:sorcery~rumour", "kind:learned~rumour"]
+when    = ["passed('ranni.met_in_tower')"]
+spoiler = 2
+topics  = ["ranni", "renna", "princess ranni", "lady ranni", "ranni the witch"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:figures.carian.ranni"]
+lexicon = ["Ranni", "Queen", "Rennala", "Radahn"]
+content = "base"
+drafted = "assisted"
+review  = "B229-the-names-they-say"
+text    = "Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother."
+
+# B29, the people beside them: what Ranni's own can say of one another, once the Tarnished is in her service. Level 2.
+[[entry]]
+id      = "lore.figures.carian.iji"
+about   = "iji"
+called  = "Iji"
+audience = ["faction:carian"]
+when    = ["reached('liurnia') && passed('ranni.in_service')"]
+spoiler = 2
+topics  = ["iji", "old smith", "troll smith"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:figures.carian.iji"]
+lexicon = ["Iji"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+text    = "Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and careful."
+
+[[entry]]
+id      = "lore.figures.carian.blaidd"
+about   = "blaidd"
+called  = "Blaidd"
+audience = ["faction:carian"]
+when    = ["reached('liurnia') && passed('ranni.in_service') && !passed('iji.told_of_death')"]
+spoiler = 2
+topics  = ["blaidd", "half-wolf", "wolf man", "wolf's head", "head of a wolf", "wolf-headed"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:figures.carian.blaidd"]
+lexicon = ["Blaidd"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+text    = "Blaidd is a half-wolf, a warrior sworn to the lake country's royal house, blunt in his talk and loyal."
+
+[[entry]]
+id      = "lore.figures.carian.seluvis"
+about   = "seluvis"
+called  = "Seluvis"
+audience = ["faction:carian"]
+when    = ["reached('liurnia') && passed('ranni.in_service')"]
+spoiler = 2
+topics  = ["seluvis", "preceptor"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:figures.carian.seluvis"]
+lexicon = ["Seluvis", "Three", "Sisters"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+text    = "Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the others in the same lady's service."
+inside  = "Seluvis, a preceptor in sorcery, was one of the three who served you at the Three Sisters. He had a tower of his own there, and looked down on the other two."   # B236: his lady's, once she has left the towers
+
+# B236: the servant whom few strangers find; his own house knows him by name.
+[[entry]]
+id      = "lore.figures.carian.pidia"
+about   = "pidia"
+audience = ["faction:carian"]
+when    = ["!passed('seluvis.dead')"]
+spoiler = 1                                    # so that no trader has it by hearsay: few strangers find him
+topics  = ["pidia", "servant at the manor", "servant of the manor"]
+src     = ["lore-note:figures.carian.pidia"]
+lexicon = ["Pidia"]
+content = "base"
+drafted = "assisted"
+review  = "B236-names-nobody-knows"
+text    = "Pidia is a timid servant who minds the puppets at the manor of the lake's royal house, and sells odds and ends from a storeroom high up in it."
+
+# B103: she is asked after by name; whom she meets at the end of her road is told nowhere here.
+[[entry]]
+id      = "lore.figures.carian.loretta"
+about   = "loretta"
+audience = ["faction:carian", "home:liurnia~rumour", "kind:soldier~rumour"]
+subjects = ["region:liurnia"]
+when    = ["true"]
+spoiler = 0
+topics  = ["loretta", "royal knight", "knight loretta", "knights of caria"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:figures.carian.loretta"]
+lexicon = ["Loretta", "Caria"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to find a home for the albinaurics."
+
+# B251: the rider who bars the way out of the manor; whose guard she is stays with the house. An entry of its own, for a
+# question on the manor or on the albinaurics brings the knight herself. `by_name`: its search words alone find it.
+[[entry]]
+id      = "lore.figures.carian.manor_shade"
+about   = "loretta"
+audience = ["faction:carian", "home:liurnia~rumour", "kind:soldier~rumour"]
+subjects = ["region:liurnia"]
+when    = ["true"]
+spoiler = 0
+topics  = ["knight in the manor", "rider in the manor", "end of the manor", "behind the manor", "back of the manor", "ghost knight", "ghostly knight", "ghost horse", "ghost on the horse", "horse of light", "loretta's shade", "ghost of loretta"]
+see     = ["lore.places.liurnia.three_sisters"]
+src     = ["lore-note:figures.carian.manor_shade"]
+lexicon = ["Loretta", "Caria", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B251-who-is-the-man-with"
+by_name = true
+
+  [[entry.part]]
+  id      = "rider"
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A shade of the knight Loretta rides behind Caria Manor, on a horse as pale as herself, and lets no one go on to the towers."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.manor_knight')"]
+    spoiler = 1
+    text    = "The shade of the knight Loretta, who rode behind Caria Manor and let no one go on to the towers, is gone."
+
+# B193: what a stranger asks who would begin again. The larval tear itself is told with the people of the night.
+[[entry]]
+id      = "lore.figures.carian.made_anew"
+audience = ["home:liurnia", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["start over", "start anew", "begin anew", "start again", "become someone else", "become somebody else"]
+src     = ["lore-note:figures.carian.made_anew"]
+content = "base"
+drafted = "assisted"
+review  = "B193-questions-that-missed-their-line"
+text    = "Whoever would begin again is said to need the academy's queen: she can make a person anew, if she is brought a larval tear."
