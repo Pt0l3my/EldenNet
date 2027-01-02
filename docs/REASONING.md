@@ -2238,6 +2238,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2220 | 2027-01-02 | A common word finds the place at hand until the question's own land takes it away | FACT | `#lore` |
 | 2221 | 2027-01-02 | A batch written after the mend finds what the mend itself breaks | METHOD | `#lore` `#method` |
 | 2222 | 2027-01-02 | A build of chosen targets leaves another program as it was, and most of its cases pass all the same | METHOD | `#engine` `#testing` `#build` |
+| 2223 | 2027-01-02 | prealpha.26's round: eleven steps of eleven, no stutter, and the sell list read as far as its sums | FACT | `#engine` `#voices` `#method` |
+| 2224 | 2027-01-02 | Below nought means that nobody takes it, so most of a pack isn't for sale | FACT | `#engine` `#devkit` |
+| 2225 | 2027-01-02 | A list read for the screen must be kept, or each opening pays for it again | FACT | `#engine` `#overlay` |
+| 2226 | 2027-01-02 | A list that is sent anew while the pointer is on it flickers, unless its rows have names of their own | FACT | `#graceui` `#overlay` |
+| 2227 | 2027-01-02 | What belongs to the screen must not hang on the talk | FACT | `#engine` `#overlay` |
+| 2228 | 2027-01-02 | One word of the game's tells a model nothing about who sells | FACT | `#engine` `#prompt` |
+| 2229 | 2027-01-02 | Seventy degrees to either side looks like a screen that always faces you | FACT | `#overlay` |
 
 ## Entries
 
@@ -31790,3 +31797,65 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - The harness now compares the version of that DLL and of its writing file with the programs beside them, and stops
   with the target's name (engine 88f34fc97). Two builds of one label still look alike to it, so after a merge within one
   label the whole build comes before the cases that count.
+
+### 2223. prealpha.26's round: eleven steps of eleven, no stutter, and the sell list read as far as its sums
+
+`2027-01-02` · FACT · `#engine` `#voices` `#method` · refs: O285, O286, O261, WHY§2204, WHY§2207, WHY§2210
+
+- The way into the game's own shop worked both times, three people turned and were given back, and the log holds no
+  warning. The player's outline was whole in 694,340 looks and not in 39.
+- Of 306 things carried, 305 were listed and 190 of them had no sum: the rule that tells what a thing brings held for
+  weapons, armour and talismans, and not for the goods, whose numbers mean something else (WHY§2224).
+- The crash record at quitting is the kind known since the first packages.
+
+### 2224. Below nought means that nobody takes it, so most of a pack isn't for sale
+
+`2027-01-02` · FACT · `#engine` `#devkit` · refs: O285, WHY§2223
+
+- Quarry's reading of the same round: of 65 goods compared, 55 have a worth below nought and a merchant's page leaves
+  them out. We had listed them without a sum, which is why notes and paintings stood among the wares.
+- The check that refused the goods' rule asked for 64 rows with a sum above nought, which a pack of notes can't give.
+
+### 2225. A list read for the screen must be kept, or each opening pays for it again
+
+`2027-01-02` · FACT · `#engine` `#overlay` · refs: O285, WHY§2223
+
+- The player's own goods took 8.8 to 10.5 seconds each time the page was opened, and their pictures 7.8 to 20.6. The
+  reader asks for four things in a look and looks ten times a second; the pictures were asked for one at a time.
+- Both are kept from now on to the end of the game, in memory alone and within a limit, and the pictures are asked for a
+  dozen ahead, the open tab first (Support's work for prealpha.27).
+
+### 2226. A list that is sent anew while the pointer is on it flickers, unless its rows have names of their own
+
+`2027-01-02` · FACT · `#graceui` `#overlay` · refs: WHY§2225
+
+- The owner found the cause of the flicker by eye: each picture that came sent the list again, and for one frame the
+  pointer's row was the first. GraceUI now knows a row by its id across such a change (0.2.205).
+- The same version keeps the height of the description's place from the start, so the panel no longer jumps up when its
+  first line of help comes, which the chat box and Scroll Lock both set off.
+
+### 2227. What belongs to the screen must not hang on the talk
+
+`2027-01-02` · FACT · `#engine` `#overlay` · refs: O285, WHY§2223
+
+- The goods on the screen went by themselves after two minutes, twice, because the entry that opened them had begun a
+  talk, and an idle talk ends. Escape in the chat box took them along in the same way.
+- The owner's wish that the menu and the chat box "should open/close separately" settles it for both: the screen has its
+  own key and its own life, and ends with the person's leaving or the player's own key.
+
+### 2228. One word of the game's tells a model nothing about who sells
+
+`2027-01-02` · FACT · `#engine` `#prompt` · refs: O285, O267, WHY§2223
+
+- The entry for selling was put to the merchant as a line of the Tarnished's, one word long. The model took it, now and
+  then, for a wish to see the merchant's own goods, and praised them. Each press also left a memory of something asked.
+- An entry that opens goods is a deed and not a line. The prompt now tells it as one ("turns out their own pack, to sell
+  you what is in it"), names who looks and who pays, and asks for no recall. Nothing of it is made a memory by itself.
+
+### 2229. Seventy degrees to either side looks like a screen that always faces you
+
+`2027-01-02` · FACT · `#overlay` · refs: O261, WHY§2204
+
+- The bound on the screen's turning worked in every look of the log, and the owner still saw a menu that "faces the
+  player at all times": from most places a player stands in, the bound isn't reached.
+- They called either way "a matter of preference", so it is a setting now, off at first, and the bound stays.
