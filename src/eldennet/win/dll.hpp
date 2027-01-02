@@ -702,6 +702,7 @@ struct Holds {
 // too (PersonMenu::open). It is closed when that list goes. It only shows. Where the one at hand buys from the player, the
 // player's own goods are read ahead likewise, and stand in the shop's place when they asked to see them (own_goods.hpp).
 void wares_turn(std::string_view tab) noexcept;  // to another of its tabs
+void wares_pressed(std::uint32_t ware) noexcept;  // "Buy" or "Sell" on one of them
 // What is new for the screen beside them: the pictures first (none in it: take those before away), then the grid's body
 // ("": there is none any more).
 struct WaresNew {

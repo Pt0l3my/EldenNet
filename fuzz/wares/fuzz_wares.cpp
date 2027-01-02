@@ -2,11 +2,12 @@
 // that finds where their pictures' numbers stand (wares_census.hpp), and the look whether they can be put in order
 // (wares_order.hpp). What they are told comes from the game's own tables and memory, whose places may be wrong, and from
 // the devkit's reader, a process that may answer late, twice or never. The input is a run of doings, a byte each and what
-// that one takes. A finding, besides an exception and any sanitizer report: a list that GraceUI would refuse
-// (its list_view.cpp's rules: the bytes, each text's length, ids given twice, a tab that isn't there); a good shown that
-// was not for sale, or not known to be; one of the player's own that they don't have, or that can't be sold; a picture's
-// number that the sheet hasn't got, or whose cell has another good's; a sheet too large; something told of goods that
-// aren't shown, or their pictures left with GraceUI; a count that never ends though it is answered.
+// that one takes. A finding, besides an exception and any sanitizer report: a list that GraceUI would refuse (its
+// list_view.cpp's rules: the bytes, each text's length, ids given twice, a tab that isn't there); a good shown that the
+// game's own page wouldn't have, or not known to be there; one that is sold out and can be pressed; one of the player's
+// own that they don't have, or that can't be sold; a picture's number that the sheet hasn't got, or whose cell has
+// another good's; a sheet too large; something told of goods that aren't shown, or their pictures left with GraceUI; a
+// count that never ends though it is answered.
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -23,6 +24,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/shell/for_sale.hpp"
 #include "en/shell/own_goods.hpp"
 #include "en/shell/wares.hpp"
 #include "en/shell/wares_census.hpp"
@@ -261,7 +263,13 @@ class Shop {
         }
         break;
       }
-      default: now_ += in.byte() * 40; break;
+      default: {
+        const std::uint32_t much = in.byte();
+        now_ += much * 40;
+        if (much % 8 != 7 || w_.goods().empty()) break;
+        pressed_ = w_.goods()[much % w_.goods().size()].row;  // "Buy" or "Sell" on one of them
+        w_.pressed(*pressed_);
+      }
     }
   }
 
@@ -350,10 +358,10 @@ class Shop {
   static char shade(std::uint32_t icon) { return static_cast<char>(icon * 31 % 251 + 1); }
 
   // Where a good stands: its tab, its number where its kind goes by that, and its row.
-  [[nodiscard]] std::array<std::uint32_t, 3> place(const Wares::Good& g) const {
+  [[nodiscard]] std::array<std::uint32_t, 4> place(const Wares::Good& g) const {
     const bool by = g.thing && g.order && ordered_[static_cast<std::size_t>(*g.thing)];
     return {static_cast<std::uint32_t>(g.tab ? static_cast<std::size_t>(*g.tab) : proto::kWareTabs.size()),
-            by ? *g.order : ~0u, g.at};
+            by ? *g.order : ~0u, g.many != 0 ? g.number : 0u, g.at};
   }
   std::uint32_t ref(In& in) { return in.byte() % 8 == 0 ? in.byte() : asked_ ? asked_->ref : 0; }
 
@@ -461,9 +469,14 @@ class Shop {
       const auto at = sale_.find(g.row);
       if (at == sale_.end()) fail("a good that was not told as for sale");
       if (g.name.empty()) fail("a good without a name");
-      if (g.left && (*g.left == 0 || static_cast<std::int32_t>(*g.left) > at->second.amount.value_or(0))) {
-        fail("a good that is sold out, or more of it than there are");
-      }
+      const std::int32_t amount = at->second.amount.value_or(-1);
+      const auto all = static_cast<std::uint32_t>(std::max(amount, 0));
+      const auto left = amount < 0 ? std::nullopt : std::optional(all - ware_sold(at->second.sold.value_or(0), all));
+      if (g.left != left) fail("more or fewer left of a good than there are");
+    }
+    for (const core::WareNow& x : for_sale(w_)) {
+      const auto at = std::ranges::find(w_.goods(), x.ware, &Wares::Good::row);
+      if (at == w_.goods().end() || at->left == 0u) fail("one for sale that isn't there, or is sold out");
     }
     if (const auto s = w_.sheet()) {
       if (s->rgba.size() != std::size_t{4} * s->width * s->height) fail("a sheet of another size than it says");
@@ -516,6 +529,7 @@ class Shop {
     }
     if (std::ranges::find(ids, at.at("tab").get<std::string>()) == ids.end()) fail("a tab that isn't there");
     ids.clear();
+    std::uint32_t marked = 0;
     for (const auto& one : at.at("rows")) {
       id(one);
       text_of(one, "label", 200, true);
@@ -527,6 +541,13 @@ class Shop {
       const Wares::Good* const good = w_.chosen(one.at("id").get<std::string>());
       if (good == nullptr) fail("a row that is no good");
       its_own(one, *good);
+      const bool none = good->left == 0u;
+      if (one.value("press", true) == none || one.contains("why") != none) {
+        fail("one that is sold out can be pressed, or another can't");
+      }
+      if (!one.contains("marked")) continue;
+      if (++marked > 1) fail("the light waits on two");
+      if (good->row != pressed_) fail("the light waits on a good that the player didn't press last");
     }
   }
 
@@ -542,6 +563,7 @@ class Shop {
   std::uint32_t first_ = 0, last_ = 0;
   std::uint64_t now_ = 1'000;
   std::uint32_t row_ = 0;
+  std::optional<std::uint32_t> pressed_;
   std::vector<Wares::PictureAsk> drawing_;  // pictures asked for and not answered
   Wares::PictureAsk drawn_{};               // the one answered last
   std::uint64_t wanted_ms_ = 0;             // the player's own goods, since when

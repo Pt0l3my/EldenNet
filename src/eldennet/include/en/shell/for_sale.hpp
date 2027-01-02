@@ -1,7 +1,8 @@
 // What may be bought or sold in one go from our own screen, as the core looks at it first (en-core's purchase.hpp):
 // each good's row and its sum in runes.
 //
-// - **Of the shop that is open** all that is for sale, with 0 where it is paid with something else.
+// - **Of the shop that is open** all that is for sale still, with 0 where it is paid with something else. What is sold
+//   out stays on the screen, as it does on the game's own page, and can't be bought.
 // - **Of the player's own** only what one piece can go of without harm, for no trader gives a thing back (by_hand;
 //   docs/quarry/2027-01-01-a-sale-in-one-go.md): a tool with a sum that they have two or more of. All the rest they
 //   sell in the shop themselves. Materials could go as well, but the game's page shows one tab at a time and opens with
@@ -23,6 +24,7 @@ namespace en::shell {
   if (!w.is_open() || w.is_own()) return out;
   out.reserve(w.goods().size());
   for (const Wares::Good& g : w.goods()) {
+    if (g.sold_out()) continue;
     out.push_back({g.row, g.runes ? static_cast<std::uint32_t>(std::max(g.price, 0)) : 0u});
   }
   return out;

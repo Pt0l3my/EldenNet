@@ -7,8 +7,9 @@
 //   are read only while it is shown, the open tab's first.
 // - **Read once in a start of the game** (the owner, 2027-01-02): a thing's words and its picture stay in memory when
 //   the shop closes, within a bound, so that they stand there at once the next time, in whatever shop it is.
-// - **What is for sale now.** A good stands there only while all that the game asks for it is known and holds: its
-//   flag, and how many are left. As long as the shop is shown it is looked at again every kWaresLookMs.
+// - **What the game's own page has now.** A good stands there only while all that the game asks for it is known and holds.
+//   One that is sold out keeps its place, with a 0, as it does there (seen in play, 2027-01-01), and can't be bought. As
+//   long as the shop is shown it is looked at again every kWaresLookMs.
 // - **By kinds**: "All goods" and a tab for each kind that the merchant has something of, fewer kinds than the
 //   game's own windows have (the owner, 2027-01-01); the goods kind after kind as the inventory's own tabs follow each
 //   other, whatever tab of ours they are under, and within one by the game's own number where a count in play says that
@@ -44,6 +45,9 @@ inline constexpr std::uint64_t kWaresSheetMs = 500, kWaresSheetMostMs = 4'000;
 inline constexpr std::uint32_t kWaresCell = 128;        // a cell's side in pixels
 inline constexpr std::size_t kWaresNote = 400;          // characters of a good's words, likewise
 inline constexpr std::size_t kWaresBytes = 65'536;      // of a body
+// Goods that are shown again within this open on the same kind as before: something was bought or sold, and the player
+// goes on with more of it.
+inline constexpr std::uint64_t kWaresBackMs = 120'000;
 inline constexpr std::size_t kWaresRows = 200;          // and its rows
 inline constexpr std::size_t kWaresTabs = 24;           // and its tabs
 inline constexpr std::uint32_t kWaresAcross = 16;       // cells of a sheet side by side, at most: 2,048 pixels
@@ -95,6 +99,8 @@ class Wares {
     std::optional<bool> worn = false;  // none: it may be
     bool twin = false;                 // another of the player's things has the same number
 
+    // It stands there still, as on the game's own page, and can't be bought any more.
+    [[nodiscard]] bool sold_out() const noexcept { return left == 0u; }
     friend bool operator==(const Good&, const Good&) = default;
   };
 
@@ -110,7 +116,8 @@ class Wares {
     std::string_view what;
     std::uint32_t asked = 0;            // rows between the shop's two numbers, which aren't told
     std::uint32_t rows = 0;             // of them, those that the table has
-    std::uint32_t held = 0;             // for sale now
+    std::uint32_t held = 0;             // on the screen
+    std::uint32_t sold_out = 0;         // of them, those with none left
     std::uint32_t unsure = 0;           // left out, for something of them is not known
     std::uint32_t nameless = 0;         // likewise, with no name
     std::uint32_t strange = 0;          // paid with something else than runes
@@ -170,6 +177,7 @@ class Wares {
   [[nodiscard]] std::optional<std::string> body() { return std::exchange(body_, std::nullopt); }
   // The good of a row that the player chose.
   [[nodiscard]] const Good* chosen(std::string_view id) const;
+  void pressed(std::uint32_t row) noexcept { pressed_ = row; }  // "Buy" or "Sell" on it
   [[nodiscard]] const std::vector<Good>& goods() const noexcept { return goods_; }
   [[nodiscard]] std::vector<Note> notes() { return std::exchange(notes_, {}); }
 
@@ -225,6 +233,18 @@ class Wares {
   std::optional<std::uint32_t> runes_;
   std::string tab_{kAll};
   std::uint32_t turns_ = 0;       // of the tab, since it is shown
+  // The kind that was open as the goods went, and the one that they come back on until the player turns to another. And
+  // the good that was pressed: once they are back it is marked, so that GraceUI's light waits there.
+  struct Left {
+    bool own = false;
+    std::uint32_t first = 0;
+    std::string tab;
+    std::optional<std::uint32_t> row;
+    std::uint64_t ms = 0;
+  };
+  std::optional<Left> left_;
+  std::string back_;  // empty: none
+  std::optional<std::uint32_t> pressed_, marked_;
 
   std::uint32_t ref_ = 0;
   Asked asked_ = Asked::Nothing;
