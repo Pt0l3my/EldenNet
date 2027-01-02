@@ -545,6 +545,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--throw-spans") ok = p.numbers(o.throw_spans) && o.throw_spans.size() % 2 == 0;
     else if (n == L"--bar-span") ok = p.numbers(o.bar_span) && o.bar_span.size() % 3 == 0;
     else if (n == L"--own-menu") ok = p.numbers(o.own_menu) && o.own_menu.size() % 2 == 0;
+    else if (n == L"--map-up") ok = p.numbers(o.map_up) && o.map_up.size() % 2 == 0;
     else if (n == L"--compass-switch") ok = p.number(o.compass_switch) && o.compass_switch >= 1 && o.compass_switch <= 2;
     else if (n == L"--compass-menu") ok = p.number(o.compass_menu) && o.compass_menu != 0;
     else if (n == L"--hud-off") ok = p.numbers(o.hud_off) && o.hud_off.size() % 2 == 0;
@@ -860,7 +861,7 @@ void print_usage() {
       "  --near-left TYPE,TEAM,S",
       "  --near-visit FROM,FALLS,BACK",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
-      "  --view-turns T,DEG[,T,DEG...]  --compass-switch HOW  --compass-menu N  --hud-off T,T[,T,T...]",
+      "  --view-turns T,DEG[,T,DEG...]  --compass-switch HOW  --compass-menu N  --hud-off T,T[,T,T...]  --map-up T,T",
       "  --quick-turns T,T[,T,T...]",
       "  --list-marker T,LINE[,T,LINE...]  --amount-box T,N[,T,N...]  --own-things F,T,S",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",

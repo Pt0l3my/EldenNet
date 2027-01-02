@@ -2768,6 +2768,12 @@ void FG::MenuTask::run(const FrameInfo* frame) {
     for (std::size_t i = 0; i + 1 < up.size(); i += 2) {
       if (w.phase == Phase::World && frame->frame >= up[i] && frame->frame < up[i + 1]) gauges->hud_state = 1;
     }
+    const auto& map = fakegame::options().map_up;  // --map-up
+    for (std::size_t i = 0; i + 1 < map.size(); i += 2) {
+      const float at_ds = w.world_s * 10;
+      if (w.phase != Phase::World || at_ds < static_cast<float>(map[i]) || at_ds >= static_cast<float>(map[i + 1])) continue;
+      gauges->hud_state = 1;
+    }
     if (const std::uint32_t nth = fakegame::options().compass_menu; nth != 0 && fakegame::g_compass_out == nth) {
       const std::uint64_t since = w.world_frames - fakegame::g_compass_out_at;
       if (w.phase == Phase::World && since >= 30 && since < 90) gauges->hud_state = 1;

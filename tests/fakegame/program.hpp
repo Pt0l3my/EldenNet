@@ -296,7 +296,7 @@ struct Options {
   std::uint32_t compass_menu = 0;
   // hud_off (with view_turns; package 77): pairs (from, to, tenths of a second of the world): the HUD is set to Off in the
   // game's own menu, so its switch is off and what draws the compass is put away with it: one bit of a byte (0x30) and a
-  // share (0x34) in the strip, both of which a menu of the game's own puts away too; and that menu (own_menu) is the
+  // share (0x34) in the strip, both of which a menu of the game's own puts away too; and that menu (map_up) is the
   // map, by the menu desk's number of what is open.
   std::vector<std::uint32_t> hud_off;
   // quick_turns (package 77): pairs (from, to, tenths of a second of the world): the player stands where they are for
@@ -325,6 +325,9 @@ struct Options {
   std::vector<std::uint32_t> own_things;
   // own_menu: pairs (from, to): the game's own menu is up from frame `from` to frame `to`: the gauge board's state 1.
   std::vector<std::uint32_t> own_menu;
+  // map_up (with hud_off): pairs (from, to, tenths of a second of the world): that menu, the map, by the clock. A job's
+  // rows go by the clock too, and a frame's number comes sooner or later than they with how busy the computer is.
+  std::vector<std::uint32_t> map_up;
   // strip_spans: triples (from, to, slot): the sheet's gear reads all ones in that slot (0 to 5) from the world's
   // second `from` to its second `to`, and what it held before outside.
   std::vector<std::uint32_t> strip_spans;
