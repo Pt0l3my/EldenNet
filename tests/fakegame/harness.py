@@ -6789,17 +6789,18 @@ def check_wares(r):
     print("the wares: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
     failures += any_line(r, "ELDENNET", "wares", what="tables", state="ready")
     goods = [e for e in told if e.get("what") == "goods"]
-    # Eight rows: one whose flag isn't set, one that is sold, and two with no name to tell (one of no kind that is known).
+    # Eight rows: one whose flag isn't set, and two with no name to tell (one of no kind that is known). The one that is
+    # sold out is held, for the game's own page has it still.
     need(len(goods) == 1 and {k: goods[0].get(k) for k in
                               ("asked", "rows", "held", "unsure", "nameless", "strange", "flagged", "finite", "odd", "icons",
-                               "sells", "dear", "goods", "unknown")} ==
-         {"asked": "8", "rows": "8", "held": "4", "unsure": "0", "nameless": "2", "strange": "1",
-          "flagged": "2", "finite": "2", "odd": "0", "icons": "4", "sells": "5", "dear": "0", "goods": "7", "unknown": "1"},
+                               "sells", "dear", "goods", "unknown", "sold_out")} ==
+         {"asked": "8", "rows": "8", "held": "5", "sold_out": "1", "unsure": "0", "nameless": "2", "strange": "1",
+          "flagged": "2", "finite": "2", "odd": "0", "icons": "5", "sells": "5", "dear": "0", "goods": "7", "unknown": "1"},
          "the shop: %s" % goods, failures)
     shown = [e for e in told if e.get("what") == "shown"]
-    need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("4", "2", "2"),
+    need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("5", "2", "3"),
          "what there was to see: %s" % shown, failures)
-    need([(e.get("drawn"), e.get("missing")) for e in told if e.get("what") == "pictures"] == [("2", "2")],
+    need([(e.get("drawn"), e.get("missing")) for e in told if e.get("what") == "pictures"] == [("2", "3")],
          "the reader's pictures: %s" % told, failures)
     # The count of where a thing's picture stands: of the goods alone, for the layout has no other kind; two numbers of
     # forty have one.
@@ -6965,8 +6966,8 @@ def check_wares_beside(r, said=False, own=False):
              "what there was to see: %s" % shown, failures)
     else:
         goods = [e for e in told if e.get("what") == "goods"]
-        need(goods and goods[0].get("held") == "4", "the shop, read ahead: %s" % goods, failures)
-        need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("4", "2", "2"),
+        need(goods and goods[0].get("held") == "5", "the shop, read ahead: %s" % goods, failures)
+        need(len(shown) == 1 and (shown[0].get("words"), shown[0].get("pictures"), shown[0].get("blank")) == ("5", "2", "3"),
              "what there was to see: %s" % shown, failures)
     seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
     print("the screen: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen.values()))
@@ -7012,8 +7013,9 @@ case("launcher-eldennet-graceui-wares-sell", LGAME + ["--dll", "{eldennetdll}", 
           "their own goods on the screen beside the merchant, with their pictures and with the input, until the screen's "
           "own key")
 # The game's own page of goods held against EldenNet's (page_check.hpp): one where the player buys, with the light on each
-# of the four goods in turn; the same with one more, which is sold out and is none of ours; and one where they sell, with
-# the light on three things of theirs and an empty cell. The log has one line for each, in counts alone.
+# of four goods in turn, where a fifth that we have is missing; the same with that one, which is sold out and keeps its place,
+# as in the game; and one where they sell, with the light on three things of theirs and an empty cell. The log has one line
+# for each, in counts alone.
 PAGE_WAYS = """
 [class.windows]
 copy_size = 0x60
@@ -7091,8 +7093,8 @@ def check_wares_page(r):
     print("the pages: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items() if kv[0] != "_rest") for e in pages))
     told = [tuple(e.get(k) for k in ("side", "cells", "things", "counted", "count_ours", "orders", "orders_ours", "lit", "ours",
                                      "in_order", "empty", "strange", "unheld", "tabs", "boxes")) for e in pages]
-    need(told == [("buy", "4", "4", "1", "1", "1", "1", "4", "4", "4", "0", "0", "0", "1", "0"),
-                  ("buy", "5", "4", "1", "0", "1", "0", "5", "4", "2", "0", "1", "0", "1", "0"),
+    need(told == [("buy", "4", "5", "1", "0", "1", "0", "4", "4", "2", "0", "0", "0", "1", "0"),
+                  ("buy", "5", "5", "1", "1", "1", "1", "5", "5", "5", "0", "0", "0", "1", "0"),
                   ("sell", "8", "308", "2", "0", "2", "0", "4", "3", "0", "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
     need(all(e.get("untold") == "0" and int(e.get("looks", 0)) >= 20 for e in pages), "the looks: %s" % pages, failures)
     return failures + en_log_is_clean(r)
@@ -7187,7 +7189,7 @@ def check_way(name):
         if name == "buy":
             step = pointer_steps(r).get("1600", {})
             need(step.get("ok") == "1", "the pointer on the goods' entry: %s" % step, failures)
-            need([e for e in r.events("ELDENNET", "wares") if e.get("what") == "goods" and e.get("held") == "4"],
+            need([e for e in r.events("ELDENNET", "wares") if e.get("what") == "goods" and e.get("held") == "5"],
                  "no goods were read", failures)
         need([e.get("what") for e in way] == steps, "the way's steps: %s" % way, failures)
         need([(e.get("what"), e.get("how")) for e in key] == ([("begun", None), ("over", how)] if how else []),

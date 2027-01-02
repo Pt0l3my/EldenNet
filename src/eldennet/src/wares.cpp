@@ -221,7 +221,7 @@ void Wares::show(bool shown, std::uint64_t now_ms) {
   marked_ = again ? left->row : std::nullopt;
   pressed_.reset();
   tab_ = back_.empty() ? std::string(kAll) : back_;
-  if (!own_ && !back_.empty()) {  // the last of that kind may have been the one that was bought
+  if (!own_ && !back_.empty()) {  // the last of that kind may have gone since
     const std::vector<Page> there = pages();
     const auto p = std::ranges::find(there, tab_, &Page::id);
     if (known_ && (p == there.end() || p->goods.empty())) tab_ = back_ = std::string(kAll);
@@ -280,6 +280,7 @@ Wares::Note Wares::note(std::string_view what) const {
   std::set<std::uint32_t> icons;
   std::set<Thing> things;
   for (const Good& g : goods_) {
+    n.sold_out += g.sold_out() ? 1 : 0;
     if (g.icon && icons.insert(*g.icon).second) {
       const WarePicture* const p = picture_of(*g.icon);
       n.pictures += p != nullptr && !p->rgba.empty() ? 1 : 0;
@@ -317,7 +318,7 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
   if (told.what == What::End) return taken(told, now_ms);
   if (told.what != What::Good) return;
   ++counts_.rows;
-  // For sale while all that is asked for it is known and holds; and only what has a name can be told of.
+  // On the page while all that is asked for it is known and holds; and only what has a name can be told of.
   const bool counted = told.amount.value_or(-1) >= 0;
   if (told.offer_flag != 0) ++counts_.flagged;
   if (counted) ++counts_.finite;
@@ -349,8 +350,7 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
   g.order = told.order;
   if (counted) {
     const auto amount = static_cast<std::uint32_t>(*told.amount);
-    g.left = amount - ware_sold(told.sold.value_or(0), amount);
-    if (*g.left == 0) return;  // sold out: the game's window has it no more
+    g.left = amount - ware_sold(told.sold.value_or(0), amount);  // none left: it keeps its place, as on the game's page
   }
   if (g.name.empty()) {
     ++counts_.nameless;
@@ -691,11 +691,15 @@ void Wares::make_body() {
     json row = {{"id", "g" + std::to_string(g->row)}, {"label", cut_words(name, 200)}};
     if (g->price >= 0 && g->runes) {
       row["value"] = figure(static_cast<std::uint32_t>(g->price));
-      if (!own_ && runes_ && static_cast<std::uint32_t>(g->price) > *runes_) row["dear"] = true;
+      if (!own_ && !g->sold_out() && runes_ && static_cast<std::uint32_t>(g->price) > *runes_) row["dear"] = true;
     }
     if (marked_ == g->row) row["marked"] = true;
     if (g->many > 1) row["value_note"] = std::to_string(g->many);
     if (g->left) row["value_note"] = std::to_string(*g->left);
+    if (g->sold_out()) {  // to look at, and not to buy
+      row["press"] = false;
+      row["why"] = "Sold out";
+    }
     if (g->tab) row["kind"] = kTabs[static_cast<std::size_t>(*g->tab)].one;
     json facts = json::array();
     if (!g->runes) facts.push_back({{"label", "Paid with"}, {"value", "something else than runes"}});

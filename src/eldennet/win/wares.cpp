@@ -97,6 +97,7 @@ void write(const Wares::Note& n) {
     if (n.things[k] != 0) l.num(kNames[k], n.things[k]);
   }
   if (n.what == "shown") l.num("words", n.words).num("pictures", n.pictures).num("blank", n.blank).num("turns", n.turns);
+  if (n.sold_out != 0) l.num("sold_out", n.sold_out);
   if (n.more) l.flag("more", true);
   l.num("ms", n.ms);
   log(l, n.what == "unread" ? LogLevel::Warn : LogLevel::Info);

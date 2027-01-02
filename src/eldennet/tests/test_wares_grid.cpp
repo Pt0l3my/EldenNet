@@ -167,17 +167,21 @@ TEST_CASE("wares: read ahead, and nothing shown, no word and no picture asked fo
   CHECK(s.asks[0].last == 199);
   CHECK(s.pictures.empty());
   CHECK(s.bodies.empty());
-  // What is for sale: not the one whose flag isn't set, nor the one that is sold out.
-  REQUIRE(s.w.goods().size() == 4);
+  // What the game's page has: not the one whose flag isn't set; and the one that is sold out, with none left.
+  REQUIRE(s.w.goods().size() == 5);
+  CHECK(s.w.goods()[4].row == 104);
+  CHECK(s.w.goods()[4].sold_out());
+  CHECK_FALSE(s.w.goods()[1].sold_out());
   CHECK(s.w.goods()[1].left == 2u);  // one of three is sold
   CHECK_FALSE(s.w.goods()[0].left.has_value());
   const auto notes = s.w.notes();
   REQUIRE(notes.size() == 1);
   CHECK(notes[0].what == "goods");
   CHECK(notes[0].rows == 6);
-  CHECK(notes[0].held == 4);
+  CHECK(notes[0].held == 5);
+  CHECK(notes[0].sold_out == 1);
   CHECK(notes[0].strange == 1);
-  CHECK(notes[0].icons == 4);
+  CHECK(notes[0].icons == 5);
   CHECK(notes[0].finite == 2);
   CHECK(notes[0].odd == 0);
   CHECK(notes[0].flagged == 0);
@@ -215,9 +219,9 @@ TEST_CASE("wares: the goods at once by their names, then their pictures and thei
   CHECK(first.at("note") == "1,240");
   CHECK(first.at("tab") == "all");
   const std::vector<std::string> tabs = ids(first.at("tabs"));
-  CHECK(tabs == std::vector<std::string>{"all", "tools", "keys", "arrows"});  // what the merchant has something of
+  CHECK(tabs == std::vector<std::string>{"all", "tools", "keys", "arrows", "armour"});  // what there is something of
   // Kind after kind, and within one as the table has them.
-  CHECK(ids(first.at("rows")) == std::vector<std::string>{"g101", "g103", "g106", "g102"});
+  CHECK(ids(first.at("rows")) == std::vector<std::string>{"g101", "g103", "g106", "g102", "g104"});
   CHECK(first["rows"][0].at("label") == "Copper kettle");
   CHECK(first["rows"][0].at("value") == "40");
   CHECK_FALSE(first["rows"][0].contains("picture"));
@@ -230,13 +234,19 @@ TEST_CASE("wares: the goods at once by their names, then their pictures and thei
   CHECK(first["rows"][2].at("kind") == "Key item");
   CHECK_FALSE(first["rows"][2].contains("value"));  // paid with something that isn't runes
   CHECK(first["rows"][2].at("facts")[0].at("label") == "Paid with");
+  // The one that is sold out is there to look at, as on the game's page.
+  CHECK(first["rows"][4].at("value_note") == "0");
+  CHECK(first["rows"][4].at("value") == "900");
+  CHECK(first["rows"][4].at("press") == false);
+  CHECK(first["rows"][4].at("why") == "Sold out");
+  for (std::size_t i = 0; i < 4; ++i) CHECK_FALSE(first["rows"][i].contains("press"));
 
   s.run(3000);
   // Each number once, and none of a good that isn't there.
   std::vector<std::uint32_t> icons;
   for (const auto& p : s.pictures) icons.push_back(p.icon);
   std::ranges::sort(icons);
-  CHECK(icons == std::vector<std::uint32_t>{7, 8, 9, 11});
+  CHECK(icons == std::vector<std::uint32_t>{7, 8, 9, 10, 11});
   const json& rows = s.last().at("rows");
   CHECK(rows[0].at("picture") == 0);
   CHECK(rows[1].at("picture") == 1);
@@ -252,17 +262,18 @@ TEST_CASE("wares: the goods at once by their names, then their pictures and thei
   CHECK(sign("all") == -1);
   CHECK(rows[0].at("note") == "Words of 1101.");
   CHECK(rows[3].at("note") == "The long tale of 1102.");  // with no short words
-  // The sheet: two cells a side, each picture in the middle of its own.
+  // The sheet: three cells a side, each picture in the middle of its own.
   REQUIRE_FALSE(s.sheets.empty());
   const WareSheet& sheet = s.sheets.back();
-  CHECK(sheet.width == 2 * kWaresCell);
+  CHECK(sheet.width == 3 * kWaresCell);
   CHECK(sheet.height == 2 * kWaresCell);
   REQUIRE(sheet.rgba.size() == std::size_t{4} * sheet.width * sheet.height);
   const auto pixel = [&](std::uint32_t x, std::uint32_t y) { return sheet.rgba[4 * (y * sheet.width + x)]; };
   CHECK(pixel(64, 64) == 7);
   CHECK(pixel(128 + 64, 64) == 9);
-  CHECK(pixel(64, 128 + 64) == 0);
-  CHECK(pixel(128 + 64, 128 + 64) == 8);
+  CHECK(pixel(2 * 128 + 64, 64) == 0);
+  CHECK(pixel(64, 128 + 64) == 8);
+  CHECK(pixel(128 + 64, 128 + 64) == 10);
   CHECK(pixel(10, 10) == 0);
   CHECK(s.sheets.size() <= 4);
 }
@@ -282,10 +293,10 @@ TEST_CASE("wares: a tab has its own goods, and the open one stays when its last 
   CHECK(s.last().at("tab") == "arrows");
   CHECK(s.last().at("rows").empty());
   CHECK(s.last().at("empty") == "Nothing of this kind.");
-  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys", "arrows"});
+  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys", "arrows", "armour"});
   s.w.turn("all");  // turned away from it: gone
   s.step();
-  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys"});
+  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys", "armour"});
 }
 
 TEST_CASE("wares: shown again soon, as after a purchase, the same shop comes back on the same kind") {
@@ -325,14 +336,14 @@ TEST_CASE("wares: shown again soon, as after a purchase, the same shop comes bac
   s.w.pressed(101);
   away(20'000);
   CHECK(lit() == Ids{"g101"});
-  // The last of its kind was bought.
+  // The last of its kind is there no more.
   s.w.turn("arrows");
   s.things[1].offered = false;
   s.run(kWaresLookMs + 500);
   CHECK(s.last().at("rows").empty());
   away(20'000);
   CHECK(s.last().at("tab") == "all");
-  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys"});
+  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys", "armour"});
   // Another shop begins with all of it.
   s.w.turn("tools");
   s.w.show(false, s.now);
@@ -342,6 +353,36 @@ TEST_CASE("wares: shown again soon, as after a purchase, the same shop comes bac
   CHECK(s.last().at("tab") == "all");
 }
 
+TEST_CASE("wares: once its last piece is bought a good keeps its place with a 0, and can't be bought any more") {
+  Stall s;
+  s.w.held(1240);
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.w.show(true, s.now);
+  s.run(1000);
+  const auto at = [&s](std::size_t i) { return s.last().at("rows").at(i); };
+  const auto buys = [&s] {
+    std::vector<std::uint32_t> out;
+    for (const core::WareNow& x : for_sale(s.w)) out.push_back(x.ware);
+    return out;
+  };
+  CHECK(buys() == std::vector<std::uint32_t>{101, 103, 106, 102});
+  CHECK(at(1).at("value_note") == "2");
+  CHECK(at(1).at("dear") == true);
+  s.w.pressed(103);
+  s.w.show(false, s.now);
+  s.things[2].sold = 0b1100'0000;  // all three
+  s.run(1000);
+  s.w.show(true, s.now);
+  s.run(kWaresLookMs + 500);
+  CHECK(at(1).at("id") == "g103");
+  CHECK(at(1).at("marked") == true);
+  CHECK(at(1).at("value_note") == "0");
+  CHECK(at(1).at("press") == false);
+  CHECK(at(1).at("why") == "Sold out");
+  CHECK_FALSE(at(1).contains("dear"));
+  CHECK(buys() == std::vector<std::uint32_t>{101, 106, 102});
+}
+
 TEST_CASE("wares: a shop with all its goods of one kind has nothing to turn to") {
   Stall s;
   for (auto& t : s.things) t.tab = WareTab::Head;
@@ -349,7 +390,7 @@ TEST_CASE("wares: a shop with all its goods of one kind has nothing to turn to")
   s.w.show(true, s.now);
   s.run(1000);
   CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all"});
-  CHECK(s.last().at("rows").size() == 4);
+  CHECK(s.last().at("rows").size() == 5);
 }
 
 TEST_CASE("wares: every kind stands on one of nine tabs, in all of them one after the other, and an empty shop says so") {
@@ -549,8 +590,8 @@ TEST_CASE("wares: once closed the pictures leave the screen, and stand there at 
   const auto notes = s.w.notes();
   REQUIRE(notes.size() == 2);
   CHECK(notes[1].what == "shown");
-  CHECK(notes[1].words == 4);
-  CHECK(notes[1].pictures == 3);
+  CHECK(notes[1].words == 5);
+  CHECK(notes[1].pictures == 4);
   CHECK(notes[1].blank == 1);
   CHECK(notes[1].turns == 0);
   // Shown again, all of it is there with the first body, and only what didn't come is asked for again.
@@ -634,7 +675,7 @@ TEST_CASE("wares: a picture that comes once the goods are put away is kept, and 
   s.w.show(true, s.now);
   s.step();
   s.step();
-  REQUIRE(s.queue.size() == 4);
+  REQUIRE(s.queue.size() == 5);
   const std::size_t sheets = s.sheets.size();
   s.w.show(false, s.now);
   s.draws = true;
@@ -648,7 +689,7 @@ TEST_CASE("wares: a picture that comes once the goods are put away is kept, and 
   CHECK(s.sheets.size() == sheets + 1);
   CHECK(s.last().at("rows")[0].contains("picture"));
   s.run(500);
-  CHECK(s.pictures.size() == 4);  // that there is none of 11 has come meanwhile
+  CHECK(s.pictures.size() == 5);  // that there is none of 11 has come meanwhile
   // What wasn't given out yet when it closed is asked for anew.
   Stall t;
   t.w.open(100, 199, "Stall", t.now);
@@ -659,7 +700,7 @@ TEST_CASE("wares: a picture that comes once the goods are put away is kept, and 
   CHECK_FALSE(t.w.picture());
   t.w.show(true, t.now);
   t.run(500);
-  CHECK(t.pictures.size() == 4);
+  CHECK(t.pictures.size() == 5);
 }
 
 TEST_CASE("wares: a thing of which no words came is asked for once more the next time that it is shown") {

@@ -2,11 +2,12 @@
 // that finds where their pictures' numbers stand (wares_census.hpp), and the look whether they can be put in order
 // (wares_order.hpp). What they are told comes from the game's own tables and memory, whose places may be wrong, and from
 // the devkit's reader, a process that may answer late, twice or never. The input is a run of doings, a byte each and what
-// that one takes. A finding, besides an exception and any sanitizer report: a list that GraceUI would refuse
-// (its list_view.cpp's rules: the bytes, each text's length, ids given twice, a tab that isn't there); a good shown that
-// was not for sale, or not known to be; one of the player's own that they don't have, or that can't be sold; a picture's
-// number that the sheet hasn't got, or whose cell has another good's; a sheet too large; something told of goods that
-// aren't shown, or their pictures left with GraceUI; a count that never ends though it is answered.
+// that one takes. A finding, besides an exception and any sanitizer report: a list that GraceUI would refuse (its
+// list_view.cpp's rules: the bytes, each text's length, ids given twice, a tab that isn't there); a good shown that the
+// game's own page wouldn't have, or not known to be there; one that is sold out and can be pressed; one of the player's
+// own that they don't have, or that can't be sold; a picture's number that the sheet hasn't got, or whose cell has
+// another good's; a sheet too large; something told of goods that aren't shown, or their pictures left with GraceUI; a
+// count that never ends though it is answered.
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -23,6 +24,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/shell/for_sale.hpp"
 #include "en/shell/own_goods.hpp"
 #include "en/shell/wares.hpp"
 #include "en/shell/wares_census.hpp"
@@ -467,9 +469,14 @@ class Shop {
       const auto at = sale_.find(g.row);
       if (at == sale_.end()) fail("a good that was not told as for sale");
       if (g.name.empty()) fail("a good without a name");
-      if (g.left && (*g.left == 0 || static_cast<std::int32_t>(*g.left) > at->second.amount.value_or(0))) {
-        fail("a good that is sold out, or more of it than there are");
-      }
+      const std::int32_t amount = at->second.amount.value_or(-1);
+      const auto all = static_cast<std::uint32_t>(std::max(amount, 0));
+      const auto left = amount < 0 ? std::nullopt : std::optional(all - ware_sold(at->second.sold.value_or(0), all));
+      if (g.left != left) fail("more or fewer left of a good than there are");
+    }
+    for (const core::WareNow& x : for_sale(w_)) {
+      const auto at = std::ranges::find(w_.goods(), x.ware, &Wares::Good::row);
+      if (at == w_.goods().end() || at->left == 0u) fail("one for sale that isn't there, or is sold out");
     }
     if (const auto s = w_.sheet()) {
       if (s->rgba.size() != std::size_t{4} * s->width * s->height) fail("a sheet of another size than it says");
@@ -534,6 +541,10 @@ class Shop {
       const Wares::Good* const good = w_.chosen(one.at("id").get<std::string>());
       if (good == nullptr) fail("a row that is no good");
       its_own(one, *good);
+      const bool none = good->left == 0u;
+      if (one.value("press", true) == none || one.contains("why") != none) {
+        fail("one that is sold out can be pressed, or another can't");
+      }
       if (!one.contains("marked")) continue;
       if (++marked > 1) fail("the light waits on two");
       if (good->row != pressed_) fail("the light waits on a good that the player didn't press last");

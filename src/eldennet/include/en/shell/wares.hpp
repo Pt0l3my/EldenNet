@@ -7,8 +7,9 @@
 //   are read only while it is shown, the open tab's first.
 // - **Read once in a start of the game** (the owner, 2027-01-02): a thing's words and its picture stay in memory when
 //   the shop closes, within a bound, so that they stand there at once the next time, in whatever shop it is.
-// - **What is for sale now.** A good stands there only while all that the game asks for it is known and holds: its
-//   flag, and how many are left. As long as the shop is shown it is looked at again every kWaresLookMs.
+// - **What the game's own page has now.** A good stands there only while all that the game asks for it is known and holds.
+//   One that is sold out keeps its place, with a 0, as it does there (seen in play, 2027-01-01), and can't be bought. As
+//   long as the shop is shown it is looked at again every kWaresLookMs.
 // - **By kinds**: "All goods" and a tab for each kind that the merchant has something of, fewer kinds than the
 //   game's own windows have (the owner, 2027-01-01); the goods kind after kind as the inventory's own tabs follow each
 //   other, whatever tab of ours they are under, and within one by the game's own number where a count in play says that
@@ -98,6 +99,8 @@ class Wares {
     std::optional<bool> worn = false;  // none: it may be
     bool twin = false;                 // another of the player's things has the same number
 
+    // It stands there still, as on the game's own page, and can't be bought any more.
+    [[nodiscard]] bool sold_out() const noexcept { return left == 0u; }
     friend bool operator==(const Good&, const Good&) = default;
   };
 
@@ -113,7 +116,8 @@ class Wares {
     std::string_view what;
     std::uint32_t asked = 0;            // rows between the shop's two numbers, which aren't told
     std::uint32_t rows = 0;             // of them, those that the table has
-    std::uint32_t held = 0;             // for sale now
+    std::uint32_t held = 0;             // on the screen
+    std::uint32_t sold_out = 0;         // of them, those with none left
     std::uint32_t unsure = 0;           // left out, for something of them is not known
     std::uint32_t nameless = 0;         // likewise, with no name
     std::uint32_t strange = 0;          // paid with something else than runes
