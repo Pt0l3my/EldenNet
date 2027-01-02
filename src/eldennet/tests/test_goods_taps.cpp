@@ -505,6 +505,7 @@ TEST_CASE("a sale, tapped: whatever comes, one piece of the wanted thing at most
     t.shop.lit = dice() % n;  // on an empty place too
     t.shop.late_lit = t.shop.was_lit = t.shop.lit;
     t.shop.torn = one_in(3);
+    t.shop.late = one_in(2) ? dice() % 4 : 0;
     t.shop.box = !one_in(4);
     t.shop.box_says = one_in(10) ? 2 : 1;
     t.shop.counts_things = one_in(2);
