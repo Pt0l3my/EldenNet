@@ -521,7 +521,7 @@ inline constexpr std::size_t kLooksSure = 3;
 // "Who is the man with the donkey?" asks for a person (Lore's B251): a word gives one by the square root of the people
 // whose lines or looks hold it, whatever else in the library does, and a person's words must come to this.
 inline constexpr double kWhoSum = 1.0;
-// Another who comes this near the best is told of as well.
+// Another who comes this near the best of all the library's people is told of as well, and nobody who doesn't.
 inline constexpr double kWhoNear = 0.8;
 inline constexpr int kPickFloor = 2;
 

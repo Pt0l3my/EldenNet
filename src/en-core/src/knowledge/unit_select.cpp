@@ -1138,6 +1138,18 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   static constexpr std::array<std::string_view, 4> kTell = {"tell", "speak", "explain", "describe"};
   const bool asks = is_question(plain, line.words) ||
                     (!line.words.empty() && std::find(kTell.begin(), kTell.end(), line.words.front()) != kTell.end());
+  // Somebody told of by a look alone ("the pale girl") is not named to whoever doesn't know them (Lore's B251); a name
+  // typed otherwise is one ("melania", a word of its own that begins as the name does).
+  const auto by_name = [&](const std::vector<std::string>& name) {
+    return Spoken(plain, {}, &reading, left).holds(name) ||
+           std::any_of(aliases_.begin(), aliases_.end(), [&](const TopicAlias& a) {
+             return a.topic_words == name &&
+                    std::any_of(a.says_words.begin(), a.says_words.end(), [&](const std::vector<std::string>& says) {
+                      return says.size() == 1 && says.front().front() == name.front().front() &&
+                             std::find(line.words.begin(), line.words.end(), says.front()) != line.words.end();
+                    });
+           });
+  };
   std::optional<std::vector<OpenUnit>> open;  // worked out only when a record is named, which few lines do
   for (std::size_t r = 0; r < files_.records.size(); ++r) {
     const std::vector<std::string>& name = book_names_[r];
@@ -1147,6 +1159,7 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
     if (!open) open = open_units(subject, fs, view, seen, recall);
     const std::size_t stage = subject < view.personas.size() ? view.personas[subject] : 0;
     const bool held = holds_of(*who, stage, *open, record, name, files_.entries);
+    if (!held && (record.kind == "person" || record.kind == "beast") && !by_name(name)) continue;
     if (!held && out.unknown.size() < kAskedMax) out.unknown.push_back(sentence_title(record.title));
     if (held && asks && out.told.size() < kToldMax) out.told.push_back(record.id);
   }
@@ -2459,9 +2472,10 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // The people who fit what a question says of somebody ("Who is the man with the donkey?"), the best first, each with
   // the open line that holds most of it (Lore's B251). A word gives one by the square root of the people whose lines or
   // looks hold it, and one of the words at least must be a look of theirs: "the one who broke the Ring" is not whoever
-  // has a line that speaks of the Ring. Where the newest line has found a person, they are the one.
+  // has a line that speaks of the Ring. Where the newest line has found a person, they are the one. `meant`: somebody
+  // of the library fits, whether the speaker has heard of them or not.
   const auto people_told = [&](std::span<const std::string> question, const AskedFor& who,
-                               const std::vector<Scored>& among_these) {
+                               const std::vector<Scored>& among_these, bool& meant) {
     std::vector<Described> found;
     struct Fits {
       double sum = 0.0;
@@ -2486,6 +2500,15 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
         fits[person].looks += look ? 1 : 0;
       }
     }
+    // Whoever fits best of all the library's people, known to the speaker or not: for the blind girl who wants grapes
+    // nobody is told of another blind lady.
+    double most = 0.0;
+    for (std::size_t person = 0; person < people_.size(); ++person) {
+      const Person& p = people_[person];
+      if ((who.he && p.she) || (who.she && p.he) || fits[person].looks == 0) continue;
+      most = std::max(most, fits[person].sum);
+    }
+    meant = most >= kWhoSum;
     std::map<std::size_t, std::pair<std::size_t, Described>> best;  // by person: how many of the words the line holds
     for (const Scored& s : among_these) {
       const OpenUnit& u = *s.unit;
@@ -2497,7 +2520,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       if ((who.he && p.she) || (who.she && p.he)) continue;
       if (s.talk >= kPickNewest) return std::vector<Described>{};
       const Fits& f = fits[person];
-      if (f.sum < kWhoSum || f.looks == 0) continue;
+      if (f.sum < kWhoSum || f.looks == 0 || f.sum < kWhoNear * most) continue;
       std::size_t holds = 0;
       for (const std::vector<std::size_t>& units : units_of) {
         holds += std::find(units.begin(), units.end(), texts_[*first].unit) != units.end() ? 1 : 0;
@@ -2524,8 +2547,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   const auto describes = [&](std::span<const std::string> question, const std::vector<Scored>& among_these) {
     std::vector<Described> found;
     if (described_ == 0) return found;
+    bool meant = false;  // somebody the speaker has never heard of: nobody else comes by their looks
     if (const AskedFor who = asked_for(question); who.somebody) {
-      found = people_told(question, who, among_these);
+      found = people_told(question, who, among_these, meant);
       if (!found.empty()) return found;
     }
     const std::vector<std::vector<std::string>> words = describing_words(question);
@@ -2560,7 +2584,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       gives.push_back(both > 0 ? 1.0 / std::sqrt(static_cast<double>(both)) : 0.0);
     }
     const auto a_person = [](const OpenUnit& u) { return u.library && u.id.starts_with("lore.figures."); };
-    const bool somebody = std::any_of(among_these.begin(), among_these.end(), [&](const Scored& s) {
+    const bool somebody = meant || std::any_of(among_these.begin(), among_these.end(), [&](const Scored& s) {
       return s.talk >= kPickNewest && a_person(*s.unit);
     });
     for (const Scored& s : among_these) {

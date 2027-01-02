@@ -569,6 +569,9 @@ TEST_CASE("Nobody is said to know nothing of those whom their own profile names 
   CHECK(asked("gowry", "Who is Millicent?").empty());
   CHECK(asked("blaidd", "Who is Kalé?").empty());
   CHECK(asked("fia", "Who is Edgar?") == std::vector<std::string>{"Edgar"});  // nobody she has a word on
+  // B251: somebody told of by a look alone isn't named to whoever doesn't know them.
+  CHECK(asked("fia", "Who is the pale girl in the gazebo?").empty());
+  CHECK(asked("fia", "Who is Rya?") == std::vector<std::string>{"Rya"});
 }
 
 TEST_CASE("B182: a name that nothing of the content holds is told as unknown, by the shipped lists") {

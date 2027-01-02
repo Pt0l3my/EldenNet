@@ -18,7 +18,8 @@ constexpr std::size_t kLongest = 4;  // words of one of these
 constexpr auto kSaid = std::to_array<std::string_view>(
     {"all right", "alright", "bro", "buddy", "by the way", "dear friend", "dude", "excuse me", "fair enough",
      "forgive me", "friend", "friends", "good", "good day", "good evening", "good friend", "good morning", "good sir",
-     "greetings", "hail", "hello", "hello there", "hey", "hey there", "hi", "hi there", "i see", "if i may", "if i may ask", "if you please", "interesting", "look", "look here", "madam",
+     "greetings", "hail", "hello", "hello there", "hey", "hey there", "hi", "hi there", "i see", "if i may",
+     "if i may ask", "if you please", "interesting", "look", "look here", "madam",
      "man", "many thanks", "mate", "merchant", "mister", "my dear", "my friend", "my friends", "my good friend",
      "my good sir", "my lady", "my lord", "old friend", "old man", "old woman", "one last thing", "one more thing",
      "pal", "pardon", "pardon me", "quick question", "right", "right then", "ser", "sir", "sorry", "stranger",
@@ -27,10 +28,13 @@ constexpr auto kSaid = std::to_array<std::string_view>(
 // What stands beside one of them: "Oh, good sir", "Hey there, friend", "And thank you".
 constexpr auto kBeside = std::to_array<std::string_view>(
     {"ah", "and", "but", "dear", "hm", "no", "now", "oh", "ok", "okay", "please", "so", "then", "there", "yes"});
-constexpr auto kHungOn = std::to_array<std::string_view>({"do you know", "if you would", "will you", "would you", "would you know", "you know"});
-// After a name, what goes on about them: "Kalé is dead", "Kalé the merchant". "Kalé is there a smith" asks him.
+constexpr auto kHungOn = std::to_array<std::string_view>(
+    {"do you know", "if you would", "will you", "would you", "would you know", "you know"});
+// After a name, what goes on about them: "Kalé is dead", "Kalé the merchant", "Kalé doesn't know me any more". "Kalé is
+// there a smith" asks him.
 constexpr auto kTells = std::to_array<std::string_view>(
-    {"and", "had", "has", "is", "of", "or", "said", "says", "the", "told", "was"});
+    {"and", "didnt", "doesnt", "had", "has", "hasnt", "is", "isnt", "of", "or", "said", "says", "the", "told", "was",
+     "wasnt"});
 constexpr auto kAsked = std::to_array<std::string_view>(
     {"anybody", "anyone", "anything", "he", "it", "she", "that", "there", "they", "this", "your"});
 // Before a name, what asks after them or tells of them: "Who is Kalé?", "I'm looking for Kalé".
@@ -38,14 +42,14 @@ constexpr auto kOfThem = std::to_array<std::string_view>(
     {"about", "am", "and", "are", "as", "be", "by", "call", "called", "find", "for", "from", "is", "know", "like",
      "met", "my", "name", "named", "not", "of", "or", "s", "seek", "than", "that", "the", "this", "to", "was",
      "with", "your"});
-// And an address with no mark after it, where a question or a wish follows: "my friend what do you sell". "My friend died"
-// tells of one.
+// And an address with no mark after it, where a question or a wish follows: "my friend what do you sell". "My friend
+// died" tells of one.
 constexpr auto kOpens = std::to_array<std::string_view>(
-    {"friend", "good sir", "merchant", "my friend", "my good friend", "my lady", "my lord", "old friend", "old man", "ser",
-     "sir", "stranger"});
+    {"friend", "good sir", "merchant", "my friend", "my good friend", "my lady", "my lord", "old friend", "old man",
+     "ser", "sir", "stranger"});
 constexpr auto kWishes = std::to_array<std::string_view>(
-    {"buy", "give", "help", "how", "hows", "let", "lets", "please", "sell", "show", "take", "teach", "tell", "what", "whats",
-     "when", "where", "wheres", "which", "who", "whos", "why"});
+    {"buy", "give", "help", "how", "hows", "let", "lets", "please", "sell", "show", "take", "teach", "tell", "what",
+     "whats", "when", "where", "wheres", "which", "who", "whos", "why"});
 constexpr auto kAskOne = std::to_array<std::string_view>(
     {"are", "can", "could", "did", "do", "have", "is", "may", "was", "were", "will", "would"});
 constexpr auto kOne = std::to_array<std::string_view>(

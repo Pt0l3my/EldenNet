@@ -36,7 +36,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["Rogier came back crippled from Stormveil Castle"]
+prompt_has = ["Rogier, in his pointed hat"]
 
 [[step]]
 do = "say"
@@ -51,4 +51,4 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_lacks = ["Rogier came back crippled"]
+prompt_lacks = ["Rogier, in his pointed hat"]

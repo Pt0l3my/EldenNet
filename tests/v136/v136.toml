@@ -37,9 +37,9 @@ repeat = 10
 
 [[run]]
 pack = "v136-who-is-the-man-with"
-code = "fur"
+code = "student"
 kind = "test_question"
-scenario = "../scenarios/talk/v136-kale-fur.toml"
+scenario = "../scenarios/talk/v136-iji-student.toml"
 turns = [1]
 arms = ["positive", "without"]
 repeat = 10
@@ -82,9 +82,9 @@ repeat = 10
 
 [[run]]
 pack = "v136-who-is-the-man-with"
-code = "arm"
+code = "shack"
 kind = "test_question"
-scenario = "../scenarios/talk/v136-corhyn-arm.toml"
+scenario = "../scenarios/talk/v136-iji-shack.toml"
 turns = [1]
 arms = ["positive", "without"]
 repeat = 10

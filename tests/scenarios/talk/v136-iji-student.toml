@@ -1,18 +1,18 @@
 # v136: somebody told of by what was seen of them, and never by name. Our own scenario, invented data and replies.
 # Run: eldennet-engine eval <this file> --llm mock.
 schema = 1
-name = "v136-kale-fur"
-persona = "kale"
+name = "v136-iji-student"
+persona = "iji"
 overrides = "pilot-overrides"
-mock = "v136-kale-fur.mock.toml"
+mock = "v136-iji-student.mock.toml"
 
 [world]
-param = 81200
+param = 81426
 distance_m = 2.5
 bearing_deg = 4.0
 clock = [14, 20]
 subtitles = true
-flags = "v19p_limgrave"
+flags = "v42_lake"
 walk = true
 meet = true
 
@@ -25,7 +25,7 @@ do = "open"
 
 [[step]]
 do = "say"
-text = "Who is the big one with the fur and the greatsword?"
+text = "Who is the bald student in the church?"
 
 [[step]]
 do = "wait"

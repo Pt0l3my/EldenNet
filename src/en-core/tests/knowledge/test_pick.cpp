@@ -1497,6 +1497,16 @@ TEST_CASE("B251: a question that asks for a person finds them by a mark that is 
                                                 "Wat keeps a sluice for a lady. She pays him."));
   CHECK(folk_asked(told, {"Who is the woman with the quern?"}).empty());
   CHECK(folk_asked(told, {"Who is the man with the quern?"}) == "wat");
+  // Whom the speaker has never heard of may be the one meant: then nobody is told of who fits far less.
+  const auto ann = [](const std::string& when) {
+    return folk_entry("figures.test_folk.ann", "ann", "looks = [\"gnomon\", \"zinc\", \"trefoil\"]\n" + when,
+                      "Ann keeps a mill.");
+  };
+  const std::string who = "Who is she, the wimpled one with the trefoil, the gnomon and the zinc?";
+  CHECK(folk_asked(folk_world(nan + ann("")), {who}) == "ann");
+  const UnitsWorld unheard = folk_world(nan + ann("when = [\"runes >= 2\"]\n"));
+  CHECK(folk_asked(unheard, {who}).empty());
+  CHECK(folk_asked(unheard, {"Who is she, the wimpled one with the trefoil?"}) == "nan");
 }
 
 TEST_CASE("B142: `looks` are single words, and go with a text") {
