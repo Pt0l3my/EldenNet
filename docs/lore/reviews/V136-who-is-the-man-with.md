@@ -87,4 +87,4 @@ many lines on giants beside the smith's, and Boc one on his own trade beside the
 two more like them, and V137 measures that.
 
 Counted after the reading, and no bar: seven replies, all to the donkey, begin their spoken words with "Recall:" once
-more.
+more. In the game EldenNet takes that off before it is shown or spoken (`test_sanitizer.cpp`).
