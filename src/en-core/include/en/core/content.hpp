@@ -214,7 +214,7 @@ enum class LayerProblem : std::uint8_t {
   TooManyWords,  // past `limit` words
   TooManyChars,  // past `limit` characters
   TooManyItems,  // past `limit` items
-  OutOfRange,    // reply_words_max outside 10 to 60, or a card's bark_words_max outside 6 to 12
+  OutOfRange,    // reply_words_max outside 10 to 80, or a card's bark_words_max outside 6 to 12
   NotAChoice,    // a register that is not one of the five
   Empty,         // an empty text or item
   Template,      // {{, {% or {#: an error (PL5)
@@ -264,7 +264,6 @@ struct Tic {
 // role, looks, personality and claims, how it speaks) are read by resolved() alone; these by the `_at` readers too.
 struct StageSelf {
   std::optional<Register> reg;
-  std::optional<std::uint8_t> reply_words_max;
   std::optional<std::vector<std::string>> deflections;
   std::optional<std::vector<std::string>> openers;
   std::optional<std::vector<Tic>> tics;
@@ -435,7 +434,9 @@ struct Persona {
   // only, never in `resolved()`, so no prompt reads it.
   Belongs belongs;
   Register reg = Register::Formal;
-  std::uint8_t reply_words_max = 40;
+  // The most words of a reply of theirs, where the player gave them a limit of their own (a layer's, or that of a
+  // character the player wrote); none: everybody's (behaviour.hpp's ReplyLimits). A profile's own number is not read.
+  std::optional<std::uint8_t> reply_words_max;
   std::vector<std::string> address_forms;
   std::vector<std::string> deflections;  // shown after a double lint failure (§8.4), never prompted
   std::vector<std::string> openers;      // voice.openers
@@ -507,9 +508,12 @@ struct Persona {
   // hold views of both.
   [[nodiscard]] const std::string& seen_as_at(std::size_t active) const;
   // How it speaks at stage `active`: the latest stage up to it that sets the value in its `[stages.self]`, else the
-  // persona's own (the register and the reply length with the player's layer in them). They live as long as the persona.
+  // persona's own (the register with the player's layer in it). They live as long as the persona.
   [[nodiscard]] Register reg_at(std::size_t active) const noexcept;
-  [[nodiscard]] std::uint8_t words_at(std::size_t active) const noexcept;
+  // The most words of a reply of theirs: their own limit, else `everybodys`.
+  [[nodiscard]] std::uint32_t reply_words(std::uint32_t everybodys) const noexcept {
+    return reply_words_max ? std::uint32_t{*reply_words_max} : everybodys;
+  }
   [[nodiscard]] const std::vector<std::string>& deflections_at(std::size_t active) const noexcept;
   [[nodiscard]] const std::vector<std::string>& openers_at(std::size_t active) const noexcept;
   [[nodiscard]] const std::vector<Tic>& tics_at(std::size_t active) const noexcept;

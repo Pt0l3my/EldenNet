@@ -14,7 +14,8 @@
 using namespace en;
 using namespace en::core;
 
-TEST_CASE("the motive lines are ours and fixed; the task's addressee is code's, and n is min(20, reply_words_max)") {
+TEST_CASE(
+    "the motive lines are ours and fixed; the task's addressee is code's, and n is 20, or the limit given below it") {
   CHECK(motive_line(OwnMotive::GreetPlayer, "", "") == "The Tarnished has just come near.");
   CHECK(motive_line(OwnMotive::GreetPlayer, "", "", "", true) == "The Tarnished has just come into view, some way off.");
   CHECK(motive_line(OwnMotive::StageTalk, "a word about the lamp", "", "", true) ==
@@ -113,7 +114,7 @@ TEST_CASE("W5: the shipped personas' largest task blocks are within 120; a task 
     if (p.id != "lantern_keeper") continue;
     const nlohmann::json record = p.resolved(0, false);
     const UnaskedTask task =
-        unasked_task(OwnMotive::StageTalk, "you would like a word about the lamp's oil", "", p.reply_words_max);
+        unasked_task(OwnMotive::StageTalk, "you would like a word about the lamp's oil", "", kUnaskedWordsMax);
     DialogueContext c;
     c.persona = p.id;
     c.record = &record;
@@ -128,7 +129,7 @@ TEST_CASE("W5: the shipped personas' largest task blocks are within 120; a task 
   for (const Persona& p : pack->personas) {
     if (p.id != "lantern_keeper") continue;
     const nlohmann::json record = p.resolved(0, false);
-    UnaskedTask task = unasked_task(OwnMotive::GreetPlayer, "", "", p.reply_words_max);
+    UnaskedTask task = unasked_task(OwnMotive::GreetPlayer, "", "", kUnaskedWordsMax);
     DialogueContext c;
     c.persona = p.id;
     c.record = &record;

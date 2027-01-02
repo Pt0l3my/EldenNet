@@ -1274,6 +1274,22 @@ home = "behaviour.conversation"
 effect = "next_moment"
 availability = "live"
 
+# One limit for everybody (the owner, 2027-01-02: "we only need a global one"); a character's own, off by default, is on
+# their page (Characters, Your notes).
+[[setting]]
+key = "replies.words_max"
+type = "integer"
+default = 60
+min = 10
+max = 80
+step = 5
+label = "Longest reply, in words"
+help = "The most words a reply may have, whoever speaks. They still say less where less is enough. To give one character a limit of their own, open them on Characters and turn on \"A limit of their own\" under Your notes. Takes effect from the next reply."
+synonyms = ["length", "long", "short", "words", "limit", "reply", "answers"]
+home = "behaviour.conversation"
+effect = "next_request"
+availability = "live"
+
 [[setting]]
 key = "knowledge.lines"
 type = "integer"
@@ -3099,7 +3115,7 @@ blocks = [{ kind = "settings", keys = ["features.at_graces", "features.in_doll",
 [[page.sections]]
 id = "replies"
 title = "Their replies"
-blocks = [{ kind = "settings", keys = ["knowledge.lines"] }]
+blocks = [{ kind = "settings", keys = ["replies.words_max", "knowledge.lines"] }]
 
 # ---- Behaviour › Speaking up (PAGES §4.6.6; O239), increment 0.4: who speaks unasked, and each kind of line they start,
 # its reactions' switches as shortcuts to Reactions, where their waits stand. Its words are drafts for the owner's review.

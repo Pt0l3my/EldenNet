@@ -263,6 +263,8 @@ struct ConversationWorld {
   // How many memories a reply holds (the setting `memory.lines`), and the search by meaning among all of them (O283;
   // remind.hpp). Null: no net is there, and words, people and subjects alone bring a memory back.
   std::size_t memory_lines = kMemoryLinesDefault;
+  // The most words of a reply of anybody without a limit of their own (the setting `replies.words_max`).
+  std::uint32_t reply_words = ReplyLimits{}.words_max;
   const MeaningSearch* meaning = nullptr;
   // No memory at all (StorePath::Mode::Off): the persona then knows of the Tarnished what this session's log holds, and
   // with nothing there block 8 says that they have never spoken, as an open store with no meeting does.
@@ -386,7 +388,7 @@ struct CallNote {
 // What came of the same being said twice (said_again.hpp), for the log alone, never a word of it: Asked, the newest
 // line was answered `n` times before, and the prompt says so; Anew, the reply began with what the persona had said
 // before and was asked for once more; LeftOut, such a sentence later on, or of the second try, not shown; Kept, `n` of
-// them shown after all, since nothing else came.
+// them shown after all, since nothing else came, or no more than a few words.
 struct AgainNote {
   enum class What : std::uint8_t { Asked, Anew, LeftOut, Kept };
   proto::ConvId conv = 0;

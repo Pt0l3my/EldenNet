@@ -32,7 +32,7 @@ inline constexpr std::uint32_t kUnaskedCap = 120;      // the task block's token
 // Beside it, what they opened with the last times (`before`): so many lines at most, and the tokens they may take.
 inline constexpr std::size_t kOpenedKept = 3;
 inline constexpr std::uint32_t kOpenedRoom = 120;
-inline constexpr std::uint32_t kUnaskedWordsMax = 20;  // n = min(20, reply_words_max): one page (NPC §5.9)
+inline constexpr std::uint32_t kUnaskedWordsMax = 20;  // one page (NPC §5.9); less for a limit of their own below
 
 // The task block's data (`unasked` in the template's names): empty outside an own line.
 struct UnaskedTask {

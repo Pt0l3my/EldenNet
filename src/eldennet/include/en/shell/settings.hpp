@@ -193,7 +193,8 @@ struct SettingsEdit {
 inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
 
 // Whether `key` is one of the behaviour keys the core takes (ARCH §11.5's `features.*`, `range.*`, `pacing.*`,
-// `autonomy.*` and `reactions.<id>.*`, `knowledge.lines`, `memory.lines`, `safety.level` and kPoolJobsKey).
+// `autonomy.*` and `reactions.<id>.*`, `knowledge.lines`, `memory.lines`, `replies.words_max`, `safety.level` and
+// kPoolJobsKey).
 [[nodiscard]] bool is_behaviour_key(std::string_view key) noexcept;
 // The behaviour as the pages show it: each of those keys with its value, as the change that gives it.
 [[nodiscard]] std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b);

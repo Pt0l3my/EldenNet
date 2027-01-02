@@ -304,7 +304,7 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
     const nlohmann::json record = p.resolved(0, false);
     const auto measure = [&](OwnMotive m, std::string_view beckon, std::string_view subject, std::string label,
                              std::string_view speaker = {}) {
-      const UnaskedTask task = unasked_task(m, beckon, subject, p.reply_words_max, speaker, speaker);
+      const UnaskedTask task = unasked_task(m, beckon, subject, kUnaskedWordsMax, speaker, speaker);
       DialogueContext c;
       c.persona = p.id;
       c.record = &record;

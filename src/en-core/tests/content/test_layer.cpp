@@ -92,9 +92,10 @@ TEST_CASE("layer: PL1's schema and caps are errors, each by its field and item, 
     CHECK(has(f, "", LayerProblem::UnknownKey, true));
   }
   SUBCASE("too long, too many, out of range, not a choice, empty") {
-    const auto f = read(layer(std::string(kHead) +
-                              "subjects = [\"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\", "
-                              "\"nine\", \"a b c d e f g h i j k\", \"\"]\nregister = \"shouting\"\nreply_words_max = 70\n"));
+    const auto f =
+        read(layer(std::string(kHead) +
+                   "subjects = [\"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\", "
+                   "\"nine\", \"a b c d e f g h i j k\", \"\"]\nregister = \"shouting\"\nreply_words_max = 90\n"));
     CHECK(has(f, "subjects", LayerProblem::TooManyItems, true));
     CHECK(has(f, "subjects", LayerProblem::TooManyWords, true, 9));
     CHECK(has(f, "subjects", LayerProblem::Empty, true, 10));
@@ -177,6 +178,7 @@ TEST_CASE("layer: the load merges it into its persona; the shipped record and th
   REQUIRE(kale->layer);
   CHECK(kale->layer->rev == 2);
   CHECK(kale->reply_words_max == 20);
+  CHECK(kale->reply_words(60) == 20);
   CHECK(kale->reg == Register::Formal);
   CHECK(kale->resolved(0)["instructions"] == "Hums an old road song under his breath.");
   CHECK(kale->resolved(0)["register"] == "formal");
@@ -304,7 +306,8 @@ TEST_CASE("layer: wording warns, but template marks and a word of the safety lis
     CHECK(has(core.layer_findings(), "instructions", LayerProblem::Template, true));
     const Persona* kale = core.directory().pack().persona("kale");
     CHECK_FALSE(kale->layer);
-    CHECK(kale->reply_words_max == 35);
+    CHECK_FALSE(kale->reply_words_max);
+    CHECK(kale->reply_words(60) == 60);
     CHECK(std::any_of(core.content_warnings().begin(), core.content_warnings().end(), [](const ContentError& e) {
       return e.problem.find("refused: ") != std::string::npos;
     }));

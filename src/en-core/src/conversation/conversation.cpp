@@ -1,5 +1,4 @@
 // The conversation's state machine (conversation.hpp; NPC §5, §6, §8.4, §8.7, §10.5; DESIGN §8, §11.1, §11.2).
-#include "en/core/addressee.hpp"
 #include "en/core/conversation.hpp"
 
 #include <algorithm>
@@ -14,6 +13,7 @@
 #include <utility>
 #include <variant>
 
+#include "en/core/addressee.hpp"
 #include "en/core/companions.hpp"
 #include "en/core/courtesy.hpp"
 #include "en/core/facts.hpp"
@@ -21,7 +21,8 @@
 #include "en/core/lived.hpp"
 #include "en/core/own_harm.hpp"
 #include "en/core/said_again.hpp"
-#include "en/core/speech_lint.hpp"  // DeflectionRing
+#include "en/core/speech_lint.hpp"   // DeflectionRing
+#include "en/core/speech_pager.hpp"  // reply_words
 #include "en/core/toasts.hpp"
 #include "en/core/voiced.hpp"
 #include "en/core/witnessed.hpp"  // aged_line
@@ -157,6 +158,9 @@ struct Tail {
   Voiced::Share share;
 };
 
+// Fewer words than this are no thought by themselves: a reply left with them gets back some of what was said before.
+constexpr std::size_t kThoughtWords = 5;
+
 struct ReplyRun {
   proto::ReplyId id = 0;
   proto::RequestId request = 0;
@@ -167,9 +171,11 @@ struct ReplyRun {
   std::optional<HardList> reminder;
   bool plainly = false;  // the second try after a Recall line with no answer: it isn't asked for again
   // What the persona has said to them before, as this reply's prompt shows it (said_again.hpp); empty where the newest
-  // line asks to hear something once more. And of the second try, the sentences that say it again all the same.
+  // line asks to hear something once more. And the sentences left out of this try for saying it again all the same,
+  // with the words of those that were not.
   std::vector<Turn> own_said;
   std::vector<Sentence> held;
+  std::size_t kept_words = 0;
   bool repeated = false;  // the first try said again what was said before: block 11 tells the second so
   std::shared_ptr<const LightKeys> light;  // the light check's keys this request's prompt left (O224); none: unchecked
   std::unique_ptr<SentenceStream> stream;
@@ -1768,13 +1774,14 @@ struct Conversation::Impl {
     const Persona& p = cast()->persona(conv->persona);
     r.stream = parts.sanitizer.open(SanitizeContext{self_names()});
     open_lint(r);
-    const std::uint16_t words = p.words_at(stage_of(conv->persona));
+    const auto words = static_cast<std::uint16_t>(p.reply_words(in->world.reply_words));
     r.pager = parts.pager.open(r.passage ? PageContext{words_for(*r.passage, words), sentences_for(*r.passage)}
                                          : PageContext{words});
     r.voiced = voice_of_partner();
     r.sentences_done = false;
     r.kept_any = false;
     r.held.clear();
+    r.kept_words = 0;
     r.recall_noted = false;
     r.pages.clear();
     r.on_screen.reset();
@@ -1814,12 +1821,14 @@ struct Conversation::Impl {
   // What this reply is held against (said_again.hpp; WHY§2120), and whether its line was answered before, for the log.
   void heed_said(ReplyRun& r, const DialogueContext& ctx) {
     r.own_said.clear();
-    if (ctx.recap.empty() || wants_it_again(ctx.recap.back())) return;
+    // With no line there is a deed in its place, as something bought: that asks for no words once more either.
+    if (!ctx.recap.empty() && wants_it_again(ctx.recap.back())) return;
     // Somebody who may mean harm to themselves is told the same as often as it takes (own_harm.hpp).
     if (in_earnest(ctx)) return;
     for (const std::span<const Turn> turns : {ctx.earlier, ctx.history}) {
       std::ranges::copy_if(turns, std::back_inserter(r.own_said), [](const Turn& t) { return t.who == Turn::Who::Persona; });
     }
+    if (ctx.recap.empty()) return;
     if (const std::size_t n = answered_before(ctx.recap.back(), ctx.history, ctx.name); n != 0 && !r.regenerated) {
       out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Asked, static_cast<std::uint32_t>(n)});
     }
@@ -1934,6 +1943,7 @@ struct Conversation::Impl {
     }
     ctx.recap = recap;
     ctx.trade = conv->turns.empty() ? Trade::None : conv->turns.back().trade;
+    ctx.words_max = p.reply_words(in->world.reply_words);
     heed_said(r, ctx);
     ctx.passage = r.passage ? &*r.passage : nullptr;
     ctx.reminder = r.reminder;
@@ -2376,10 +2386,17 @@ struct Conversation::Impl {
   // answer to it once does so again, and the player got a deflection (WHY§2103). Any other ends its sentences; one with
   // none goes the provider's path.
   void stream_ended(ReplyRun& r) {
-    if (!r.kept_any && !r.sentences_done && !r.held.empty()) {  // twice the same: better said again than not at all
-      out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Kept, static_cast<std::uint32_t>(r.held.size())});
-      r.own_said.clear();
+    // Twice the same: better said again than not at all, or than the two or three words beside it ("I am not."), which
+    // say nothing alone (the owner, 2027-01-02).
+    if (r.kept_words < kThoughtWords && !r.sentences_done && !r.held.empty()) {
       std::vector<Sentence> held = std::exchange(r.held, {});
+      if (r.kept_any) {  // beside something said: as much as makes a thought of it, no more
+        std::size_t words = r.kept_words, n = 0;
+        while (n < held.size() && words < kThoughtWords) words += reply_words(held[n++].text);
+        held.resize(n);
+      }
+      out->again.push_back(AgainNote{conv->id, r.id, AgainNote::What::Kept, static_cast<std::uint32_t>(held.size())});
+      r.own_said.clear();
       const proto::RequestId request = r.request;
       take(r, held);
       if (!conv || !conv->reply || conv->reply->request != request) return;  // the lint failed the reply, or asked anew
@@ -2420,7 +2437,7 @@ struct Conversation::Impl {
           regenerate(r, std::nullopt);
           return;
         }
-        if (!r.kept_any) r.held.push_back(std::move(s));
+        r.held.push_back(std::move(s));
         continue;
       }
       const LintVerdict v = r.lint->check(s);
@@ -2433,9 +2450,11 @@ struct Conversation::Impl {
       }
       switch (v.action) {
         case LintAction::Pass: {
+          const std::size_t words = reply_words(s.text);
           const Take t = r.pager->push(std::move(s));
           if (t != Take::Over) {
             r.kept_any = true;
+            r.kept_words += words;
             aloud(r);
           }
           if (t != Take::Kept) {  // the reply is full (§8.5): Full, or Over when no Full came first

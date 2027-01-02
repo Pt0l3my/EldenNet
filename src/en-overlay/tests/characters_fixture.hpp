@@ -19,7 +19,6 @@ inline ProfileRow ferryman() {
   r.summary = "A stooped man in an oilskin coat who poles a flat boat across the river for a coin.";
   r.subjects = {"the river's moods", "coins and what they buy", "the weather over the water"};
   r.register_id = "colloquial";
-  r.reply_words_max = 30;
   r.news = "plain";
   return r;
 }
@@ -34,7 +33,6 @@ inline ProfileRow weaver() {
   r.summary = "A quick-handed woman mending nets on a jetty, who looks up only when a stranger stops.";
   r.subjects = {"knots and the hands that tie them", "the catch this season"};
   r.register_id = "formal";
-  r.reply_words_max = 40;
   r.layer = true;
   r.rev = 3;
   r.fields = {{"instructions", "Counts under her breath while she works, and loses count when someone interrupts."},
@@ -97,7 +95,6 @@ inline ProfileRow lamplighter() {
   r.summary = "A thin man with oil on his sleeves, who looks at the light before he looks at you.";
   r.subjects = {"the lamps and their oil"};
   r.register_id = "plain";
-  r.reply_words_max = 35;
   return r;
 }
 

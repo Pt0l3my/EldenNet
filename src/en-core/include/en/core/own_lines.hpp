@@ -18,8 +18,9 @@
 // - **The answer** is sanitized and linted as a reply, without regeneration or deflection: a lone "." is silence; a
 //   hard hit in its first sentence, a provider failure or a timeout (20 s, impl) gives the motive's seed (`greet`,
 //   `beckon`), or silence for autonomy; a hit later ends the line at the previous sentence. One page, at most
-//   min(20, reply_words_max) words. The hard hits include the light check's (O224): a key of the persona's that the
-//   line's own prompt holds no form of, the Tarnished's quoted lines left out (light_for, worked out at the request).
+//   20 words, or a limit of their own below it. The hard hits include the light check's (O224): a key of the persona's
+//   that the line's own prompt holds no form of, the Tarnished's quoted lines left out (light_for, worked out at the
+//   request).
 // - **A ready line** is said at once, from where P stands: whoever has noticed the Tarnished is heard from there (the
 //   owner, 2026-12-26). It stays good for 30 s while its motive holds and the Tarnished stays within `range.talk_m` + 4 m,
 //   and waits meanwhile for P to be in view again, or near by. The gates are checked again at display, and the gap
@@ -119,7 +120,7 @@ struct OwnReading {
   std::vector<std::string> names;      // those, and the persona's ways to address the Tarnished
   std::vector<std::string> tics;
   std::vector<std::uint8_t> tic_max;
-  std::uint16_t words = 0;             // min(20, reply_words_max)
+  std::uint16_t words = 0;             // 20, or a limit of their own below it
 };
 [[nodiscard]] OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view shown_name);
 

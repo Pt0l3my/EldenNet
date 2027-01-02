@@ -91,6 +91,7 @@ pacing   = { gap_s = 4, group_gap_s = 12.5, window_s = 90, fight_max = 4, idle_m
 pools = { max_jobs_per_session = 0 }
 knowledge = { lines = 6 }
 memory = { lines = 12 }
+replies = { words_max = 45 }
 safety = { level = "gentle" }
 [reactions]
 engaged      = { on = true, cooldown_s = 25 }
@@ -105,7 +106,8 @@ autonomy = false
 reactions = { saw_kill = false }
 [allow."named:523010000"]
 reactions = false
-)", false);
+)",
+                                          false);
   REQUIRE_FALSE(s.refused);
   const en::core::Behaviour& b = s.settings.behaviour;
   CHECK_FALSE(b.autonomy.enabled);
@@ -119,6 +121,7 @@ reactions = false
   CHECK(b.pools.max_jobs_per_session == 0);
   CHECK(b.knowledge.lines == 6);
   CHECK(b.memory.lines == 12);
+  CHECK(b.replies.words_max == 45);
   CHECK(b.safety == en::core::Safety::Gentle);
   CHECK(b.reactions.at(Reaction::Engaged).cooldown_s == 25);
   CHECK_FALSE(b.reactions.at(Reaction::PlayerFell).on);
@@ -145,6 +148,9 @@ reactions = false
       {"memory = { lines = 2 }\n", "memory.lines"},
       {"memory = { lines = 17 }\n", "memory.lines"},
       {"memory = { most = 3 }\n", "memory.most"},
+      {"replies = { words_max = 9 }\n", "replies.words_max"},
+      {"replies = { words_max = 81 }\n", "replies.words_max"},
+      {"replies = { words = 40 }\n", "replies.words"},
       {"safety = { level = \"none\" }\n", "safety.level"},
       {"safety = { gore = true }\n", "safety.gore"},
       {"[reactions]\nautonomy = { on = false }\n", "reactions.autonomy"},
@@ -400,6 +406,7 @@ TEST_CASE("settings: every behaviour value the pages may show is the change that
   b.autonomy = {false, 600};
   b.knowledge.lines = 6;
   b.memory.lines = 5;
+  b.replies.words_max = 45;
   b.safety = en::core::Safety::Gentle;
   Behaviour from_defaults;
   std::map<std::string, double> numbers;

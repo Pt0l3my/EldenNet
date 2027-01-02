@@ -277,7 +277,6 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     r.summary = string_at(p.record, {"public", "summary"});
     r.subjects = subjects_of(p.record);
     r.register_id = string_at(p.record, {"register"});
-    r.reply_words_max = p.record.value("reply_words_max", 40);
     r.news = string_at(p.record, {"awareness", "news"});
     r.boss = index != nullptr && index->boss;  // the "Boss" tag (D67); the name stays the first-meeting one (SP3)
     if (index != nullptr) {
@@ -586,6 +585,10 @@ const ov::CharacterFacts* profiles_facts(Shell& s, const ec::Core& core, bool ga
       if (core.knowledge().land_turns(core.flags()) != st->turns) st->rows_dirty = true;
     }
     if (st->rows_dirty) work_out_rows(*st, core);
+    if (const std::uint32_t words = core.behaviour().replies.words_max; words != st->facts.reply_words) {
+      st->facts.reply_words = words;
+      ++st->facts.revision;
+    }
     // The draft helper's provider, and why it cannot run now (draft words, for the owner's review).
     st->gate_open = gate_open;
     std::string provider = ai_slot_provider(s, en::proto::kDraft);

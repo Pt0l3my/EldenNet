@@ -78,8 +78,8 @@ struct Standing {
 // Persona::resolved() gives (content.hpp), and nothing else. The stage's fields are the active stage's, inheritance
 // applied. A field joins the list when a block renders it. What the NPC knows is no field of the record: block 7's
 // knowledge lines and block 3's later truths come from its knowledge file (proposal 0006; `knowledge`, `self_lines`).
-inline constexpr std::array<std::string_view, 31> kRecordFields = {
-    "register",          "pronouns",          "reply_words_max",     "instructions",   "address_forms",
+inline constexpr std::array<std::string_view, 30> kRecordFields = {
+    "register",          "pronouns",          "instructions",        "address_forms",
     "title",             "public.role",       "public.summary",      "public.appearance", "public.what_they_are",
     "private.personality", "private.honesty", "private.claims",      "private.seeks",  "private.ties",
     "private.allegiance",  "private.ground",  "young",               "does",
@@ -111,6 +111,8 @@ struct DialogueContext {
   std::span<const std::string> recap;      // block 10: the newest three player lines at most since the persona last
                                            // spoke, oldest first; the last is the line just sent
   Trade trade = Trade::None;               // and what they did last, in the place of a line
+  // The most words of the reply: everybody's limit, or the speaker's own (ReplyLimits). 0: as shipped.
+  std::uint32_t words_max = 0;
   // Block 11's matter to be told on this turn, the game's own next lines (game_lines.hpp; proposal 0017); null: none.
   const Passage* passage = nullptr;
   std::optional<HardList> reminder;        // block 11's note after a hard lint hit (§8.4), never the word that hit

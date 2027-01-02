@@ -55,7 +55,7 @@ inline constexpr std::size_t kLayerSubjectChars = 50;
 inline constexpr std::size_t kLayerInstructionWords = 35;
 inline constexpr std::size_t kLayerInstructionChars = 210;
 inline constexpr int kLayerReplyWordsMin = 10;
-inline constexpr int kLayerReplyWordsMax = 60;
+inline constexpr int kLayerReplyWordsMax = 80;
 inline constexpr int kLayerBarkWordsMin = 6;  // a card's (NPC §4.1)
 inline constexpr int kLayerBarkWordsMax = 12;
 

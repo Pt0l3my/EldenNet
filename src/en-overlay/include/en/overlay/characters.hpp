@@ -77,11 +77,10 @@ struct ProfileRow {
   std::string summary;  // public.summary
   std::vector<std::string> subjects;
   std::string register_id = "formal";  // the shipped way of speaking (NPC §3.3's register)
-  int reply_words_max = 40;            // the shipped longest reply
   std::string news;                    // awareness.news: close, plain or eager; empty when unset
   bool boss = false;                   // the index row's `boss`: the list tags it "Boss" (PAGES §4.6.4; D67)
   // An archetype card (NPC §4.5), on Characters › NPC types and in CharacterFacts::cards: its longest line stands in
-  // `reply_words_max`'s place; its live lines turn to its `subjects` (NPC §9.9).
+  // the longest reply's place; its live lines turn to its `subjects` (NPC §9.9).
   bool card = false;
   int bark_words_max = 10;
   // A character of the player's own, "mine.<id>" (S15.1.c): somebody met whom no profile of EldenNet's binds. Its file is
@@ -115,6 +114,8 @@ struct CharacterFacts {
   std::uint64_t revision = 0;    // changes whenever a row does (a load, a save)
   std::vector<ProfileRow> rows;  // in the order the list shows them: the Tarnished's, then by name
   std::vector<ProfileRow> cards;  // the archetype cards, "card.<id>", in the set's order (Characters › NPC types)
+  // The most words of a reply of anybody whose layer sets no limit of their own (the setting `replies.words_max`).
+  std::uint32_t reply_words = 60;
   // The draft helper (NPC §4.7): the provider its requests go to, and why one cannot run now (empty: it can).
   std::string draft_provider;
   std::string draft_blocked;
@@ -146,6 +147,11 @@ struct ProfileAnswer {
   nlohmann::json draft = nlohmann::json::object();  // a draft: {field: value}
   std::string notice;  // a draft: what was left out, in words
 };
+
+// The switch of a limit of their own, before the longest reply on every document that has one. Off, as it is until the
+// player turns it on (the owner, 2027-01-02), the number beside it is everybody's and a save keeps none. No field of a
+// file's: one that sets `reply_words_max` has it on.
+inline constexpr std::string_view kOwnLimit = "own_limit";
 
 // The fields of the document of one of the player's own, in its order: en-core's kOwnFields, each once.
 inline constexpr std::array<std::string_view, 13> kOwnDocFields = {

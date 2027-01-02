@@ -316,12 +316,24 @@ TEST_CASE("the core's own speech: asked the same again, the persona is told so, 
     s.delta("Did I not say? My father made it, and his father the stand.");  // eleven words: none
     s.ended();
     s.world(40);
-    CHECK(s.shown().back() == "Did I not say?");
+    // Four words are no answer alone, so the old sentence stands beside them (the owner, 2027-01-02).
+    CHECK(s.shown().back() == "Did I not say? My father made it, and his father the stand.");
+    CHECK(s.again == std::vector<std::string>{"asked 1", "left_out 1", "kept 1"});
     s.say("And who made the glass?");
     s.delta("A cousin of ours. Did I not say?");
     s.ended();
     s.world(40);
     CHECK(s.shown().back() == "A cousin of ours. Did I not say?");
+  }
+  SUBCASE("left with two or three words alone, it gets back as much as makes a thought of it") {
+    s.delta(
+        "He did. My father made it, and his father the stand. Mind the glass when you carry it, for it cuts to the "
+        "bone.");
+    s.ended();
+    s.world(40);
+    CHECK(s.requests.size() == 2);
+    CHECK(s.shown().back() == "He did. My father made it, and his father the stand.");
+    CHECK(s.again == std::vector<std::string>{"asked 1", "left_out 1", "left_out 1", "kept 1"});
   }
   SUBCASE("a new answer that ends on an old sentence loses that one alone, with nothing asked for again") {
     s.delta("My father, as I told you. Mind the glass when you carry it, for it cuts to the bone.");
@@ -402,9 +414,14 @@ TEST_CASE("the core's own speech: a reply of interjections alone regenerates onc
 
 TEST_CASE("the core's own speech: the pager's cap fills the reply and the stream is cancelled") {
   Talk s;
+  // Everybody's limit, at 30 words: the second sentence crosses it within the limit and 10, and fills the reply.
+  Behaviour b = s.core.behaviour();
+  CHECK(b.replies.words_max == 60);
+  b.replies.words_max = 30;
+  REQUIRE_FALSE(s.core.set_behaviour(b).has_value());
   s.say("Tell me everything.");
   REQUIRE(s.requests.size() == 1);
-  // The test persona's cap is 30 words: the second sentence crosses it within the cap and 10, and fills the reply.
+  CHECK(s.prompt_of(0).find("in at most 30 words") != std::string::npos);
   s.delta("The lamp burns all night, and the oil runs low by dawn most days. ");
   s.delta("I trim the wick at dusk and again near midnight, when the wind turns cold off the hills. ");
   s.delta("Then I wait. ");
@@ -418,6 +435,22 @@ TEST_CASE("the core's own speech: the pager's cap fills the reply and the stream
         "The lamp burns all night, and the oil runs low by dawn most days. I trim the wick at dusk and again near "
         "midnight, when the wind turns cold off the hills.");
   CHECK(s.shown()[0].find("Then I wait") == std::string::npos);
+}
+
+TEST_CASE("the core's own speech: a limit the player gave one character stands in everybody's place") {
+  std::vector<ContentFile> files = content_with_overrides();
+  files.push_back(ContentFile{"layers/persona-lantern_keeper.toml",
+                              "schema = 1\ntarget = \"persona:lantern_keeper\"\nrev = 1\nreply_words_max = 12\n",
+                              ContentOrigin::Override});
+  Talk s(files);
+  s.say("Tell me everything.");
+  REQUIRE(s.requests.size() == 1);
+  CHECK(s.prompt_of(0).find("in at most 12 words") != std::string::npos);
+  s.delta("The lamp burns all night, and the oil runs low by dawn most days. ");  // thirteen: it fills the reply
+  CHECK(s.cancels.size() == 1);
+  s.ended();
+  s.world(40);
+  CHECK(s.shown() == std::vector<std::string>{"The lamp burns all night, and the oil runs low by dawn most days."});
 }
 
 TEST_CASE("the core's own speech: a tic spent in one reply is noted in the next prompt's block 11") {

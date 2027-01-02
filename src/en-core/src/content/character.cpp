@@ -78,7 +78,7 @@ constexpr std::array<Field, 39> kCharacter = {
     table("belongs", &kBelongsSpec),
     choice("register", kRegisters),
     integer("words_max", 6, 12),
-    integer("reply_words_max", 10, 60),
+    integer("reply_words_max", 10, 80),  // read for one the player wrote alone (bio.cpp)
     boolean("replies"),
     boolean("ambient"),
     choice("pronouns", kPronouns),

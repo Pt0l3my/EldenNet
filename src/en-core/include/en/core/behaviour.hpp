@@ -217,6 +217,16 @@ struct KnowledgeLimits {
   friend constexpr bool operator==(const KnowledgeLimits&, const KnowledgeLimits&) = default;
 };
 
+// `replies`: the most words of a reply, for everybody alike (the owner, 2027-01-02: "we only need a global one"). A
+// character has a limit of their own only where the player gave them one (Persona::reply_words_max).
+struct ReplyLimits {
+  std::uint32_t words_max = 60;
+
+  static constexpr WholeBounds kWords{10, 80};
+
+  friend constexpr bool operator==(const ReplyLimits&, const ReplyLimits&) = default;
+};
+
 // `memory` (O283; proposal 0023 §5.5): how many memories a reply holds at most, the few that are always there for their
 // weight among them.
 struct MemoryLimits {
@@ -307,6 +317,7 @@ struct Behaviour {
   Pools pools;
   KnowledgeLimits knowledge;
   MemoryLimits memory;
+  ReplyLimits replies;
   Safety safety = Safety::Faithful;
   AllowTable allow;
 

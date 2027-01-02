@@ -83,9 +83,9 @@ constexpr std::array<Field, 19> kSelf = {
     text("appearance", 40),
     text("personality", 80),
     text("claims", 80),
-    text("allegiance", 20),      // whom it serves from this stage on, as it would say it to a stranger
-    list("seeks", 0, 2, 15),     // what it wants from this stage on, a next step in it, in the standing ones' stead
-    text("style", 26),           // with `register` alone, the standing two go and the register's own sentence stands
+    text("allegiance", 20),   // whom it serves from this stage on, as it would say it to a stranger
+    list("seeks", 0, 2, 15),  // what it wants from this stage on, a next step in it, in the standing ones' stead
+    text("style", 26),        // with `register` alone, the standing two go and the register's own sentence stands
     list("examples", 0, 4, 14),
     text("cadence", 60),
     text("diction", 40),
@@ -93,13 +93,13 @@ constexpr std::array<Field, 19> kSelf = {
     words1(list("openers", 0, 4)),
     tables("tics", 0, 3, &kTicSpec),
     list("deflections", 3, 5, 20),
-    list("subjects", 3, 8, 10, 50),  // what it likes to talk of from here on (Persona::subjects_at)
-    integer("reply_words_max", 10, 60),
-    deeds("does"),  // the persona's own, set anew from this stage on; none: []
+    list("subjects", 3, 8, 10, 50),      // what it likes to talk of from here on (Persona::subjects_at)
+    integer("reply_words_max", 10, 80),  // an older file's own: no longer read (behaviour.hpp's ReplyLimits)
+    deeds("does"),                       // the persona's own, set anew from this stage on; none: []
 };
 constexpr Spec kSelfSpec{kSelf};
 // Where each of them stands in the record. The deflections and the subjects are never in a prompt's.
-constexpr std::array<std::pair<std::string_view, std::string_view>, 17> kSelfAt = {{{"public", "what_they_are"},
+constexpr std::array<std::pair<std::string_view, std::string_view>, 16> kSelfAt = {{{"public", "what_they_are"},
                                                                                     {"public", "role"},
                                                                                     {"public", "appearance"},
                                                                                     {"private", "personality"},
@@ -114,8 +114,7 @@ constexpr std::array<std::pair<std::string_view, std::string_view>, 17> kSelfAt 
                                                                                     {"voice", "openers"},
                                                                                     {"voice", "tics"},
                                                                                     {"", "register"},
-                                                                                    {"", "does"},
-                                                                                    {"", "reply_words_max"}}};
+                                                                                    {"", "does"}}};
 constexpr std::array<Field, 34> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
@@ -211,12 +210,12 @@ constexpr std::array<Field, 31> kPersona = {
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
     text("review", 0, 64),        // and its review record: a review's id, or "pending" until the owner's review
     required(text("display_name_fallback", 0, 32)),
-    text("title", 0, 48),  // O196: a title, never part of the name; block 2 tells the model which is which
-    boolean("young"),      // a child, or one who speaks as a child: block 3 keeps courting out of its talk
-    table("tags", &kTagsSpec),  // O193: race and faction, code only
+    text("title", 0, 48),             // O196: a title, never part of the name; block 2 tells the model which is which
+    boolean("young"),                 // a child, or one who speaks as a child: block 3 keeps courting out of its talk
+    table("tags", &kTagsSpec),        // O193: race and faction, code only
     table("belongs", &kBelongsSpec),  // proposal 0009 §2.1: what the character is, for the deriver; code only
     required(choice("register", kRegisters)),
-    integer("reply_words_max", 10, 60),
+    integer("reply_words_max", 10, 80),  // an older file's own: no longer read (behaviour.hpp's ReplyLimits)
     list("address_forms", 0, 3, 3),
     required(choice("pronouns", kPronouns)),
     required(list("deflections", 3, 5, 20)),
@@ -551,7 +550,6 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       if (me->empty()) errors.add(file.path, s.line, at + ".self: must set one of its fields");
       s.self.emplace();
       if (const auto v = (*me)["register"].value<std::string>()) s.self->reg = enum_of<Register>(*v, kRegisters, p.reg);
-      if (const auto v = (*me)["reply_words_max"].value<std::int64_t>()) s.self->reply_words_max = static_cast<std::uint8_t>(*v);
       if (me->contains("deflections")) s.self->deflections = strings_at(*me, "deflections");
       if (me->contains("subjects")) s.self->subjects = strings_at(*me, "subjects");
       if (me->contains("openers")) s.self->openers = strings_at(*me, "openers");
@@ -871,10 +869,6 @@ const std::string& Persona::seen_as_at(std::size_t active) const {
 }
 
 Register Persona::reg_at(std::size_t active) const noexcept { return latest_self(stages, active, &StageSelf::reg, reg); }
-
-std::uint8_t Persona::words_at(std::size_t active) const noexcept {
-  return latest_self(stages, active, &StageSelf::reply_words_max, reply_words_max);
-}
 
 const std::vector<std::string>& Persona::deflections_at(std::size_t active) const noexcept {
   return latest_self(stages, active, &StageSelf::deflections, deflections);

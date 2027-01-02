@@ -285,7 +285,7 @@ TEST_CASE("named facts: the document of a character of the player's own holds th
   r.turns = {{"castle_fallen", "the fall of the castle on the cliffs"}};
   f.rows.push_back(r);
   const json body = overlay::Characters::document_body(&f, r.key);
-  REQUIRE(body.at("fields").size() == core::kOwnFields.size());
+  REQUIRE(body.at("fields").size() == core::kOwnFields.size() + 1);  // and the switch of a limit of their own
   for (const std::string_view id : core::kOwnFields) {
     CAPTURE(id);
     CHECK(std::count(overlay::kOwnDocFields.begin(), overlay::kOwnDocFields.end(), id) == 1);

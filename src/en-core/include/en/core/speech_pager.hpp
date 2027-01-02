@@ -1,13 +1,14 @@
 #pragma once
 // The pager, part A's (NPC §8.5, §8.6; DESIGN §8.5): speech.hpp's Pager, for real.
 //
-// The caps (§8.5), as sentences come in: whole sentences are kept while the reply's words stay within the persona's
-// reply_words_max; the sentence that crosses it is kept if the total stays within the cap + 10, and the reply is then
-// full (Take::Full: cancel the stream); past that it is left out and the reply is full too (Take::Over, which the
-// conversation treats as Full when it comes first). The reply's first sentence alone past the cap + 10 is cut at its
-// last ';', '—' or ',' within the cap + 10 words (else at that word) and ends in "...", and fills the reply. At most
-// three sentences (a sentence the lint joined a held interjection to counts as two, Sentence::sentences), and 600
-// bytes: a sentence that would pass 600 bytes is left out (the first is cut at a word, so it fits, and ends in "...").
+// The caps (§8.5), as sentences come in: whole sentences are kept while the reply's words stay within the most a reply
+// may have (PageContext::words_max); the sentence that crosses it is kept if the total stays within the cap + 10, and
+// the reply is then full (Take::Full: cancel the stream); past that it is left out and the reply is full too
+// (Take::Over, which the conversation treats as Full when it comes first). The reply's first sentence alone past the
+// cap + 10 is cut at its last ';', '—' or ',' within the cap + 10 words (else at that word) and ends in "...", and
+// fills the reply. At most three sentences (a sentence the lint joined a held interjection to counts as two,
+// Sentence::sentences), and 600 bytes: a sentence that would pass 600 bytes is left out (the first is cut at a word, so
+// it fits, and ends in "...").
 //
 // The pages (§8.6), sealed lazily, when the conversation asks: as many complete sentences as fit two lines of 58
 // characters, wrapped at spaces, and 180 bytes. A sentence shorter than 12 characters joins the next on its page, and
@@ -35,8 +36,8 @@ inline constexpr std::size_t kPageLines = 2;
 inline constexpr std::size_t kPageBytes = 180;
 inline constexpr std::size_t kReplyBytes = 600;
 inline constexpr std::size_t kReplySentences = 3;       // when the context gives 0
-inline constexpr std::uint16_t kWordsOver = 10;         // the crossing sentence's allowance past reply_words_max
-inline constexpr std::uint16_t kWordsDefault = 40;      // reply_words_max when the context gives 0 (NPC §3.1)
+inline constexpr std::uint16_t kWordsOver = 10;         // the crossing sentence's allowance past words_max
+inline constexpr std::uint16_t kWordsDefault = 60;      // the most words when the context gives 0 (ReplyLimits)
 inline constexpr std::size_t kShortSentenceChars = 12;  // shorter joins the next on its page (P1 §5.6)
 inline constexpr Mono kFirstPageWaitMs = 250;
 inline constexpr Mono kSkipFloorMs = 300;

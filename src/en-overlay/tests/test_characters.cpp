@@ -351,8 +351,9 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
   CHECK(none["state"]["word"] == "Not written yet");
   CHECK(none["draft_help"].get<std::string>().find("cloud-one") != std::string::npos);
   CHECK_FALSE(none.contains("draft_blocked"));
-  REQUIRE(none["fields"].size() == 4);
+  REQUIRE(none["fields"].size() == 5);
   for (const json& field : none["fields"]) {
+    if (field["id"] == "own_limit" || field["id"] == "reply_words_max") continue;  // below
     CHECK(field["value"].is_null());
     CHECK(field["nullable"] == true);
   }
@@ -360,7 +361,17 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
         json{"the river's moods", "coins and what they buy", "the weather over the water"});
   CHECK(doc_of(none, "register")["reference"] == "Everyday, old idiom");
   CHECK(doc_of(none, "register")["choices"].size() == 5);
-  CHECK(doc_of(none, "reply_words_max")["reference"] == "30");
+  // Everybody's limit until the player gives them one of their own (the owner, 2027-01-02).
+  CHECK(doc_of(none, "own_limit")["kind"] == "switch");
+  CHECK(doc_of(none, "own_limit")["value"] == false);
+  CHECK(doc_of(none, "reply_words_max")["value"] == 60);
+  CHECK(doc_of(none, "reply_words_max")["reference"] == "60 words");
+  CharacterFacts shorter = *f;
+  shorter.reply_words = 45;
+  CHECK(doc_of(Characters::document_body(&shorter, "persona.ferryman"), "reply_words_max")["value"] == 45);
+  for (ProfileRow& r : shorter.rows) r.fields["reply_words_max"] = 20;
+  CHECK(doc_of(Characters::document_body(&shorter, "persona.ferryman"), "own_limit")["value"] == true);
+  CHECK(doc_of(Characters::document_body(&shorter, "persona.ferryman"), "reply_words_max")["value"] == 20);
   CHECK(doc_of(none, "instructions")["max_words"] == 35);
   const json mine = Characters::document_body(f, "persona.weaver");
   CHECK(mine["rev"] == 3);
@@ -404,11 +415,14 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   std::vector<std::string> ids;
   for (const json& field : blank["fields"]) {
     ids.push_back(field["id"]);
+    if (field["id"] == "own_limit" || field["id"] == "reply_words_max")
+      continue;                                               // never unset: everybody's stands there
     CHECK(field["nullable"] == (field["id"] != "identity"));  // the one field that must be there
     if (field["id"] != "identity") CHECK(field["value"].is_null());
     CHECK_FALSE(field.contains("reference"));  // nothing shipped stands beside it
   }
   std::vector<std::string> all(kOwnDocFields.begin(), kOwnDocFields.end());
+  all.insert(all.end() - 1, "own_limit");
   std::erase(all, "later");  // no turn of the land is seen yet: nothing says that one may come (SP1)
   CHECK(ids == all);
   CHECK(doc_of(blank, "identity")["value"] == "");
@@ -563,6 +577,7 @@ TEST_CASE("characters: a kind's notes: its own document on NPC types, and why an
   CHECK(error_of("card.river_warden", {{"instructions", "Speaks low."}, {"subjects", json::array({"the river"})},
                                        {"register", nullptr}, {"bark_words_max", 8}}) == "deferred");
   CHECK(error_of("card.river_warden", {{"reply_words_max", 20}}) == "invalid_value");
+  CHECK(error_of("card.river_warden", {{"own_limit", true}}) == "invalid_value");
   CHECK(error_of("persona.weaver", {{"bark_words_max", 8}}) == "invalid_value");
   const std::vector<ProfileRequest> rs = s.take_profile_requests();
   REQUIRE(rs.size() == 1);
@@ -587,7 +602,7 @@ TEST_CASE("characters: the spoiler golden: nothing but the projected fields reac
   const json doc = Characters::document_body(&f, "persona.weaver");
   std::vector<std::string> ids;
   for (const json& field : doc["fields"]) ids.push_back(field["id"]);
-  CHECK(ids == std::vector<std::string>{"instructions", "subjects", "register", "reply_words_max"});
+  CHECK(ids == std::vector<std::string>{"instructions", "subjects", "register", "own_limit", "reply_words_max"});
 }
 
 TEST_CASE("characters: the commands, checked at the one entry point, then handed to the DLL") {
@@ -595,6 +610,19 @@ TEST_CASE("characters: the commands, checked at the one entry point, then handed
   const SpaceFacts f = facts_with(test::characters_fixture("title"));
   const json good_doc = {{"instructions", "Hums."}, {"subjects", json::array({"the river", json{{"text", "boats"}, {"key", "k1"}}})},
                          {"register", nullptr}, {"reply_words_max", 20}};
+  SUBCASE("the switch of a limit of their own: off, no number is kept; on, the one beside it") {
+    const auto saved = [&](const json& doc) -> json {
+      if (!s.command(cmd("profile.save", {{"target", "persona.ferryman"}, {"rev", 0}, {"doc", doc}}), f, 77).empty())
+        return "refused";
+      std::vector<ProfileRequest> rs = s.take_profile_requests();
+      REQUIRE(rs.size() == 1);
+      return rs[0].doc;
+    };
+    CHECK(saved({{"own_limit", false}, {"reply_words_max", 20}}) == json{{"reply_words_max", nullptr}});
+    CHECK(saved({{"reply_words_max", 20}, {"own_limit", false}}) == json{{"reply_words_max", nullptr}});
+    CHECK(saved({{"own_limit", true}, {"reply_words_max", 20}}) == json{{"reply_words_max", 20}});
+    CHECK(saved({{"own_limit", "on"}, {"reply_words_max", 20}}) == "refused");
+  }
   SUBCASE("refused at once, each by its code") {
     const auto error_of = [&](std::string_view name, const json& args) {
       const std::string r = s.command(cmd(name, args), f, 77);

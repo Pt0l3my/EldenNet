@@ -353,6 +353,27 @@ json prose_field(const ProfileRow& r, std::string_view id, std::string_view labe
               {"max_words", words}, {"max_chars", chars}, {"nullable", true}};
 }
 
+// How long their replies may be: everybody's limit, or one of their own where the player turned it on.
+void add_limit(json& fields, const ProfileRow& r, std::uint32_t everybodys) {
+  const json own = value_of(r, "reply_words_max");
+  const std::string words = std::to_string(everybodys) + " words";
+  fields.push_back(json{{"id", kOwnLimit},
+                        {"label", "A limit of their own"},
+                        {"kind", "switch"},
+                        {"help", "Off, their longest reply is everybody's, now " + words +
+                                     " (Behaviour \u203a Conversation). On, it is the number below."},
+                        {"value", !own.is_null()}});
+  fields.push_back(json{{"id", "reply_words_max"},
+                        {"label", "Longest reply, in words"},
+                        {"kind", "number"},
+                        {"help", "The most words a reply of theirs may have. It counts only with the switch above on."},
+                        {"value", own.is_null() ? json(everybodys) : own},
+                        {"min", 10},
+                        {"max", 80},
+                        {"reference", words},
+                        {"reference_label", "Everybody's"}});
+}
+
 // The document of the Tarnished's own bio, in kTarnishedDocFields' order. Its caps are en-core's.
 json tarnished_fields(const ProfileRow& r) {
   return json::array({
@@ -367,7 +388,7 @@ json tarnished_fields(const ProfileRow& r) {
 }
 
 // The document of a character of the player's own: the whole of it, in kOwnDocFields' order. Its caps are en-core's.
-json own_fields(const ProfileRow& r) {
+json own_fields(const ProfileRow& r, std::uint32_t everybodys) {
   const auto prose = [&](std::string_view id, std::string_view label, std::string_view help, int words, int chars) {
     return prose_field(r, id, label, help, words, chars);
   };
@@ -401,7 +422,8 @@ json own_fields(const ProfileRow& r) {
            {"value", value_of(r, "pronouns")},
            {"choices", std::move(pronouns)},
            {"nullable", true}},
-      prose("personality", "What they are like", "Their temper, what they care for and what they cannot abide.", 80, 560),
+      prose("personality", "What they are like", "Their temper, what they care for and what they cannot abide.", 80,
+            560),
       prose("cadence", "The rhythm of their speech",
             "How their words sound: long or short sentences, quick or slow. Leave gestures out: a bow written here is "
             "acted out in most replies.",
@@ -422,15 +444,8 @@ json own_fields(const ProfileRow& r) {
            "One truth each, in a sentence. They hold to these in every conversation. They may tell you any of them.", 6,
            20, 140),
       list("subjects", "What they like to talk about", "Short phrases, not sentences or questions.", 8, 10, 50),
-      json{{"id", "reply_words_max"},
-           {"label", "Longest reply, in words"},
-           {"kind", "number"},
-           {"help", "The most words a reply of theirs may have. Left unset, 40."},
-           {"value", value_of(r, "reply_words_max")},
-           {"min", 10},
-           {"max", 60},
-           {"nullable", true}},
   });
+  add_limit(fields, r, everybodys);
   if (r.turns.empty()) return fields;
   json later = list("later", "What they learn later",
                     "One truth each, in a sentence, and the turn of the land it waits for. They know it once they have "
@@ -449,60 +464,61 @@ json own_fields(const ProfileRow& r) {
 json Characters::document_body(const CharacterFacts* facts, std::string_view key) {
   const ProfileRow* r = row_of(facts, key);
   if (r == nullptr) return json::object();
-  json fields = r->tarnished ? tarnished_fields(*r) : r->own ? own_fields(*r) : json::array({
-      json{{"id", "instructions"},
-           {"label", "Your notes on how they speak"},
-           {"kind", "prose"},
-           {"help", r->card ? "One paragraph in your own words: how they speak and carry themselves. A model reads it "
-                              "when it prepares lines for them; their shipped lines stay as they are."
-                            : "One paragraph in your own words: how they speak and carry themselves. It joins the end "
-                              "of their voice in every conversation."},
-           {"value", value_of(*r, "instructions")},
-           {"max_words", 35},
-           {"max_chars", 210},
-           {"nullable", true}},
-      json{{"id", "subjects"},
-           {"label", "What they like to talk about"},
-           {"kind", "list"},
-           {"help", r->card ? "Short phrases, not sentences or questions: what a quiet moment may turn them to. "
-                              "Yours take the place of the shipped list."
-                            : "Short phrases, not sentences or questions. Yours take the place of the shipped list."},
-           {"value", value_of(*r, "subjects")},
-           {"reference", r->subjects},
-           {"reference_label", "As shipped"},
-           {"max_items", 8},
-           {"max_words", 10},
-           {"max_chars", 50},
-           {"nullable", true}},
-      json{{"id", "register"},
-           {"label", "How they speak"},
-           {"kind", "choice"},
-           {"help", "The manner of their speech. Left unset, they keep their own."},
-           {"value", value_of(*r, "register")},
-           {"choices", register_choices()},
-           {"reference", std::string(register_label(r->register_id))},
-           {"reference_label", "As shipped"},
-           {"nullable", true}},
-      json{{"id", "reply_words_max"},
-           {"label", "Longest reply, in words"},
-           {"kind", "number"},
-           {"help", "The most words a reply of theirs may have."},
-           {"value", value_of(*r, "reply_words_max")},
-           {"min", 10},
-           {"max", 60},
-           {"reference", std::to_string(r->reply_words_max)},
-           {"reference_label", "As shipped"},
-           {"nullable", true}},
-  });
+  json fields =
+      r->tarnished ? tarnished_fields(*r)
+      : r->own
+          ? own_fields(*r, facts->reply_words)
+          : json::array({
+                json{
+                    {"id", "instructions"},
+                    {"label", "Your notes on how they speak"},
+                    {"kind", "prose"},
+                    {"help",
+                     r->card ? "One paragraph in your own words: how they speak and carry themselves. A model reads it "
+                               "when it prepares lines for them; their shipped lines stay as they are."
+                             : "One paragraph in your own words: how they speak and carry themselves. It joins the end "
+                               "of their voice in every conversation."},
+                    {"value", value_of(*r, "instructions")},
+                    {"max_words", 35},
+                    {"max_chars", 210},
+                    {"nullable", true}},
+                json{{"id", "subjects"},
+                     {"label", "What they like to talk about"},
+                     {"kind", "list"},
+                     {"help",
+                      r->card ? "Short phrases, not sentences or questions: what a quiet moment may turn them to. "
+                                "Yours take the place of the shipped list."
+                              : "Short phrases, not sentences or questions. Yours take the place of the shipped list."},
+                     {"value", value_of(*r, "subjects")},
+                     {"reference", r->subjects},
+                     {"reference_label", "As shipped"},
+                     {"max_items", 8},
+                     {"max_words", 10},
+                     {"max_chars", 50},
+                     {"nullable", true}},
+                json{{"id", "register"},
+                     {"label", "How they speak"},
+                     {"kind", "choice"},
+                     {"help", "The manner of their speech. Left unset, they keep their own."},
+                     {"value", value_of(*r, "register")},
+                     {"choices", register_choices()},
+                     {"reference", std::string(register_label(r->register_id))},
+                     {"reference_label", "As shipped"},
+                     {"nullable", true}},
+            });
   if (r->card) {
-    json& words = fields.back();
-    words["id"] = "bark_words_max";
-    words["label"] = "Longest line, in words";
-    words["help"] = "The most words a prepared line of theirs may have.";
-    words["value"] = value_of(*r, "bark_words_max");
-    words["min"] = 6;
-    words["max"] = 12;
-    words["reference"] = std::to_string(r->bark_words_max);
+    fields.push_back(json{{"id", "bark_words_max"},
+                          {"label", "Longest line, in words"},
+                          {"kind", "number"},
+                          {"help", "The most words a prepared line of theirs may have."},
+                          {"value", value_of(*r, "bark_words_max")},
+                          {"min", 6},
+                          {"max", 12},
+                          {"reference", std::to_string(r->bark_words_max)},
+                          {"reference_label", "As shipped"},
+                          {"nullable", true}});
+  } else if (!r->own && !r->tarnished) {
+    add_limit(fields, *r, facts->reply_words);
   }
   if (r->newer) {
     for (json& f : fields) f["locked"] = "Written by a newer EldenNet: change it in its own file.";
@@ -552,7 +568,14 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
     if (doc == args.end() || !doc->is_object()) return refuse("invalid_value", "");
     r.rev = static_cast<std::uint32_t>(rev->get<std::uint64_t>());
     // The doc's fields: those the document shows, each null or of its kind; anything else is refused whole.
+    const bool limited = std::find(may.begin(), may.end(), "reply_words_max") != may.end();
+    bool everybodys = false;
     for (const auto& [k, v] : doc->items()) {
+      if (limited && k == kOwnLimit) {  // off: no number is kept, whatever stands beside it
+        if (!v.is_boolean()) return refuse("invalid_value", "");
+        everybodys = !v.get<bool>();
+        continue;
+      }
       if (std::find(may.begin(), may.end(), k) == may.end()) return refuse("invalid_value", "");
       if (v.is_null()) {
         r.doc[k] = nullptr;
@@ -586,6 +609,7 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
         r.doc[k] = std::move(items);
       }
     }
+    if (everybodys) r.doc["reply_words_max"] = nullptr;
     if (row->newer) return refuse("not_now", "This file was written by a newer EldenNet: change it in its own file.");
   } else if (name == "profile.reset") {
     r.kind = ProfileRequest::Kind::Reset;

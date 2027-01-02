@@ -196,9 +196,9 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
   l.ready_at = now;
 }
 
-// An own line's words at the most.
-static std::uint16_t own_words(const Persona& p, std::size_t stage) {
-  return static_cast<std::uint16_t>(std::min<std::uint32_t>(kUnaskedWordsMax, p.words_at(stage)));
+// An own line's words at the most: fewer only where the player gave them a limit of their own below it.
+static std::uint16_t own_words(const Persona& p) {
+  return static_cast<std::uint16_t>(std::min(kUnaskedWordsMax, p.reply_words(kUnaskedWordsMax)));
 }
 
 OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view shown_name) {
@@ -212,7 +212,7 @@ OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view sho
     r.tics.push_back(t.text);
     r.tic_max.push_back(t.max_per_conversation);
   }
-  r.words = own_words(p, stage);
+  r.words = own_words(p);
   return r;
 }
 
@@ -282,7 +282,7 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
       return;
     }
   }
-  auto pager = in.parts->pager.open(PageContext{own_words(p, l.stage_at)});
+  auto pager = in.parts->pager.open(PageContext{own_words(p)});
   for (Sentence& s : read.kept) {
     if (pager->push(std::move(s)) != Take::Kept) break;
   }
@@ -478,7 +478,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
       from = in.host.called ? in.host.called(a.persona, aim->heard->said().speaker) : aim->heard->speaker_name;
     }
   }
-  const std::uint32_t words = p.words_at(in.host.stage ? in.host.stage(a.persona) : 0);
+  const std::uint32_t words = own_words(p);
   UnaskedTask task =
       m == OwnMotive::Answer     ? unasked_task(m, {}, {}, words, from, to)
       : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, words, to, to)

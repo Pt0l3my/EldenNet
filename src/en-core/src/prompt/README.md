@@ -18,7 +18,7 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 
 | Field | Into |
 |---|---|
-| `register` (default `formal`), `pronouns` (default `they`), `reply_words_max` (default 40, clamped to 10–60) | `register`, `pronoun`, `possessive`, `words_max` |
+| `register` (default `formal`), `pronouns` (default `they`) | `register`, `pronoun`, `possessive` |
 | `title` (optional: a title kept apart from the name, O196; block 2 says so only when it is set) | `persona.title` |
 | `public.role`, `public.summary`, `public.appearance`, `public.what_they_are` (O193: block 2's "What you are") | `persona.role`, `.summary`, `.appearance`, `.what_they_are` |
 | `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list), `.allegiance` (O193: block 3's "Whom you serve"), `.ground` (a character's `home`, NPC §4.5: "Your ground") | `persona.…` |
