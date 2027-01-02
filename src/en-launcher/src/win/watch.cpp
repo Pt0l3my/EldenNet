@@ -58,6 +58,7 @@ constexpr int kNoteHotkey = 0x454F;  // and the note box's
 constexpr int kPictureHotkey = 0x4552;  // and the tester's own picture's
 #endif
 constexpr int kWrongHotkey = 0x4550, kSkipHotkey = 0x4551;  // "it went wrong" and "skip" (answers.hpp)
+constexpr int kWrongHotkey1 = 0x4554;  // the first by the number block's own key too, where NumLock makes it a 1
 constexpr int kMoveHotkey = 0x4553;  // the list to the screen's other side, where the game's own picture has it
 
 #if defined(EN_LAUNCHER_SHOTS)
@@ -360,13 +361,25 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   // What else the tester can say of a step, in a job's run and beside a package's list of steps: two keys more, and
   // the panel's small buttons.
   MoreKeys more;
+  // The key that says "it went wrong", taken or given back. Of End either of its two keys is enough.
+  const auto hold_wrong = [&](bool on) {
+    if (!on) {
+      UnregisterHotKey(nullptr, kWrongHotkey);
+      if (more.wrong_end) UnregisterHotKey(nullptr, kWrongHotkey1);
+      return false;
+    }
+    const bool one = RegisterHotKey(nullptr, kWrongHotkey, MOD_NOREPEAT, more.wrong_end ? VK_END : VK_F10) != 0;
+    const bool two = more.wrong_end && RegisterHotKey(nullptr, kWrongHotkey1, MOD_NOREPEAT, VK_NUMPAD1) != 0;
+    return one || two;
+  };
   std::vector<AnswerHook> answer_hooks;
   if (tasks && (plan.job != nullptr || listed)) {
     more.answers = true;
-    more.wrong_key = RegisterHotKey(nullptr, kWrongHotkey, MOD_NOREPEAT, VK_F10) != 0;
+    more.wrong_end = plan.job != nullptr && !plan.job->writes();
+    more.wrong_key = hold_wrong(true);
     more.skip_key = RegisterHotKey(nullptr, kSkipHotkey, MOD_NOREPEAT, VK_F8) != 0;
-    say("answers on=1 wrong_key=%d skip_key=%d file=%d", more.wrong_key ? 1 : 0, more.skip_key ? 1 : 0,
-        plan.answers_file ? 1 : 0);
+    say("answers on=1 wrong_key=%d end=%d skip_key=%d file=%d", more.wrong_key ? 1 : 0, more.wrong_end ? 1 : 0,
+        more.skip_key ? 1 : 0, plan.answers_file ? 1 : 0);
     answers_add(answers_begin_line(plan.job != nullptr ? plan.job->id : plan.steps->id, tasks->size(), log_ms(),
                                    plan.steps_start));
     wchar_t hook[256] = {};
@@ -687,6 +700,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     const bool made =
         notes->box.open(panel.is_open() ? &beside : nullptr, game, note_heading(notes->open.about, wrong), unseen);
     const bool front = made && notes->box.to_front();
+    // End goes to the end of the line and the number block's 1 is a 1 while a note is being written.
+    if (made && more.wrong_key && more.wrong_end) hold_wrong(false);
     notes->opened = now;
     notes->drawn = false;
     notes->ends_at = 0;
@@ -697,6 +712,10 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     Note note = std::move(notes->open);
     note.words = keep ? notes->box.words() : std::string();
     notes->box.close(main_window(pid));
+    if (more.wrong_key && more.wrong_end) {
+      more.wrong_key = hold_wrong(true);
+      say("note keys_back=%d", more.wrong_key ? 1 : 0);
+    }
     std::error_code ec;
     // A picture that the round's next look had deleted again is none (ShotHold).
     note.pictured = shots && fs::exists(shots->dir / widen(shot_name(note.ms, w::kMomentNote)), ec);
@@ -850,8 +869,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         if (said != NoteBox::Said::NotMine) continue;
       }
 #endif
-      if (msg.message == WM_HOTKEY && (msg.wParam == kWrongHotkey || msg.wParam == kSkipHotkey)) {
-        tell_more(msg.wParam == kWrongHotkey ? More::Wrong : More::Skip, "key", now);
+      if (msg.message == WM_HOTKEY && (msg.wParam == kWrongHotkey || msg.wParam == kWrongHotkey1 || msg.wParam == kSkipHotkey)) {
+        tell_more(msg.wParam == kSkipHotkey ? More::Skip : More::Wrong, "key", now);
         continue;
       }
 #if defined(EN_LAUNCHER_SHOTS)
@@ -1230,7 +1249,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
 #endif
   r.ms = end - t0;
   if (hotkey) UnregisterHotKey(nullptr, kMarkHotkey);
-  if (more.wrong_key) UnregisterHotKey(nullptr, kWrongHotkey);
+  if (more.wrong_key) hold_wrong(false);
   if (more.skip_key) UnregisterHotKey(nullptr, kSkipHotkey);
   if (more.move_key || more.pack_key) UnregisterHotKey(nullptr, kMoveHotkey);
 #if defined(EN_LAUNCHER_SHOTS)

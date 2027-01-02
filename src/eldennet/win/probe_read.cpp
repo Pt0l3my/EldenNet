@@ -559,6 +559,8 @@ class Body final : public en::gal::TaskBody {
     }
     // The numbers that turn with the view (the compass, O280; Engine's K1214): ten looks a second, each within its time.
     if (auto* turns = turns_.load(std::memory_order_acquire); turns != nullptr && turns->due(quiet_.now_us())) {
+      if (turns->wants_rows()) shops_rows(gt, *turns);
+      if (turns->wants_bag(quiet_.now_us())) own_things(gt, *turns);
       quiet_.asks().across_now(true);
       turns->step(gt, reader_, quiet_.now_us());
       quiet_.asks().across_now(false);
@@ -1118,6 +1120,27 @@ class Body final : public en::gal::TaskBody {
   void set_tables(lodestar::TablesSeek* tables) noexcept { tables_.store(tables, std::memory_order_release); }
   void set_small(lodestar::SmallWatch* small) noexcept { small_.store(small, std::memory_order_release); }
   void set_points(lodestar::PointsSeek* points) noexcept { points_.store(points, std::memory_order_release); }
+  // The shops' rows for a search that asks for them, by EldenNet's own reader: some of them a look, until it has them all.
+  void shops_rows(const en::proto::GameThread& gt, lodestar::TurnSeek& turns) {
+    auto* const backend = backend_.load(std::memory_order_acquire);
+    if (backend == nullptr || !backend_bound_) return;
+    const en::gal::PhaseA read = backend->shops_alone(gt, shop_rows_);
+    if (read == en::gal::PhaseA::Running) return;
+    std::vector<lodestar::TurnSeek::Row> rows;
+    if (read == en::gal::PhaseA::Passed) {
+      rows.reserve(shop_rows_.size());
+      for (const auto& one : shop_rows_) rows.push_back({one.row, one.thing});
+    }
+    std::vector<en::gal::ErBackend::ShopRow>().swap(shop_rows_);
+    turns.rows(std::move(rows));
+  }
+  // What the player carries, for a search that asks for it, by EldenNet's own reader: whole, once a second.
+  void own_things(const en::proto::GameThread& gt, lodestar::TurnSeek& turns) {
+    auto* const backend = backend_.load(std::memory_order_acquire);
+    if (backend == nullptr || !backend_bound_) return;
+    const bool read = backend->bag_look(gt, bag_);
+    turns.carried(read ? &bag_ : nullptr, quiet_.now_us());
+  }
   void set_turns(lodestar::TurnSeek* turns) noexcept { turns_.store(turns, std::memory_order_release); }
   void set_words(lodestar::WordsProof* words) noexcept { words_.store(words, std::memory_order_release); }
 #if EN_TRIAL
@@ -1289,6 +1312,8 @@ class Body final : public en::gal::TaskBody {
   std::atomic<lodestar::SmallWatch*> small_{nullptr};
   std::atomic<lodestar::PointsSeek*> points_{nullptr};
   std::atomic<lodestar::TurnSeek*> turns_{nullptr};
+  std::vector<en::gal::ErBackend::ShopRow> shop_rows_;  // as far as they are read, for a search that wants them
+  en::gal::BagSeen bag_;                                // likewise what the player carries, as it was read last
   std::atomic<lodestar::WordsProof*> words_{nullptr};
 #if EN_TRIAL
   std::atomic<Trials*> trials_{nullptr};
@@ -1546,7 +1571,7 @@ class Body final : public en::gal::TaskBody {
         std::size_t near_n = 0;
         for (std::uint32_t i = 0; i < a.near_one_n && near_n < nears.size(); ++i) {
           const auto& one = a.near_ones[i];
-          nears[near_n++] = {one.handle, one.at, one.entity, one.param, one.distance, one.dead};
+          nears[near_n++] = {one.handle, one.at, one.entity, one.param, one.distance, one.dead && !one.lives};
         }
         points->nearby(std::span<const lodestar::PointsSeek::Near>(nears.data(), near_n));
       }
@@ -3213,6 +3238,7 @@ class Round {
                menus = discovery_->address(roles::Item::Menus);
     const en::gal::FieldLayout *sheet = discovery_->bound().field(roles::Fld::SavePlayerData),
                                *heading = discovery_->bound().field(roles::Fld::CompassHeading);
+    bool way = true;
     const bool made = save && *save >= base && sheet != nullptr && image_ != nullptr &&
                       (marker ? menus && *menus >= base : hud && *hud >= base && heading != nullptr);
     if (made) {
@@ -3229,6 +3255,19 @@ class Round {
         o.roots = {desk, 0};
         o.root_spans = {o.root_spans[1], 0};
         o.marker = {job_->markers[which].from, job_->markers[which].at};
+        o.keys = job_->markers[which].keys;
+        if (job_->markers[which].window) {
+          // The way from the menus' object to the window a talk opened last, as the layout has it.
+          const en::gal::FieldLayout *windows = discovery_->bound().field(roles::Fld::MenuWindows),
+                                     *window = discovery_->bound().field(roles::Fld::WindowAt);
+          if (windows != nullptr && window != nullptr && windows->off < o.root_spans[0]) {
+            o.way = {windows->off, window->off};
+            o.way_n = 2;
+          }
+        }
+        o.shops = job_->markers[which].shops && o.way_n != 0;
+        o.own = job_->markers[which].own && o.way_n != 0;
+        way = o.way_n != 0 || !job_->markers[which].window;
         o.stage_from = static_cast<std::uint32_t>(which) * en::gal::job::kTurnStages;
       } else {
         o.roots = {static_cast<std::uint32_t>(*hud - base), desk};
@@ -3252,8 +3291,8 @@ class Round {
       body_->set_turns(turns_);
     }
     log(Line("read").word("stage", marker ? "marker" : "turns").num("search", which + 1).flag("made", made)
-            .flag("menus", menus.has_value()).num("marks", marks_seen_),
-        made ? LogLevel::Info : LogLevel::Warn);
+            .flag("menus", menus.has_value()).flag("way", way).num("marks", marks_seen_),
+        made && way ? LogLevel::Info : LogLevel::Warn);
   }
 
   // The report has the counts of the last search alone: those of one that the next one ends go into the log.

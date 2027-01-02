@@ -104,7 +104,7 @@ expect = ["looks", "points:talker"]
 
 [[step]]
 do = "Talk to Alexander until he asks you"
-detail = "He asks for your help, and two answers are up. Don't answer. Light the first one, hands off, count to three, and press Pause. If he asks nothing, hear him out, press F10 instead of Pause, type NO QUESTION, Enter."
+detail = "He asks for your help, and two answers are up. Don't answer. Light the first one, hands off, count to three, and press Pause. If he asks nothing, hear him out, press End instead of Pause, type NO QUESTION, Enter."
 button = "Answers up, first one lit"
 expect = ["field:3", "points:talker"]
 
@@ -116,7 +116,7 @@ expect = ["field:4"]
 
 [[step]]
 do = "Talk to him again, choose the FIRST answer"
-detail = "When the two answers are up again, light the first one, count to three, then choose it. When he is silent, press Pause. DON'T HIT HIM yet. If he doesn't ask again: press F10 instead of Pause, type NOT AGAIN, Enter."
+detail = "When the two answers are up again, light the first one, count to three, then choose it. When he is silent, press Pause. DON'T HIT HIM yet. If he doesn't ask again: press End instead of Pause, type NOT AGAIN, Enter."
 button = "I chose the first answer"
 expect = ["field:4"]
 

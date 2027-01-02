@@ -43,7 +43,10 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
     "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose",
-    "figure_rig",  "turn",        "turn_copies", "windows",   "window",      "window_list", "window_question"};
+    "figure_rig",  "turn",        "turn_copies", "windows",   "window",      "window_list", "window_question",
+    "window_goods", "goods_cells", "window_kinds", "kinds_row", "amount_desk", "amount_box", "amount",
+    "page_things", "page_thing",
+    "bag",         "bag_row"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -287,6 +290,49 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::WindowList, "lit", Kind::Int, kUi, true},
     {Cls::WindowQuestion, "count", Kind::Int, kUi, true},
     {Cls::WindowQuestion, "lit", Kind::Int, kUi, true},
+    // A shop's page (rounds 73 and 74), for a build that looks: in the window, where it is a shop's, the cells of the
+    // goods (which is lit, from 0 and by rows, the empty cells of a row that isn't full counted; how many stand in a row,
+    // how many rows are seen) and the row of kinds over them (which is shown, and how many there are). Behind the menus'
+    // object the box that asks how many pieces: the number in it, the least and the most, and what the larger step adds.
+    {Cls::Window, "goods", Kind::Ptr, kUi, true},
+    {Cls::WindowGoods, "cells", Kind::Ptr, kUi, true},
+    {Cls::GoodsCells, "lit", Kind::Int, kUi, true},
+    {Cls::GoodsCells, "columns", Kind::Int, kUi, true},
+    {Cls::GoodsCells, "rows", Kind::Int, kUi, true},
+    {Cls::Window, "kinds", Kind::Ptr, kUi, true},
+    {Cls::WindowKinds, "row", Kind::Ptr, kUi, true},
+    {Cls::KindsRow, "lit", Kind::Int, kUi, true},
+    {Cls::KindsRow, "count", Kind::Int, kUi, true},
+    {Cls::Menus, "amounts", Kind::Ptr, kUi, true},
+    {Cls::AmountDesk, "box", Kind::Ptr, kUi, true},
+    {Cls::AmountBox, "amount", Kind::Ptr, kUi, true},
+    {Cls::Amount, "most", Kind::Int, kUi, true},
+    {Cls::Amount, "number", Kind::Int, kUi, true},
+    {Cls::Amount, "least", Kind::Int, kUi, true},
+    {Cls::Amount, "step", Kind::Int, kUi, true},
+    // Package 79's (rounds 75 and 76): how many cells the page has, and behind the same object as the cells its own
+    // list, from the first entry to the end of the last: of each cell how many of the thing there are, its number with
+    // its kind in the four highest bits as in the player's list, and its handle there. Of the menus: whether a box is
+    // up over the page.
+    {Cls::GoodsCells, "count", Kind::Int, kUi, true},
+    {Cls::WindowGoods, "things", Kind::Ptr, kUi, true},
+    {Cls::PageThings, "first", Kind::Ptr, kUi, true},
+    {Cls::PageThings, "end", Kind::Ptr, kUi, true},
+    {Cls::PageThing, "many", Kind::Int, kUi, true},
+    {Cls::PageThing, "thing", Kind::Int, kUi, true},
+    {Cls::PageThing, "handle", Kind::Int, kUi, true},
+    {Cls::Menus, "box", Kind::Int, kUi, true},
+    // What the player carries (rounds 44 to 47, by a job's own list; package 79 by these): the sheet's object once more,
+    // at its own size, so that no snapshot copies more of the sheet for it. The list's rows, what it has room for and how
+    // many are in use; and the handles of what is worn, by the places of `gear`. A row: the handle, the thing's number with
+    // its kind in the four highest bits, and how many. Read by bag_look alone.
+    {Cls::Bag, "rooms", Kind::Int, kPlayer, true},
+    {Cls::Bag, "rows", Kind::Ptr, kPlayer, true},
+    {Cls::Bag, "used", Kind::Int, kPlayer, true},
+    {Cls::Bag, "worn", Kind::Array, kPlayer, true},
+    {Cls::BagRow, "handle", Kind::Int, kPlayer, true},
+    {Cls::BagRow, "thing", Kind::Int, kPlayer, true},
+    {Cls::BagRow, "many", Kind::Int, kPlayer, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

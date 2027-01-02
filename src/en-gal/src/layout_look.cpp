@@ -43,6 +43,13 @@ LayoutRule layout_rule(Fld field) noexcept {
     case Cls::Window:
     case Cls::WindowList:
     case Cls::WindowQuestion:
+    case Cls::WindowGoods:
+    case Cls::GoodsCells:
+    case Cls::WindowKinds:
+    case Cls::KindsRow:
+    case Cls::AmountDesk:
+    case Cls::AmountBox:
+    case Cls::Amount:
     case Cls::Loading:
     case Cls::WorldClock:
     case Cls::Camera:
@@ -54,7 +61,8 @@ LayoutRule layout_rule(Fld field) noexcept {
     case Cls::SpeechA:
     case Cls::SpeechB: return {1, false};
     case Cls::SaveData:
-    case Cls::PlayerData: return {1, true};
+    case Cls::PlayerData:
+    case Cls::Bag: return {1, true};
     case Cls::ItemId: return {64, true};
     case Cls::PlayerSlot: return {6, false};
     case Cls::BossBar: return {8, false};

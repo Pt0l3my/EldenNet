@@ -90,6 +90,12 @@ TEST_CASE("answers: each step ends with the tester's word, and the panel shows o
   REQUIRE(more.size() == 2);
   CHECK(more[0].text == "Went wrong (F10)");
   CHECK(more[1].text == "Skip (F8)");
+  keys.wrong_end = true;  // a job that only reads
+  CHECK(more_buttons(keys, rows)[0].text == "Went wrong (End)");
+  keys.wrong_key = false;
+  CHECK(more_buttons(keys, rows)[0].text == "Went wrong");
+  keys.wrong_key = true;
+  keys.wrong_end = false;
   keys.skip_key = false;  // another program has the key: the click is left
   keys.picture = keys.picture_key = true;
   more = more_buttons(keys, rows);
@@ -134,6 +140,9 @@ TEST_CASE("answers: the panel's words for the game's own picture name each key t
   // Over the menu: what to do and what should happen; where it is and how long it takes were read before.
   CHECK(v.brief == "Ask him twice, a minute apart. What should happen: He does not say the same again.");
   CHECK(v.keys == std::vector<std::string>{"As expected: Pause", "Went wrong: F10", "Picture: F9"});
+  more.wrong_end = true;
+  CHECK(steps_view(list.rows(13'000), "", true, more, "").keys[1] == "Went wrong: End");
+  more.wrong_end = false;
   CHECK(st::from_text(st::to_text(v)) == v);
   // Answered as wrong: a wait follows, which no key but the picture's is for.
   CHECK(list.confirm(20'000, Answer::Wrong).changed);

@@ -31,6 +31,9 @@ struct Reached {
   ObjView view;
 };
 
+// More than any page has cells, and than the box that asks how many takes.
+constexpr std::uint64_t kMostPieces = 9'999;
+
 [[nodiscard]] bool plausible(std::uint64_t a) noexcept {
   return a >= 0x10000 && a % 8 == 0 && a < 0x0000'8000'0000'0000ull;
 }
@@ -105,6 +108,7 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
       case Cls::Speech: behind(r, self(self, Cls::Parts), Fld::PartsSpeech, c, kSpeech); return r;
       case Cls::Animation: behind(r, self(self, Cls::Parts), Fld::PartsAnimation, c, kAnimation); return r;
       case Cls::PlayerData: behind(r, self(self, Cls::SaveData), Fld::SavePlayerData, c, kPlayerData); return r;
+      case Cls::Bag: behind(r, self(self, Cls::SaveData), Fld::SavePlayerData, c, kBag); return r;
       case Cls::Settings: behind(r, self(self, Cls::SaveData), Fld::SaveSettings, c, kSettings); return r;
       case Cls::Popup: behind(r, self(self, Cls::Menus), Fld::Popup, c, kPopup); return r;
       case Cls::Windows: behind(r, self(self, Cls::Menus), Fld::MenuWindows, c, kWindows); return r;
@@ -123,6 +127,24 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
       }
       case Cls::WindowList: behind(r, self(self, Cls::Window), Fld::WindowListAt, c, kWindowList); return r;
       case Cls::WindowQuestion: behind(r, self(self, Cls::Window), Fld::WindowQuestionAt, c, kWindowQuestion); return r;
+      case Cls::WindowGoods:
+      case Cls::WindowKinds: {
+        // Another window has something else there: they are followed only where the window is a shop's by its kind.
+        const Reached& of = self(self, Cls::Window);
+        if (of.state == LayoutValue::kRead &&
+            (window_kinds_[2] == 0 || of.view.ptr(b_.field(Fld::WindowKind)) != std::optional(window_kinds_[2]))) {
+          r.state = LayoutValue::kAway;
+          return r;
+        }
+        if (c == Cls::WindowGoods) behind(r, of, Fld::WindowGoodsAt, c, kWindowGoods);
+        else behind(r, of, Fld::WindowKindsAt, c, kWindowKinds);
+        return r;
+      }
+      case Cls::GoodsCells: behind(r, self(self, Cls::WindowGoods), Fld::GoodsCellsAt, c, kGoodsCells); return r;
+      case Cls::KindsRow: behind(r, self(self, Cls::WindowKinds), Fld::KindsRowAt, c, kKindsRow); return r;
+      case Cls::AmountDesk: behind(r, self(self, Cls::Menus), Fld::MenuAmounts, c, kAmountDesk); return r;
+      case Cls::AmountBox: behind(r, self(self, Cls::AmountDesk), Fld::AmountBoxAt, c, kAmountBox); return r;
+      case Cls::Amount: behind(r, self(self, Cls::AmountBox), Fld::AmountAt, c, kAmount); return r;
       case Cls::View: behind(r, self(self, Cls::Camera), Fld::View, c, kView); return r;
       case Cls::TalkRecord: behind(r, self(self, Cls::TalkWorld), Fld::TalkRecordPtr, c, kTalkRecord); return r;
       default: break;
@@ -223,6 +245,11 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
       // count of lines and no line is not told.
       if ((c == Cls::WindowList || c == Cls::WindowQuestion) && v.state == LayoutValue::kRead &&
           v.value > proto::Ui::kMostLines) {
+        v = {LayoutValue::kFailed, LayoutValue::kNumber, 0};
+      }
+      // Nor a place, a count or a number of pieces that is none: what stands there may be another thing by then.
+      if ((c == Cls::GoodsCells || c == Cls::KindsRow || c == Cls::Amount) && v.state == LayoutValue::kRead &&
+          v.value > kMostPieces && v.value != ~std::uint64_t{0}) {
         v = {LayoutValue::kFailed, LayoutValue::kNumber, 0};
       }
       continue;
@@ -409,6 +436,70 @@ bool ErBackend::goods_look(const GameThread& gt, std::uint64_t sheet, const Good
     }
     done += n;
   }
+  return true;
+}
+
+bool ErBackend::bag_look(const GameThread& gt, BagSeen& out) {
+  out = {};
+  const std::uint32_t step = b_.stride_of(Cls::BagRow);
+  const FieldLayout *const handle = b_.field(Fld::RowHandle), *const thing = b_.field(Fld::RowThing),
+                    *const many = b_.field(Fld::RowMany);
+  if (inert_ || !book_.live(Group::Player) || step == 0 || handle == nullptr || thing == nullptr || many == nullptr) return false;
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  // (The sheet holds a whole default character at the title: a player in the world comes first.)
+  const auto chars = item_object(gt, Group::World, Item::Characters);
+  if (!chars || chars->ptr(b_.field(Fld::MainPlayer)).value_or(0) == 0) return false;
+  const auto save = item_object(gt, Group::Player, Item::SaveData);
+  const std::uint64_t at = save ? save->ptr(b_.field(Fld::SavePlayerData)).value_or(0) : 0;
+  const auto bag = at != 0 ? object(gt, Group::Player, Cls::Bag, at, kBag) : std::nullopt;
+  if (!bag) return false;
+  const std::uint64_t rows = bag->ptr(b_.field(Fld::BagRows)).value_or(0);
+  const std::int64_t rooms = bag->integer(b_.field(Fld::BagRooms)).value_or(0), used = bag->integer(b_.field(Fld::BagUsed)).value_or(-1);
+  if (rows < kLowestAddress || rows >= kAddressEnd || rows % 8 != 0) return false;
+  if (rooms <= 0 || rooms > BagSeen::kMost || used < 0 || used > rooms) return false;
+  // The handles of what is worn. (The object's copy is another's from the next object on.)
+  std::vector<std::uint32_t> worn;
+  if (const FieldLayout* const list = b_.field(Fld::BagWorn); list != nullptr) {
+    for (std::uint32_t i = 0; i < list->len; ++i) {
+      const std::size_t from = std::size_t{list->at()} + std::size_t{i} * list->stride;
+      if (from + 4 > bag->bytes().size()) break;
+      std::uint32_t one = 0;
+      std::memcpy(&one, bag->bytes().data() + from, 4);
+      if (one != 0 && one != 0xFFFF'FFFFu) worn.push_back(one);
+    }
+    out.worn_known = true;
+  }
+  // A page's worth of rows a copy at the most.
+  std::array<std::byte, 0x1000> room{};
+  const std::uint32_t each = static_cast<std::uint32_t>(room.size()) / step;
+  if (each == 0) return false;
+  for (std::uint32_t done = 0; done < static_cast<std::uint32_t>(rooms);) {
+    const std::uint32_t n = std::min(each, static_cast<std::uint32_t>(rooms) - done);
+    const std::span<std::byte> bytes = std::span(room).first(std::size_t{n} * step);
+    if (!reader_.copy_into(gt, Group::Player, rows + std::uint64_t{done} * step, bytes, 8)) {
+      out = {};  // (a refused copy is no fault of the player's group: play does not read this list)
+      return false;
+    }
+    for (std::uint32_t i = 0; i < n; ++i) {
+      const ObjView row(bytes.subspan(std::size_t{i} * step, step));
+      const auto number = static_cast<std::uint32_t>(row.integer(thing).value_or(0));
+      if (number == 0 || number == 0xFFFF'FFFFu) continue;
+      BagThing one{done + i, static_cast<std::uint32_t>(row.integer(handle).value_or(0)), number,
+                   static_cast<std::uint32_t>(row.integer(many).value_or(0)), false};
+      one.worn = one.handle != 0 && std::ranges::find(worn, one.handle) != worn.end();
+      out.things.push_back(one);
+    }
+    done += n;
+  }
+  const auto after = object(gt, Group::Player, Cls::Bag, at, kBag);
+  out.at = rows;
+  out.rooms = static_cast<std::uint32_t>(rooms);
+  out.step = step;
+  out.used = static_cast<std::uint32_t>(used);
+  out.whole = after && after->integer(b_.field(Fld::BagUsed)) == used && out.things.size() == out.used;
   return true;
 }
 

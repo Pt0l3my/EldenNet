@@ -903,7 +903,7 @@ def check_steps(result):
     launcher that can take pictures takes none, not even its test, and says why."""
     failures = any_line(result, "LAUNCHER", "steps", ok=1, id="play-harness", steps=5)
     failures += any_line(result, "LAUNCHER", "tasks", count=6, panel=1, steps="play-harness")
-    failures += any_line(result, "LAUNCHER", "answers", on=1, file=1)
+    failures += any_line(result, "LAUNCHER", "answers", on=1, file=1, end=0)
     failures += any_line(result, "LAUNCHER", "task", n=2, of=6, by="test", mark=1, answer="wrong")
     failures += any_line(result, "LAUNCHER", "task", n=4, of=6, by="test", mark=1, answer="skipped")
     failures += any_line(result, "LAUNCHER", "mark", n=4)
@@ -1027,7 +1027,7 @@ def check_steps_beside(result):
     stop the game: the panel says so and has nothing to answer, and no folder is made for it."""
     good, bad = result.runs
     failures = any_line(good, "LAUNCHER", "tasks", count=6, panel=1, steps="play-harness")
-    failures += any_line(good, "LAUNCHER", "answers", on=1, file=1)
+    failures += any_line(good, "LAUNCHER", "answers", on=1, file=1, end=0)
     need(len(steps_answers(result)) >= 1, "no answers' file", failures)
     failures += any_line(bad, "LAUNCHER", "steps", ok=0) + any_line(bad, "LAUNCHER", "tasks", count=1, panel=1)
     failures += said(bad, "EldenNet steps: ", "The list of steps can't be read")
@@ -7011,6 +7011,102 @@ case("launcher-eldennet-graceui-wares-sell", LGAME + ["--dll", "{eldennetdll}", 
      what="What the player has to sell, as they come to it: the merchant's entry for that pressed in the chat box, then "
           "their own goods on the screen beside the merchant, with their pictures and with the input, until the screen's "
           "own key")
+# The game's own page of goods held against EldenNet's (page_check.hpp): one where the player buys, with the light on each
+# of the four goods in turn; the same with one more, which is sold out and is none of ours; and one where they sell, with
+# the light on three things of theirs and an empty cell. The log has one line for each, in counts alone.
+PAGE_WAYS = """
+[class.windows]
+copy_size = 0x60
+status = "lead"
+[class.windows.fields]
+window = { off = 0x10, ty = "ptr", group = "ui" }
+up = { off = 0x40, ty = "u32", group = "ui" }
+choice = { off = 0x48, ty = "i32", group = "ui" }
+[class.window]
+copy_size = 0x8
+status = "lead"
+[class.window.fields]
+kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }
+goods = { off = 0x28, ty = "ptr", far = true, group = "ui" }
+kinds = { off = 0x48, ty = "ptr", far = true, group = "ui" }
+[class.window_goods]
+copy_size = 0x28
+status = "lead"
+[class.window_goods.fields]
+cells = { off = 0x10, ty = "ptr", group = "ui" }
+things = { off = 0x20, ty = "ptr", group = "ui" }
+[class.goods_cells]
+copy_size = 0x28
+status = "lead"
+[class.goods_cells.fields]
+lit = { off = 0x18, ty = "i32", group = "ui" }
+columns = { off = 0x1C, ty = "i32", group = "ui" }
+count = { off = 0x24, ty = "i32", group = "ui" }
+[class.window_kinds]
+copy_size = 0x10
+status = "lead"
+[class.window_kinds.fields]
+row = { off = 0x8, ty = "ptr", group = "ui" }
+[class.kinds_row]
+copy_size = 0x10
+status = "lead"
+[class.kinds_row.fields]
+lit = { off = 0x4, ty = "i32", group = "ui" }
+[class.page_things]
+copy_size = 0x28
+status = "lead"
+[class.page_things.fields]
+first = { off = 0x18, ty = "ptr", group = "ui" }
+end = { off = 0x20, ty = "ptr", group = "ui" }
+[class.page_thing]
+stride = 0x20
+status = "lead"
+[class.page_thing.fields]
+handle = { off = 0x8, ty = "u32", group = "ui" }
+thing = { off = 0x10, ty = "u32", group = "ui" }
+many = { off = 0x18, ty = "u32", group = "ui" }
+"""
+
+
+def install_wares_page(paths):
+    install_wares_beside(paths, [WARES_ASK[0], dict(SELL_ASK[0], entry=2)], SACK_SHEET + PAGE_WAYS)
+    layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui" }'
+    assert body.count(kinds) == 1, "the layout's open_kinds was not found"
+    at = {e["name"]: e["static_rva"] for e in paths["truth"]["fd4"]["singletons"]}
+    with open(layout, "w") as f:
+        f.write(body.replace(kinds, kinds + ', windows = { off = 0x208, ty = "ptr", far = true, group = "ui", status = "lead" }'
+                             ', npc_menu = { off = 0x210, ty = "u32", far = true, group = "ui", status = "lead" }', 1) +
+                '\n[enum.talk_window]\nvalues = { %d = "shop" }\n' % at["GaugeBoard"])
+
+
+def check_wares_page(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    pages = [e for e in r.events("ELDENNET", "wares") if e.get("what") == "page"]
+    print("the pages: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items() if kv[0] != "_rest") for e in pages))
+    told = [tuple(e.get(k) for k in ("side", "cells", "things", "counted", "count_ours", "lit", "ours", "in_order", "empty",
+                                     "strange", "unheld", "tabs", "boxes")) for e in pages]
+    need(told == [("buy", "4", "4", "1", "1", "4", "4", "4", "0", "0", "0", "1", "0"),
+                  ("buy", "5", "4", "1", "0", "5", "4", "2", "0", "1", "0", "1", "0"),
+                  ("sell", "8", "308", "2", "0", "4", "3", "0", "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
+    need(all(e.get("untold") == "0" and int(e.get("looks", 0)) >= 20 for e in pages), "the looks: %s" % pages, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-wares-page", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--wide-sheet", "--own-things", "9000,9001,9002",
+          "--list-marker", "150,501,160,502,170,503,180,504,190,0,200,511,210,512,220,513,230,514,240,515,250,0,"
+          "260,401,270,402,280,404,290,406,300,0", "--swap-size", "1280x720", frames=2640),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}",
+              ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=240,
+     prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_page), check=check_wares_page,
+     what="The game's own pages where the player buys and sells, held against EldenNet's goods: a line each, in counts alone")
 # And asked for in the player's own words (proposal 0024 §5): the same screen, the same way out.
 case("launcher-eldennet-graceui-wares-said", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--swap-size", "1920x1080",
@@ -19991,7 +20087,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
                 "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p78-invader": [1] * 10,
-                "p78-buy": [1] * 13, "p78-sell": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
+                "p78-buy": [1] * 13, "p79-goods": [1] * 9, "p79-sell": [1] * 12, "p78-sell": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -21059,8 +21155,9 @@ def job_marker(job, presses, reads, after):
     return judged
 
 
-def job_shop(job, presses, searches):
+def job_shop(job, presses, searches, keys=()):
     # `searches`: of each, where its marker went from the first line on, how often the list was there, and its stage.
+    # `keys`: the lines that were lit, where the job asks for each good's own numbers: its row, its thing and its price.
     def judged(result, d, foes, pictured, folder):
         failures, stands = job_fields(d, PACKAGE.read_job(job)[0].decode())
         tool, path = tape_tool("turns")
@@ -21075,7 +21172,7 @@ def job_shop(job, presses, searches):
             with open(file, "rb") as f:
                 data = f.read()
             f = tool.File(data)
-            need(f.schema == 2 and [(p[0], p[1]) for p in f.passes] == [(1, 1.0), (2, 2.0), (3, 3.0), (4, 1.0)],
+            need(f.schema == (5 if keys else 2) and [(p[0], p[1]) for p in f.passes] == [(1, 1.0), (2, 2.0), (3, 3.0), (4, 1.0)],
                  "%s: the passes: %s" % (name, f.passes), failures)
             need(sorted(f.stages) == list(range(stage + 1)), "%s: the stages: %s" % (name, f.stages), failures)
             by = {(f.way(n.node), n.offset, n.form): n for n in f.numbers}
@@ -21083,6 +21180,13 @@ def job_shop(job, presses, searches):
             need(lit is not None and list(lit.read) == [0, 1, 2, 0] and lit.values == after, "%s: the marked line: %s, wanted %s" % (
                 name, (lit.read, lit.values) if lit else sorted(by)[:12], after), failures)
             need(not [k for k in by if k[0] == LIST_WINDOW], "%s: the words beside the list: %s" % (name, sorted(by)[:12]), failures)
+            own = {(at, n.offset): [f.keys[int(v) - 1] if v and v > 0 else v for v in list(n.read) + n.values]
+                   for (at, _, form), n in by.items() if form == tool.KEY}
+            lines = [0, 1, 2, 0] + list(keys)
+            wanted = {(LIST_CONTROL, at): [number(n) for n in lines] + [None] for at, number in (
+                (0x80, lambda n: 100525 + n * (n + 1) // 2), (0xA0, lambda n: 0x400006A4 + 110 * n), (0xA4, lambda n: 600 + 200 * n))}
+            need(own == (wanted if keys else {}) and f.keys_more == 0, "%s: the goods' own numbers: %s, wanted %s" % (name, own, wanted if keys else {}),
+                 failures)
             held = [s for node, s in f.stands.items() if f.way(node) == LIST_CONTROL]
             need(len(held) == 1 and len(held[0]) == opened and
                  all([r for r in rows if r[0] in (0x54, 0x88)] == [(0x54, tool.BYTES, 5), (0x88, tool.APART_BY, 5 * 64)]
@@ -21108,6 +21212,142 @@ def job_shop(job, presses, searches):
     judged.__doc__ = """A shop's page (package 78): two searches for a marked line, one after another, each with its own four
     presses, its own stages and a file of its own; the first follows its line until the second begins, and the log
     tells how it ended."""
+    return judged
+
+
+def with_shop_page(job):
+    """What a job on a shop's page needs of the stand-in's table of places beside its file: the ways from the window to the
+    lit cell and the kinds, and to the box that asks how many, the window's kind by its name, the shops' sheet, and where
+    the sheet keeps what is worn and carried, as the game's own table has them, at the stand-in's own places."""
+    def then(paths):
+        with_job_file(job)(paths)
+        at = {e["name"]: e["static_rva"] for e in paths["truth"]["fd4"]["singletons"]}
+        layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
+        with open(layout) as f:
+            body = f.read()
+        for a, b in (
+                ('kind = { off = 0x0, ty = "ptr", group = "ui" }\n', 'kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }\n'
+                 'goods = { off = 0x28, ty = "ptr", group = "ui" }\nkinds = { off = 0x48, ty = "ptr", far = true, group = "ui" }\n'),
+                ('windows = { off = 0x208, ty = "ptr", far = true, group = "ui" }',
+                 'windows = { off = 0x208, ty = "ptr", far = true, group = "ui" }, '
+                 'amounts = { off = 0x218, ty = "ptr", far = true, group = "ui" }'),
+                ("\ngear = { off = 0x40, ", "\ngear = { off = 0x398, far = true, "), ('elem = "item_id", len = 6, ', 'elem = "item_id", len = 22, ')):
+            assert body.count(a) == 1, "the layout's line was not found: %s" % a
+            body = body.replace(a, b, 1)
+        classes = (
+            ("window_goods", "0x18", (("cells", "0x10", "ptr"),)),
+            ("goods_cells", "0x28", (("lit", "0x18", "i32"), ("columns", "0x1C", "i32"), ("rows", "0x20", "i32"))),
+            ("window_kinds", "0x10", (("row", "0x8", "ptr"),)),
+            ("kinds_row", "0x10", (("lit", "0x4", "i32"), ("count", "0x8", "i32"))),
+            ("amount_desk", "0x18", (("box", "0x10", "ptr"),)), ("amount_box", "0x8", (("amount", "0x0", "ptr"),)),
+            ("amount", "0x30", (("most", "0x20", "i32"), ("number", "0x24", "i32"), ("least", "0x28", "i32"), ("step", "0x2C", "i32"))))
+        body += SHOP_SHEET + "\n[enum.talk_window]\nvalues = { %d = \"shop\" }\n" % at["GaugeBoard"] + "".join(
+            '\n[class.%s]\ncopy_size = %s\nstatus = "lead"\n[class.%s.fields]\n' % (name, size, name) +
+            "".join('%s = { off = %s, ty = "%s", group = "ui" }\n' % one for one in fields) for name, size, fields in classes) + """
+[class.bag]
+copy_size = 0x428
+status = "lead"
+[class.bag.fields]
+worn = { off = 0x340, ty = "array", elem = "item_id", len = 22, stride = 4, group = "player" }
+rooms = { off = 0x414, ty = "u32", group = "player" }
+rows = { off = 0x418, ty = "ptr", group = "player" }
+used = { off = 0x420, ty = "u32", group = "player" }
+[class.bag_row]
+stride = 0x18
+status = "lead"
+[class.bag_row.fields]
+handle = { off = 0x0, ty = "u32", group = "player" }
+thing = { off = 0x4, ty = "u32", group = "player" }
+many = { off = 0x8, ty = "u32", group = "player" }
+"""
+        with open(layout, "w") as f:
+            f.write(body)
+    return then
+
+
+# world.cpp's kThings by their cell on the selling page: the row in what the player carries, the handle, the number.
+PAGE_THINGS = {0: (12, 0xB0000834, 0x40000834), 1: (300, 0xB0001001, 0x40001001), 2: (17, 0xA000044C, 0x2000044C),
+               5: (41, 0x80800032, 3000000), 6: (44, 0x80800033, 3000000), 7: (60, 0x80800040, 3010003)}
+
+
+PAGE_CELLS, PAGE_LIST = (0, 0x208, 0x10, 0x510), (0, 0x208, 0x10, 0x60)  # the ways to the lit cell, and to the page's own list
+
+
+def job_page(job, presses, cells):
+    # `cells`: which were lit, in turn, from the last search's press on.
+    sells = job == "p79-sell"
+
+    def judged(result, d, foes, pictured, folder):
+        failures, stands = job_fields(d, PACKAGE.read_job(job)[0].decode())
+        tool, path = tape_tool("turns")
+        file = os.path.join(folder, "lodestar-turns.bin")
+        done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+        need(done.returncode == 0, "turns.py check: exit %d %s" % (done.returncode, done.stdout[-300:]), failures)
+        if done.returncode != 0:
+            return failures
+        with open(file, "rb") as f:
+            f = tool.File(f.read())
+        need(f.schema == (7 if sells else 6) and [(p[0], p[1]) for p in f.passes] == [(1, 1.0), (2, 2.0), (3, 3.0), (4, 1.0)],
+             "the passes: %s" % f.passes, failures)
+        need(sorted(f.stages) == list(range(6)), "the stages: %s" % f.stages, failures)
+        after = [0, 1, 2, 0, 0] + list(cells)  # at the four presses, as it is followed from then on, and each change
+
+        def told(n):
+            """A followed number's values: an entry's own number itself, not its place among the file's."""
+            return [f.keys[int(v) - 1] if n.form == tool.KEY and v and v > 0 else v for v in list(n.read) + n.values]
+
+        def row_of(cell):  # of the shops' sheet, on the buying page (world.cpp's show_page)
+            return 300 + 7 * (42 + cell)
+
+        by = {(f.way(n.node), n.offset, n.form): told(n) for n in f.numbers}
+        lit = {k[1:]: v for k, v in by.items() if k[0] == PAGE_CELLS}
+        wanted = {(0x18, 1): after + [None], (0x40, tool.KEY): [PAGE_THINGS[c][1] if sells else row_of(c) for c in after] + [None]}
+        if sells:
+            wanted[(0x48, tool.ROW_AT)] = [PAGE_THINGS[c][0] for c in after] + [None]
+        need(lit == wanted, "the lit cell: %s, wanted %s" % (lit, wanted), failures)
+        # The page's own list, where nothing moves: each thing's numbers, as they stood.
+        still = {}
+        if sells:
+            for cell, (row, handle, number) in PAGE_THINGS.items():
+                still.update({(0x20 * cell, tool.ROW_AT): row, (0x20 * cell + 0x8, tool.KEY): handle, (0x20 * cell + 0x10, tool.KEY): number})
+        else:  # (the fullest hundred of row numbers, which three of his eighteen lie behind)
+            for cell in range(15):
+                still.update({(0x20 * cell + 0x8, tool.KEY): row_of(cell), (0x20 * cell + 0x10, tool.KEY): 0x40000000 + 2142 + cell})
+        seen = {k[1:]: v for k, v in by.items() if k[0] == PAGE_LIST}
+        need(seen == {k: [v] * 5 + [None] for k, v in still.items()}, "the page's own list: %s, wanted %s" % (seen, still), failures)
+        need(not [k for k in by if k[0] not in (PAGE_CELLS, PAGE_LIST)] and f.keys_more == 0, "other numbers: %s" % sorted(by), failures)
+        need(f.shop == ((0, 0, 7, 0, 308, 20) if sells else (row_of(0), row_of(14), 15, 3, 60, 37)), "whose rows they are: %s" % (f.shop,), failures)
+        if sells:
+            # What is carried, whole at first; the head piece off and on again; one of the first thing sold.
+            head = (150, (0x90800033, 0x10002774, 1, 1), (0x90800033, 0x10002774, 1, 0))
+            first = PAGE_THINGS[0]
+            need([b[2:5] for b in f.bags] == [(308, True, True)] * 4 and len(f.bags[0][5]) == 308 and
+                 {row: is_ for row, _, is_ in f.bags[0][5] if is_[3]} == {7: (0x80800031, 3000000, 1, 1), 150: head[1]},
+                 "what is carried: %s" % [b[:5] for b in f.bags], failures)
+            need([b[5] for b in f.bags[1:]] == [[head], [(head[0], head[2], head[1])],
+                                               [(first[0], (first[1], first[2], 14, 0), (first[1], first[2], 13, 0))]],
+                 "what changed of it: %s" % [b[5] for b in f.bags[1:]], failures)
+            need([b[1] for b in f.bags] == [0, 1, 1, 10], "after which presses: %s" % [b[1] for b in f.bags], failures)
+        # And the leads of the page, by EldenNet's own reader.
+        read = {name: [s[7] & 0xFFFFFFFF for s in rows if s[5] == 3] for name, rows in stands.items()}
+        fields = {"windows.up": [0, 1, 0], "windows.choice": [0, 0xFFFFFFFF, 1], "goods_cells.columns": [5], "goods_cells.rows": [5],
+                  "kinds_row.count": [5], "amount.most": [14], "amount.least": [1], "amount.step": [10]}
+        fields.update({"player_data.runes": [4321, 4346], "item_id.id[12]": [10100, 10000, 10100], "amount.number": [1, 2, 1],
+                       "goods_cells.lit": [0, 1, 2, 1, 0, 7, 5, 6, 0], "kinds_row.lit": [0, 1, 0]} if sells else
+                      {"amount.number": [1, 3], "goods_cells.lit": [0, 1, 2, 1, 0, 1, 2, 3, 4, 5, 14, 17], "kinds_row.lit": [0, 1]})
+        wrong = {k: (read.get(k), v) for k, v in fields.items() if read.get(k) != v}
+        need(not wrong and len(set(read["window.kind"])) == 1, "the page's fields: %s, its kind %s" % (wrong, read["window.kind"]), failures)
+        need({0x4, 0x80004} <= set(read["menus.open_kinds"]), "the open kinds: %s" % read["menus.open_kinds"], failures)
+        print("    the lit cell %s; %d numbers stand still; %s" % (lit.get((0x18, 1)), len(seen), f.shop))
+        need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
+        return failures + check_pack(result, job, folder)
+
+    judged.__doc__ = """A shop's page (package 79), for %s: from the page's own window the search finds the lit cell and
+    the lit thing's own %s, and the same where they stand still in the page's list; it follows them, and it
+    tells no other number.%s The leads for the cells, the kinds and the box that asks how many read as they stand.""" % (
+        ("selling", "handle and its row in what the player carries, by which two of one number are told apart", """ What is carried stands in the file whole, and then
+    each change of it: what is taken off and put on, and what is sold.""") if sells else
+        ("buying", "row in the shops' sheet", " The merchant is known by his rows, and another's near them are not told."))
     return judged
 
 
@@ -21492,6 +21732,15 @@ JOB_CASES = {
     # (Presses near 2.6, 6.6, 14.6, 22.7, 31.2, 39.2, 47.3, 55.5, 63.5, 71.5, 75.5 and 79.5 s.)
     "p78-sell": ("4", ["--list-marker", "45,1,125,2,205,3,280,2,290,1,340,2,350,0,360,1,435,2,520,3,595,2,605,1,690,3,740,100,780,0"],
                  7400, job_shop("p78-sell", 15, [([0, 1, None, 0], 2, 5), ([0, 2, None], 1, 5)])),
+    # (Presses near 2.6, 6.6, 14.6, 22.7, 31.2, 39.2, 43.2, 47.3 and 51.3 s. A page opens, its light goes along the first row and
+    # into the second; then from the last cell of the third row, with nothing below it, to the last of all; the box asks how
+    # many and goes; the page closes.)
+    "p79-goods": ("4", ["--shop", "--list-marker", "45,301,125,302,205,303,280,302,290,301,350,302,360,303,370,304,380,305,"
+                        "386,306,400,315,415,318,490,0", "--amount-box", "440,1,450,3,465,0"], 4300, job_page("p79-goods", 9, (1, 2, 3, 4, 5, 14, 17))),
+    # (Presses near 2.6, 6.6, 10.6, 18.6, 26.7, 35.2, 43.2, 47.3, 51.3, 55.5, 59.5 and 63.5 s. The head piece goes and comes; the
+    # page; a weapon made stronger, and two of one number; one of the first thing sold.)
+    "p79-sell": ("4", ["--own-things", "35,50,575", "--list-marker", "85,401,165,402,245,403,325,402,335,401,410,408,450,406,"
+                       "490,407,530,401,610,0", "--amount-box", "540,1,545,2,550,1,575,0"], 5100, job_page("p79-sell", 12, (7, 5, 6, 0))),
     # (Who stands nearest is a beast; then the two whom the file names, each by one of his rows.)
     # (Presses fall near 3, 8, 13 and so on to 38 s of the world, the waits' ends between. The list opens, its light goes to
     # the second line and the last, the first opens the shop, the last leaves; then a question answered by its second, and
@@ -21612,7 +21861,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p78-invader", "p78-buy", "p78-sell", "p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
+JOB_PACKS = ("p79-goods", "p79-sell", "p78-invader", "p78-buy", "p78-sell", "p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
 
 
 def job_env(job):
@@ -21632,11 +21881,11 @@ for number, job in enumerate(READ_JOBS, 1):
          env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else
-                                  read_window_gal if job in ("p77-visit", "p78-buy", "p78-sell") else
+                                  read_window_gal if job in ("p77-visit", "p78-buy", "p78-sell", "p79-goods", "p79-sell") else
                                   read_steps_gal if job in ("p77-steps", "p78-invader") else
                                   read_drawn_gal if job.startswith("p77-") else
                                   read_foes_gal,
-                                  then=with_job_file(job)),
+                                  then=with_shop_page(job) if job.startswith("p79-") else with_job_file(job)),
          check=check_read_job(job, more),
          what="the package's job %d (%s), by its start file's own line: %s" % (
              number, job, " ".join(more.__doc__.split())))
@@ -22012,9 +22261,17 @@ def check_own_again(result):
          all(after.get(("again-1/" if r["folder"].endswith("again-1") else "") + x["name"]) == x["sha256"]
              for r in listed["runs"] for x in r["files"]) and all(len(r["files"]) == 8 for r in listed["runs"]),
          "the runs' list: %s" % listed, failures)
-    # And how each run ended (Engine's K478): the game's exit code, and the last line of EldenNet's own log.
+    # And how each run ended (Engine's K478): the game's exit code, and the last line of EldenNet's own log. That one is
+    # the round's own, unless the minute's status line came between it and the program's end.
+    def last_told(r):
+        with open(os.path.join(home, "again-1" if r["folder"].endswith("again-1") else "", "eldennet.log"),
+                  encoding="utf-8", errors="replace") as f:
+            lines = unstamped(f.read()).split("\n")
+        lines = [line.rstrip("\r") for line in lines if line.strip()]
+        rest = lines[:-1] if lines and lines[-1].startswith("ELDENNET status ") else lines
+        return bool(rest) and r["last_line"] == lines[-1] and rest[-1].startswith("ELDENNET read stage=left ")
     need(all(r["exit_code"] == "0x00000000" and r["end"] == "clean" and r.get("after_leaving_ms", -1) >= 0 and
-             r["last_line"].startswith("ELDENNET read stage=left ") for r in listed["runs"]),
+             last_told(r) for r in listed["runs"]),
          "how the runs ended: %s" % [{k: v for k, v in r.items() if k != "files"} for r in listed["runs"]], failures)
     failures += any_line(third, "LAUNCHER", "job", folder=0)
     need(not third.events("LAUNCHER", "job") or not any(e.get("folder") == "1" for e in third.events("LAUNCHER", "job")),
@@ -22135,7 +22392,7 @@ def check_own_answers(result):
     a skipped one leaves its mark like any other and is never asked about, though the round did not gather it; a picture of
     the tester's own is taken; each answer has its line in the job's folder, which the runs' list names."""
     folder = job_home(result.paths)
-    failures = any_line(result, "LAUNCHER", "answers", on=1, file=1)
+    failures = any_line(result, "LAUNCHER", "answers", on=1, file=1, end=1)
     failures += any_line(result, "LAUNCHER", "task", n=3, by="test", mark=1, answer="wrong")
     failures += any_line(result, "LAUNCHER", "task", n=7, by="test", mark=1, answer="skipped")
     failures += any_line(result, "LAUNCHER", "note", open=1, step=3, about=3)
