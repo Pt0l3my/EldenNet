@@ -4072,3 +4072,30 @@ note of 2027-01-01); GoodsDeal, LineTaps, Purchase; `test/deal-wait` (ff20536f1)
   It asks both now.
 - **The mend:** what was open is kept beside while the game's talk runs, and is open again after it. It is the player who
   puts it away.
+
+### y1.262 A bound of somebody else's that begins at the player's press
+
+`2027-01-02` · FACT (read in both sides' code; the words played through the core) · `#devkit` `#tests` · refs: O286 (its
+note of 2027-01-01); Purchase, GoodsTaps, GraceUI's presses on goods; `test/slow-way` (c95444e2f)
+
+- **GraceUI presses on goods for thirty seconds after the player's own press,** and not after EldenNet's order. The core
+  let the way to the shop's page (walking up to them, their greeting, the line of their list) have thirty as well.
+- **So a long greeting** would have left two or three seconds for what needs up to ten, and it would have stopped halfway,
+  perhaps with the game's box open, with words that blamed the player's hand.
+- **The way has twenty seconds now.** What ends by it says that the talk took too long. Before, it said that the shop had
+  closed, just as it opened.
+
+### y1.263 A light that is kept "by its id" is lost once in between the id isn't there
+
+`2027-01-02` · FACT (GraceUI's rule told by Grace; the rest tested) · `#devkit` `#tests` · refs: O286 (its note of
+2027-01-01), K1509; Wares, GoodsList; `test/same-kind` (ae0871494)
+
+- **The goods came back with the first kind open,** and with the light on its first thing. Who sells five of one material
+  would have turned to its kind, and looked for it, five times. They come back on the kind they went with now, for two
+  minutes, until the player turns to another.
+- **The light needs more than an id.** GraceUI keeps it on a row over a hidden panel, but not over a list that hasn't got
+  the row, and the player's own goods come in a few at a time. "marked" is the member for that: while the player hasn't
+  moved the light, it waits on the marked row.
+- **A random input that never gets there says nothing.** With every row marked on purpose the target still passed for 15,000
+  runs: the goods have to be told, shown, pressed, put away and shown again. A seed that does so found it at once, and
+  is kept. A new rule in a target deserves one fault put in by hand.
