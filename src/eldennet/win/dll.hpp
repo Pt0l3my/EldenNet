@@ -720,11 +720,11 @@ struct WaresNew {
 // `again`; and the newest of it, with the time at which its reading began, or null as long as there is none.
 [[nodiscard]] std::optional<en::shell::GoodsDeal::What> ware_of(const en::core::BuyGood& good) noexcept;
 void own_keep(bool keep, bool again) noexcept;
-struct OwnRead {
+struct OwnListRead {
   std::vector<en::proto::OwnThing> things;
   std::uint64_t begun_ms = 0;
 };
-[[nodiscard]] const OwnRead* own_read() noexcept;
+[[nodiscard]] const OwnListRead* own_read() noexcept;
 // And that given to the screen (overlay.cpp), before the model that shows it.
 void overlay_goods(Shell& s, WaresNew news) noexcept;
 

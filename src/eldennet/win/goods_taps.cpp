@@ -149,7 +149,7 @@ std::optional<en::core::CoreInput::BuyOver> goods_tick(Shell& s, const en::core:
     if (look.at != 0) g.hand.look(look.at);
     if (g.deal.keeps_list()) {
       own_keep(true, g.deal.wants_list());
-      if (const OwnRead* const own = own_read(); own != nullptr && own->begun_ms != g.list_ms) {
+      if (const OwnListRead* const own = own_read(); own != nullptr && own->begun_ms != g.list_ms) {
         g.list_ms = own->begun_ms;
         g.deal.list(own->things, own->begun_ms);
       }

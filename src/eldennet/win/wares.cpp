@@ -64,9 +64,9 @@ struct Own {
   en::shell::OwnGoods goods;
   std::optional<en::shell::OwnGoods::News> news;  // the newest, for the screen whenever it opens
   bool given = false;                             // the screen that is open has it
-  OwnRead newest;     // the newest list itself, which the game's page is held against
-  bool read = false;  // it was read since they are open
-  bool keep = false;  // one of them is being sold: read on, whoever is at hand
+  OwnListRead newest;  // the newest list itself, which the game's page is held against
+  bool read = false;   // it was read since they are open
+  bool keep = false;   // one of them is being sold: read on, whoever is at hand
   // What each tab of the game's page should show of it, in our order: of the newest whole news, by those kinds' numbers.
   std::vector<en::shell::PageCheck::Row> rows;
   std::optional<Wares::Kinds> rows_by;
@@ -392,7 +392,7 @@ void own_keep(bool keep, bool again) noexcept {
   if (again) g_own->list.again();
 }
 
-const OwnRead* own_read() noexcept { return g_own != nullptr && g_own->read ? &g_own->newest : nullptr; }
+const OwnListRead* own_read() noexcept { return g_own != nullptr && g_own->read ? &g_own->newest : nullptr; }
 
 WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en::proto::PersonMenu* person,
                     std::uint64_t now) noexcept {
