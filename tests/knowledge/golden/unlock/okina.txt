@@ -193,8 +193,8 @@ known topic fact s0 v0 lore.figures.as_found.jerren#seen
     An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
     whoever reaches it.
 known topic fact s0 text lore.figures.as_found.kale
-    A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
-    plain goods to whoever stops there.
+    A road trader with a donkey has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast
+    road, and sells plain goods to whoever stops there.
 known topic fact s0 text lore.figures.as_found.gowry
     An old man with the look of a sage, who has asked travellers for help with a sick girl, has long lived alone in a
     shack near Sellia.
@@ -739,8 +739,8 @@ known topic rumour s0 v0 lore.figures.as_found.varre#seen
     A courteous man in a white mask has been seen where newcomers first come up into Limgrave, greeting each one and
     offering counsel.
 known topic rumour s0 v0 lore.figures.as_found.yura#seen
-    A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
-    kill their own kind, and warned travellers of the dragon there.
+    A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He
+    was hunting Tarnished who kill their own kind, and warned travellers of the dragon there.
 known topic rumour s0 v0 lore.figures.as_found.boc#seen
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic rumour s0 v0 lore.figures.as_found.alexander#seen
@@ -1541,8 +1541,8 @@ known topic rumour s0 text lore.things.wayside.false_walls
     The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic rumour s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own
-    kind, has gone from there.
+    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting Tarnished who
+    kill their own kind, has gone from there.
 + known topic rumour s1 v1 lore.figures.as_found.boc#seen
     The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen

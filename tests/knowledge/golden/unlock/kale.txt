@@ -227,8 +227,8 @@ known topic fact s0 v0 lore.figures.as_found.varre#seen
     A courteous man in a white mask has been seen where newcomers first come up into Limgrave, greeting each one and
     offering counsel.
 known topic fact s0 v0 lore.figures.as_found.yura#seen
-    A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
-    kill their own kind, and warned travellers of the dragon there.
+    A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He
+    was hunting Tarnished who kill their own kind, and warned travellers of the dragon there.
 known topic fact s0 v0 lore.figures.as_found.boc#seen
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic fact s0 v0 lore.figures.as_found.alexander#seen
@@ -832,14 +832,14 @@ known topic rumour s0 text lore.customs.war.arenas#wardens
     Some who fought in the great arenas were cast out of them, and keep watch in old tombs now. Folk call them grave
     wardens. They swing great hammers on chains.
 known topic rumour s0 text lore.figures.as_found.gostoc
-    Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers
-    of a side way in.
+    Stormveil Castle's main gate has long had an old keeper, tall and stooped, his left hand gone, humble in his manner,
+    who tells strangers of a side way in.
 known topic rumour s0 v0 lore.figures.as_found.jerren#seen
     An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
     whoever reaches it.
 known topic rumour s0 text lore.figures.as_found.iji
-    A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
-    a traveller's arms, and courteously told strangers to keep away from the manor.
+    A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor, often reading a
+    book. He has worked many a traveller's arms, and courteously told strangers to keep away from the manor.
 known topic rumour s0 text lore.figures.as_found.seluvis
     A preceptor in sorcery, a haughty man in a wide hat, has long kept one of the three towers behind Caria Manor, and
     has looked down on whoever came to him.
@@ -2884,8 +2884,8 @@ known topic fact s0 text lore.peoples.merchants.road_traders#buried
     The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic fact s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own
-    kind, has gone from there.
+    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting Tarnished who
+    kill their own kind, has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.boc#seen
     The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen

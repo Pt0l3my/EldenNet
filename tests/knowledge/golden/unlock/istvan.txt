@@ -197,11 +197,11 @@ known topic fact s0 v0 lore.figures.as_found.varre#seen
     A courteous man in a white mask has been seen where newcomers first come up into Limgrave, greeting each one and
     offering counsel.
 known topic fact s0 text lore.figures.as_found.kale
-    A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
-    plain goods to whoever stops there.
+    A road trader with a donkey has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast
+    road, and sells plain goods to whoever stops there.
 known topic fact s0 v0 lore.figures.as_found.yura#seen
-    A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
-    kill their own kind, and warned travellers of the dragon there.
+    A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He
+    was hunting Tarnished who kill their own kind, and warned travellers of the dragon there.
 known topic fact s0 v0 lore.figures.as_found.boc#seen
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic fact s0 text lore.figures.golden_lineage.marika
@@ -1672,8 +1672,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic fact s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own
-    kind, has gone from there.
+    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting Tarnished who
+    kill their own kind, has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.boc#seen
     The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
