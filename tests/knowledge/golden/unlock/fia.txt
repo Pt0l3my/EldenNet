@@ -86,6 +86,9 @@ known topic fact s0 text lore.customs.daily.getting_by
     wade.
 known topic fact s0 text lore.customs.daily.getting_by#healing
     A healer is hard to find since the war. The hurt and the sick make do with moss from the caves, herbs and prayer.
+known topic fact s0 text lore.customs.daily.pastimes
+    Hardly anyone makes merry since the war. The travelling merchants still play music by their fires, and warriors once
+    fought one another in the great arenas.
 known topic fact s0 text lore.customs.daily.unwelcome
     Folk are wary of the Tarnished, who are outlanders to them. But most who attack one lost their wits long ago, or are
     soldiers who still hold their post.
@@ -295,6 +298,8 @@ known topic fact s0 text lore.powers.erdtree.tree#keepers
     nobody near.
 known topic fact s0 text lore.powers.erdtree.light
     All that gold comes from the Erdtree, which shines over nearly every part of the land.
+known topic fact s0 text lore.powers.erdtree.light#holy
+    Gold is the colour of the Erdtree's light and of its blessing, and so the faithful of the Golden Order hold it holy.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers
@@ -385,6 +390,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#woken
     again.
 known topic fact s0 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
+known topic fact s0 text lore.powers.ring_and_runes.mending
+    It is told that whoever wins enough Great Runes and becomes Elden Lord can mend the Elden Ring. Nobody has done so
+    yet.
 known topic fact s0 text lore.powers.sorcery.teachers
     Sorceries and incantations are learned from those who teach them, for a price in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
@@ -1250,6 +1258,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 text lore.customs.counsel.bridge_warden
@@ -1365,6 +1374,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 text lore.customs.counsel.bridge_warden
@@ -1491,6 +1501,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 text lore.customs.counsel.bridge_warden
