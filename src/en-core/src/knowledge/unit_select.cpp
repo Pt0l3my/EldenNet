@@ -612,7 +612,7 @@ struct Spoken {
         stands.push_back(a.topic_words.empty() ? topic_words(a.topic) : a.topic_words);
       }
     }
-    if (reading == nullptr) return;  // B254: of the Tarnished's own lines alone
+    if (reading == nullptr) return;
     for (const BothWords& b : reading->both) {
       if (both_in(b, words) || both_in(b, typed)) stands.push_back(b.topic);
     }
@@ -1720,7 +1720,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     older.emplace_back(told ? talk.player[i] : reading.of_the_land(talk.player[i]), aliases_, &reading, leave);
   }
   if (!meant.empty()) older.emplace_back(meant, aliases_, &reading, leave);
-  older.emplace_back(without_likes(talk.npc_last), aliases_, &reading, leave);
+  Reading replied = reading;
+  replied.both = {};  // B254: two words near each other are read in the Tarnished's own lines alone
+  older.emplace_back(without_likes(talk.npc_last), aliases_, &replied, leave);
   // The lines whose words count: the speaker's own last one stands at the end, and only where the newest hangs on it,
   // as it was said: "I had a dream about my mother" is no short line, though nothing of it is left to search by.
   std::vector<std::string> as_said;
