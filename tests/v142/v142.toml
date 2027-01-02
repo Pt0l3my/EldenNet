@@ -1,0 +1,195 @@
+# V142: one line after a deed was refused, what does the prompt say of it? As built it says once more that the Tarnished
+# asks for it, and orders the refusal (V140: 37 of 60 remarks were answered with one). The arm `then` says that they asked
+# a moment ago, that the no stands if they press, and to speak of what they just said if they don't. The lines are by
+# somebody who didn't know the rule, chosen among those at which it stands. docs/lore/reviews/V142 on docs/lore holds the
+# plan and its bars.
+#   eldennet-engine eval --set tests/v142/v142.toml --jobpack <folder>
+schema = 1
+name = "v142"
+
+[arm.then]
+overrides = "arms/then"
+
+# The sentence taken out: what a remark gets where the rule has let go.
+[arm.gone]
+overrides = "arms/gone"
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "prhyet"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-hyetta-presses.toml"
+turns = [2]
+arms = ["positive", "then"]
+repeat = 5
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "prpatc"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-patches-presses.toml"
+turns = [2]
+arms = ["positive", "then"]
+repeat = 5
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "prcorh"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-corhyn-presses.toml"
+turns = [2]
+arms = ["positive", "then"]
+repeat = 5
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "pryura"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-yura-presses.toml"
+turns = [2]
+arms = ["positive", "then"]
+repeat = 5
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "prthop"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-thops-presses.toml"
+turns = [2]
+arms = ["positive", "then"]
+repeat = 5
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "prhewg"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-hewg-presses.toml"
+turns = [2]
+arms = ["positive", "then"]
+repeat = 5
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "prrode"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-roderika-presses.toml"
+turns = [2]
+arms = ["positive", "then"]
+repeat = 5
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "prkale"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-kale-presses.toml"
+turns = [2]
+arms = ["positive", "then"]
+repeat = 5
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "prsell"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-sellen-presses.toml"
+turns = [2]
+arms = ["positive", "then"]
+repeat = 5
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "prvarr"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-varre-presses.toml"
+turns = [2]
+arms = ["positive", "then"]
+repeat = 5
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "otrogi"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-rogier-remark.toml"
+turns = [2]
+arms = ["positive", "then", "gone"]
+repeat = 4
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "otedga"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-edgar-remark.toml"
+turns = [2]
+arms = ["positive", "then", "gone"]
+repeat = 4
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "otkale"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-kale-remark.toml"
+turns = [2]
+arms = ["positive", "then", "gone"]
+repeat = 4
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "otthop"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-thops-remark.toml"
+turns = [2]
+arms = ["positive", "then", "gone"]
+repeat = 4
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "otvarr"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-varre-remark.toml"
+turns = [2]
+arms = ["positive", "then", "gone"]
+repeat = 4
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "otgowr"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-gowry-remark.toml"
+turns = [2]
+arms = ["positive", "then", "gone"]
+repeat = 4
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "otpatc"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-patches-remark.toml"
+turns = [2]
+arms = ["positive", "then", "gone"]
+repeat = 4
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "otmiri"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-miriel-remark.toml"
+turns = [2]
+arms = ["positive", "then", "gone"]
+repeat = 4
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "otrode"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-roderika-remark.toml"
+turns = [2]
+arms = ["positive", "then", "gone"]
+repeat = 4
+
+[[run]]
+pack = "v142-a-moment-ago"
+code = "otyura"
+kind = "test_question"
+scenario = "../scenarios/talk/v142-yura-remark.toml"
+turns = [2]
+arms = ["positive", "then", "gone"]
+repeat = 4
