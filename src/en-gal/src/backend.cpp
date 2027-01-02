@@ -1225,10 +1225,47 @@ void ErBackend::read_choice(const GameThread& gt, proto::Ui& out) {
   out.talk_class = static_cast<std::uint32_t>(*is - image);
   if (*is == window_kinds_[0] && out.talk_list && !out.talk_question) out.talk_kind = proto::Ui::Window::List;
   if (*is == window_kinds_[1] && out.talk_question && !out.talk_list) out.talk_kind = proto::Ui::Window::Question;
-  if (*is == window_kinds_[2]) {
-    out.talk_list.reset();
-    out.talk_question.reset();
-  }
+  if (*is != window_kinds_[2] || window_kinds_[2] == 0) return;
+  out.talk_list.reset();
+  out.talk_question.reset();
+  // A shop's page: which cell is lit, and by the page's own list what stands there.
+  const auto goods = behind(*window, Fld::WindowGoodsAt);
+  const auto cells = goods ? behind(*goods, Fld::GoodsCellsAt) : std::nullopt;
+  const auto all = cells ? number(*cells, Fld::GoodsCount) : std::nullopt;
+  const auto lit = cells ? number(*cells, Fld::GoodsLit) : std::nullopt;
+  if (!all || !lit || *all > proto::Ui::kMostCells || (*all != 0 && *lit >= *all)) return;
+  proto::Ui::Page& page = out.shop_page.emplace();
+  page.cells = static_cast<std::uint16_t>(*all);
+  page.lit = static_cast<std::uint16_t>(*all != 0 ? *lit : 0);
+  page.box = number(*menus, Fld::MenuBox) == 1u;
+  const auto kinds = behind(*window, Fld::WindowKindsAt);
+  const auto row = kinds ? behind(*kinds, Fld::KindsRowAt) : std::nullopt;
+  const auto tab = row ? number(*row, Fld::KindsLit) : std::nullopt;
+  if (tab && *tab < proto::Ui::kMostTabs) page.tab = static_cast<std::uint8_t>(*tab);
+  const auto things = behind(*goods, Fld::PageThingsAt);
+  const auto first = things ? behind(*things, Fld::ThingsFirst) : std::nullopt;
+  const auto end = things ? behind(*things, Fld::ThingsEnd) : std::nullopt;
+  const std::uint32_t step = b_.stride_of(Cls::PageThing);
+  if (!first || !end || *end < *first || step == 0 || (*end - *first) % step != 0) return;
+  if ((*end - *first) / step > proto::Ui::kMostCells) return;
+  page.listed = static_cast<std::uint16_t>((*end - *first) / step);
+  // By its place the entry is the lit cell's only where the list has one for every cell.
+  if (*all == 0 || page.listed != page.cells) return;
+  const FieldLayout *const many = b_.field(Fld::ThingMany), *const thing = b_.field(Fld::ThingNumber),
+                    *const handle = b_.field(Fld::ThingHandle);
+  std::array<std::byte, 0x100> room{};
+  if (many == nullptr || thing == nullptr || handle == nullptr || step > room.size()) return;
+  const std::span<std::byte> bytes = std::span(room).first(step);
+  if (!reader_.copy_into(gt, Group::Ui, *first + std::uint64_t{page.lit} * step, bytes, 8)) return;
+  // (The page may have gone to another cell or another list meanwhile: then this look doesn't say.)
+  if (number(*cells, Fld::GoodsLit) != lit || behind(*things, Fld::ThingsFirst) != first) return;
+  const ObjView entry(bytes);
+  const auto is_it = static_cast<std::uint32_t>(entry.integer(thing).value_or(0));
+  page.told = true;
+  if (is_it == 0 || is_it == 0xFFFF'FFFFu) return;
+  page.thing = is_it;
+  page.handle = static_cast<std::uint32_t>(entry.integer(handle).value_or(0));
+  page.many = static_cast<std::uint32_t>(entry.integer(many).value_or(0));
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {

@@ -802,6 +802,8 @@ npc_menu = { off = 0x394, ty = "u32", far = true, group = "ui" }
 # The way to the window a talk opens (round 66's tapes, below), and to the box that asks how many pieces (round 73's).
 windows = { off = 0x80, ty = "ptr", group = "ui" }
 amounts = { off = 0x88, ty = "ptr", group = "ui" }
+# A box is up over a page (rounds 73, 74 and 76).
+box = { off = 0x104, ty = "u32", far = true, group = "ui", status = "lead" }
 # Nothing in the world, one while a save loads, 256 at the title (package 50). CONFIRMED by round 39, with two
 # characters and at every load.
 screen_state = { off = 0x730, ty = "i32", far = true, group = "ui", status = "confirmed", enum = "screen" }
@@ -853,29 +855,55 @@ status = "lead"
 count = { off = 0x18, ty = "u32", group = "ui" }
 lit = { off = 0x1C, ty = "u32", group = "ui" }
 
-# LEADS all, from rounds 73 and 74 (one merchant, with what he sells and what he buys), each from the tester's presses on
+# LEADS all, from rounds 73 to 76 (one merchant, with what he sells and what he buys), each from the tester's presses on
 # one page: a shop's page, buying and selling alike (the same class of window; the menus' npc_menu tells the two apart).
-# Jobs alone read them. The page's own are followed only where window.kind says "shop".
-#   goods_cells.lit      which cell is lit, from 0, by rows. It counts cells and no things: where a group of things
-#                        begins a row of its own, the empty cells before it count too. Told on the selling page alone.
+# The page's own are followed only where window.kind says "shop".
+#   goods_cells.lit      which cell is lit, from 0, by rows, on both pages (75 and 76). It counts cells and no things:
+#                        where a group of things begins a row of its own, the empty cells before it count too.
+#   goods_cells.count    how many cells there are: 18 for 18 goods where the tester bought, a multiple of five for each
+#                        kind where they sold (75 and 76).
 #   goods_cells.columns  five on both pages: LIKELY how many stand in a row; and rows, five, how many rows are seen.
-#   kinds_row.lit        which kind of things is shown, from 0, in the row of small pictures over the page; count, five on
-#                        the selling page, how many kinds there are.
-#   amount.number        the number in the box that asks how many pieces; least 1, and it opens with 1 on both pages.
-#   amount.most, step    LIKELY the most it takes, and what the larger step adds (10).
+#   kinds_row.lit        which kind of things is shown, from 0 to 17 on the selling page, in the order of EldenNet's own
+#                        tabs (76); count, five, how many of their pictures are seen at once.
+#   window_goods.things  the page's own list (76, on the selling page alone), from `first` to `end`: an entry of 216
+#                        bytes for each thing shown, LIKELY one for each cell, with how many of it there are, the
+#                        thing's number and its handle. Of 21 entries number and handle were those of one row of the
+#                        player's list, and the first entry was the thing in the first cell.
+#   menus.box            1 while a box is up over a page (73, 74 and 76), the one that asks how many among them.
+#   amount.*             the number in that box as round 73 had it. REFUTED as a way: it read nothing in round 76, with
+#                        the box up for half a minute, so LIKELY it led through another object that stood beside the
+#                        first. It stays here for package 79's two jobs, which ask for it. The box opens with 1 each
+#                        time seen.
 [class.window_goods]
 copy_size = 0xC0
 status = "lead"
 [class.window_goods.fields]
 cells = { off = 0xB8, ty = "ptr", group = "ui" }
+things = { off = 0x7F8, ty = "ptr", far = true, group = "ui" }
 
 [class.goods_cells]
 copy_size = 0x90
 status = "lead"
 [class.goods_cells.fields]
+count = { off = 0x80, ty = "i32", group = "ui" }
 lit = { off = 0x84, ty = "i32", group = "ui" }
 columns = { off = 0x88, ty = "i32", group = "ui" }
 rows = { off = 0x8C, ty = "i32", group = "ui" }
+
+[class.page_things]
+copy_size = 0x28
+status = "lead"
+[class.page_things.fields]
+first = { off = 0x18, ty = "ptr", group = "ui" }
+end = { off = 0x20, ty = "ptr", group = "ui" }
+
+[class.page_thing]
+stride = 0xD8
+status = "lead"
+[class.page_thing.fields]
+many = { off = 0x0, ty = "u32", group = "ui" }
+thing = { off = 0x4C, ty = "u32", group = "ui" }
+handle = { off = 0x50, ty = "u32", group = "ui" }
 
 [class.window_kinds]
 copy_size = 0xC8

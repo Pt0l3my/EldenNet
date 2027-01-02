@@ -242,6 +242,27 @@ struct Ui {
   std::optional<std::uint32_t> talk_class;
   // Which window that is: another number for each that comes up, never 0. As it was while none is up.
   std::uint32_t talk_window_number = 0;
+  // A shop's page that is up, buying and selling alike (talk_entry tells the two apart), by the page's own list (leads,
+  // rounds 73 to 76). Empty while none is up, and as talk_entry is. No recording carries it.
+  struct Page {
+    std::uint16_t cells = 0;   // on the page shown, those below the edge too; where a group of things begins a row of its
+                               // own, the empty ones before it count
+    std::uint16_t lit = 0;     // which of them is lit, from 0, row by row
+    std::uint16_t listed = 0;  // the entries of the page's own list: as many as the cells, or what stands where is not told
+    std::uint8_t tab = kNoTab;  // which kind of things is shown, from 0, in the order of proto::kWareTabs
+    bool box = false;          // the box over it that asks how many
+    // What stands in the lit cell: the thing's number, with its kind in the four highest bits; its handle in the player's
+    // list, 0 where it has none; and how many. `thing` is 0 for an empty cell and where it isn't told (`told`).
+    std::uint32_t thing = 0;
+    std::uint32_t handle = 0;
+    std::uint32_t many = 0;
+    bool told = false;
+
+    friend constexpr bool operator==(const Page&, const Page&) = default;
+  };
+  static constexpr std::uint32_t kMostCells = 4096;  // the player's whole list has room for fewer
+  static constexpr std::uint8_t kNoTab = 0xFF, kMostTabs = 32;
+  std::optional<Page> shop_page;
 
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };

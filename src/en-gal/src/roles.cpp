@@ -45,6 +45,7 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose",
     "figure_rig",  "turn",        "turn_copies", "windows",   "window",      "window_list", "window_question",
     "window_goods", "goods_cells", "window_kinds", "kinds_row", "amount_desk", "amount_box", "amount",
+    "page_things", "page_thing",
     "bag",         "bag_row"};
 
 constexpr Use B{true, Group::Session};
@@ -309,6 +310,18 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Amount, "number", Kind::Int, kUi, true},
     {Cls::Amount, "least", Kind::Int, kUi, true},
     {Cls::Amount, "step", Kind::Int, kUi, true},
+    // Package 79's (rounds 75 and 76): how many cells the page has, and behind the same object as the cells its own
+    // list, from the first entry to the end of the last: of each cell how many of the thing there are, its number with
+    // its kind in the four highest bits as in the player's list, and its handle there. Of the menus: whether a box is
+    // up over the page.
+    {Cls::GoodsCells, "count", Kind::Int, kUi, true},
+    {Cls::WindowGoods, "things", Kind::Ptr, kUi, true},
+    {Cls::PageThings, "first", Kind::Ptr, kUi, true},
+    {Cls::PageThings, "end", Kind::Ptr, kUi, true},
+    {Cls::PageThing, "many", Kind::Int, kUi, true},
+    {Cls::PageThing, "thing", Kind::Int, kUi, true},
+    {Cls::PageThing, "handle", Kind::Int, kUi, true},
+    {Cls::Menus, "box", Kind::Int, kUi, true},
     // What the player carries (rounds 44 to 47, by a job's own list; package 79 by these): the sheet's object once more,
     // at its own size, so that no snapshot copies more of the sheet for it. The list's rows, what it has room for and how
     // many are in use; and the handles of what is worn, by the places of `gear`. A row: the handle, the thing's number with
