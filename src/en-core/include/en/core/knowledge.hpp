@@ -807,13 +807,15 @@ class Knowledge {
                                                            const Recall& recall = {}) const;
   // What the newest line asks for by name and the speaker holds nothing of, or not yet all of (TurnAsked). A record
   // about the speaker itself is left out, and one is held when any open unit is of its entries, stands in for one, or
-  // has a topic that is the title or part of it.
+  // has a topic that is the title or part of it. `picked`: the turn's lines, where a place told by where it stands
+  // ("the castle in the marsh") counts as well: it is unknown when nothing that the newest line brought may tell of it.
   // A record's title as a sentence takes it, a leading "The" in lower case; empty for an id that is no record's.
   [[nodiscard]] std::string record_title(std::string_view id) const;
   [[nodiscard]] TurnAsked turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view,
                                      std::string_view newest, std::span<const Seen> seen = {},
                                      const Recall& recall = {}, std::span<const std::string> leave = {},
-                                     std::span<const SaidBefore> before = {}) const;
+                                     std::span<const SaidBefore> before = {},
+                                     const std::vector<KnowledgeLine>* picked = nullptr) const;
   // A turn's subject keys (proposal 0010 §2.3; O202's memory half, MEM §2.3 `keys`), from the talk and the situation
   // the pick reads: the situation's keys in the pick's order (the event that prompted the line, what was lately
   // perceived, those near, the region, the affairs newly learned), then what each open line the talk touches is about

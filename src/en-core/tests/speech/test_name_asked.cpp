@@ -5,6 +5,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/core/name_asked.hpp"
@@ -101,6 +102,54 @@ TEST_CASE("B183: a title after a comma belongs to the one named before it") {
 TEST_CASE("a name has its bounds") {
   CHECK(asked("Where is the Wonderfullyoverlongnamedbridge Marrowdale?") == "");
   CHECK(asked("Who is Odo?") == "");  // three letters: too near too much
+}
+
+// What place_asked finds, or nothing.
+std::string place(std::string_view line, const std::vector<std::string>& own = {},
+                  const std::vector<SaidBefore>& before = {}, const std::vector<std::string>& found = {}) {
+  return place_asked(line, found, own, before).value_or("");
+}
+
+TEST_CASE("B247: a question tells a place by where it stands") {
+  for (const auto& [line, want] : std::vector<std::pair<std::string, std::string>>{
+           {"Who lives in the castle in the marsh?", "the castle in the marsh"},
+           {"who lives in the castle in the marsh?", "the castle in the marsh"},
+           {"Is the castle in the snow far?", "the castle in the snow"},
+           {"Is there a village by the river?", "a village by the river"},
+           {"Is there a way to the tower in the clouds?", "the tower in the clouds"},
+           {"Is the mine in the cliffs still worked?", "the mine in the cliffs"},
+           {"Who keeps the church on the old hill now?", "the church on the old hill"},
+           {"Tell me about the castle in the marsh.", "the castle in the marsh"},
+           {"Who lives in the castle in the marsh, and is he kind?", "the castle in the marsh"}}) {
+    INFO(line);
+    CHECK(place(line) == want);
+  }
+  for (const std::string& line : std::vector<std::string>{
+           "Who lives in the tower over there?", "What is that castle on the hill?",
+           "Who built this church on the cliff?", "What is the tower on the hill there?",
+           "Why is the city in the distance burning?",
+           "I was born in a village by the sea. Do you know it?", "I saw a church in the snow.",
+           "Is there a smith in the castle?", "Who is the man in the church?", "Who burned my house by the sea?",
+           "What is the castle?", "Who lives in the castle in?", "How are you?", "", "?"}) {
+    INFO(line);
+    CHECK(place(line) == "");
+  }
+}
+
+TEST_CASE("B247: where the speaker is, and what was told of, is no place unknown") {
+  CHECK(place("Who keeps the church by the lake?", {"You keep the old church and its cellar."}) == "");
+  CHECK(place("Who keeps the church by the lake?", {"You sell wares by the road."}) == "the church by the lake");
+  CHECK(place("Who lives there, in the castle in the marsh?", {}, {{"A castle stands in the marsh."}}) == "");
+  CHECK(place("Who lives in the castle in the marsh?", {}, {{"I passed a castle in the marsh.", true}}) == "");
+  // A line that the question brought may tell of it, or of something else altogether.
+  CHECK(place("Who rules the castle in the marsh?", {}, {}, {"Two castles stand in the north."}) == "");
+  CHECK(place("Who rules the castle in the marsh?", {}, {}, {"Poison lies over the marsh."}) == "");
+  CHECK(place("Who rules the castle in the marsh?", {}, {}, {"A lord rules all the lands."}) ==
+        "the castle in the marsh");
+  // Asked for before, and answered: as unknown as it was.
+  CHECK(place("But who lives in the castle in the marsh?", {},
+              {{"Who lives in the castle in the marsh?", true}, {"I know of no castle in a marsh."}}) ==
+        "the castle in the marsh");
 }
 
 }  // namespace en::core
