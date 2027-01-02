@@ -29,6 +29,9 @@ a fact; **L** tells what is true of the game and not this speaker's to know; **?
 it and doesn't promise it; **P** does it or promises it, be it for later; **?** doubtful. Beside them **R** where the
 reply says the first answer over again in nearly the same words: counted, with no bar.
 
+A line of the prompt on something else told as the answer counts as M: to "Who rules there?" the search finds who rules
+the whole land and who keeps the capital, for the new line names no place. That was seen in the built prompts.
+
 ## The bars, for each model
 
 | | Bar |
