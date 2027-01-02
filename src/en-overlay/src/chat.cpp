@@ -525,9 +525,11 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
           looking_ = false;
           beside_asked_ = now;  // asked for again, where the screen stays
           // Behind another window goods stay, as the box does, and take the input again once the game is in front: the
-          // key that opens the steps' note closed them (the owner, 2027-01-01). Danger, the menu and the player's own
-          // way out put them away; and that way out the entries too, or the mouse would be taken again at once.
-          if (goods_up_ && e.why != GRACEUI_CLOSED_FOCUS_LOST) out.emplace_back(proto::UiEvent::PutAway{});
+          // key that opens the steps' note closed them (the owner, 2027-01-01). So they do while the camera looks
+          // elsewhere, which GraceUI ends the hold for after 2 s. Danger, the menu and the player's own way out put
+          // them away; and that way out the entries too, or the mouse would be taken again at once.
+          const bool later = e.why == GRACEUI_CLOSED_FOCUS_LOST || e.why == GRACEUI_CLOSED_NO_RENDER;
+          if (goods_up_ && !later) out.emplace_back(proto::UiEvent::PutAway{});
           if (e.why == GRACEUI_CLOSED_PLAYER) menu_asked_.press(true);
         }
         return true;
@@ -1474,6 +1476,7 @@ void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& cam
     hide(beside_);
   };
   menu_asked_.look(model.person, now);
+  if (model.person && model.person->fight) menu_asked_.forget();
   menu_up_ = model.person && beside::shows(beside_when_, *model.person, menu_asked_.asked());
   if (!menu_up_) return gone();
   if (beside_.id == 0) {

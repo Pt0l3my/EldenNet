@@ -42,7 +42,7 @@ bool unit(const std::array<float, 16>& m, std::size_t row, float (&out)[3]) noex
 }  // namespace
 
 bool shows(When when, const proto::PersonMenu& m, std::optional<bool> asked) noexcept {
-  if (when == When::Never || m.covered) return false;
+  if (when == When::Never || m.covered || m.fight) return false;
   if (m.open) return true;  // the player asked for what they sell
   if (asked) return *asked;
   return when == When::Near && m.at_hand;

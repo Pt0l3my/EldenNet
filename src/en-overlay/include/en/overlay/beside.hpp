@@ -40,7 +40,7 @@ class Asked {
   void look(const std::optional<proto::PersonMenu>& m, std::uint64_t now) noexcept;
   // The key went down, while the screen was `shown` or not. Nothing with nobody there.
   void press(bool shown) noexcept;
-  void forget() noexcept { asked_.reset(); }
+  void forget() noexcept { asked_.reset(); }  // a fight: with its key alone it shows again once the key is pressed
   [[nodiscard]] std::optional<bool> asked() const noexcept { return asked_; }
 
  private:

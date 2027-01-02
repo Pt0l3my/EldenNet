@@ -225,6 +225,7 @@ struct Stall {
   bool sells = false;  // "Sell" leads to the player's own goods, and not to some page of the game's
   float far_m = 2.0f;  // from the Tarnished
   float bearing = 3.0f;
+  std::uint32_t hp = 400;         // of the Tarnished's; less than a moment ago is a fight
   std::vector<std::string> kept;  // of the Tarnished's lines, as the journey has them
 
   explicit Stall(bool on = true, const char* build = "") {
@@ -257,7 +258,7 @@ struct Stall {
       t += 100;
       proto::WorldSnapshot s = test::world(t);
       s.player->handle = proto::ChrHandle{1};
-      s.player->hp = proto::Meter{400, 400};
+      s.player->hp = proto::Meter{hp, 400};
       // A list of the game's hides the HUD (round 36: 0 under a list, 3 in play).
       s.ui.hud = window ? proto::HudState::HideAll : proto::HudState::Default;
       s.ui.subtitles_on = true;
@@ -552,6 +553,24 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     r.far_m = 60.0f;
     r.look(1'000);
     CHECK_FALSE(r.last.ui.person);
+  }
+  SUBCASE("a fight puts them away for good") {
+    Stall r;
+    r.beside();
+    (void)r.event(ask("Buy lamps"));
+    r.look(200);
+    REQUIRE(r.last.ui.person);
+    REQUIRE(r.last.ui.person->open == 4);
+    CHECK_FALSE(r.last.ui.person->fight);
+    r.hp = 300;
+    r.look(300);
+    REQUIRE(r.last.ui.person);
+    CHECK(r.last.ui.person->fight);
+    CHECK_FALSE(r.last.ui.person->open);
+    r.look(10'000);
+    REQUIRE(r.last.ui.person);
+    CHECK_FALSE(r.last.ui.person->fight);
+    CHECK_FALSE(r.last.ui.person->open);
   }
   SUBCASE("what leads to a page of the game's needs no talk of ours") {
     Stall r;

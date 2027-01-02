@@ -79,6 +79,9 @@ TEST_CASE("beside: the screen shows when the player asked for it") {
   CHECK(all(false) == std::vector<bool>{true, true, false});
   m.covered = true;  // and the game's own menu
   CHECK(all(true) == std::vector<bool>{false, false, false});
+  m.covered = false;
+  m.fight = true;  // and a fight
+  CHECK(all(true) == std::vector<bool>{false, false, false});
 }
 
 TEST_CASE("beside: the key shows it and puts it away, for as long as the person is there") {
