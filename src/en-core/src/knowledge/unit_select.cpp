@@ -1129,13 +1129,14 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   if (file == nullptr) return out;
   const std::vector<std::string> left = words_of(leave);
   const Reading reading{spelling_, slips_, held_, idioms_};
-  const Spoken line(newest, aliases_, &reading, left);
+  const std::string plain = said_to(subject, newest);  // "Have you been to Halverne, friend?" ends in the name
+  const Spoken line(plain, aliases_, &reading, left);
   out.read = line.read;
   out.slips = line.slips;
   if (files_.records.empty()) return out;
   // "Tell me of the bridge" asks as much as "What is the bridge?"
   static constexpr std::array<std::string_view, 4> kTell = {"tell", "speak", "explain", "describe"};
-  const bool asks = is_question(newest, line.words) ||
+  const bool asks = is_question(plain, line.words) ||
                     (!line.words.empty() && std::find(kTell.begin(), kTell.end(), line.words.front()) != kTell.end());
   std::optional<std::vector<OpenUnit>> open;  // worked out only when a record is named, which few lines do
   for (std::size_t r = 0; r < files_.records.size(); ++r) {
@@ -1151,7 +1152,7 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   }
   // A name that is no record's, and that no text of the content holds: nobody has a word on it (V94, V95).
   if (out.unknown.size() < kAskedMax) {
-    if (auto name = name_asked(newest, held_, left, before)) out.unknown.push_back(std::move(*name));
+    if (auto name = name_asked(plain, held_, left, before)) out.unknown.push_back(std::move(*name));
   }
   // "Who lives in the castle in the marsh?" The news of another castle's lord is no answer (V133).
   if (picked != nullptr && out.unknown.empty() && out.told.empty()) {
@@ -1170,7 +1171,7 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
       own = {who->stages[stage].road, who->stages[stage].where};
       for (const auto& [region, text] : who->stages[stage].where_in) own.push_back(text);
     }
-    if (auto place = a_place ? std::nullopt : place_asked(newest, found, own, before)) {
+    if (auto place = a_place ? std::nullopt : place_asked(plain, found, own, before)) {
       out.unknown.push_back(std::move(*place));
     }
   }
