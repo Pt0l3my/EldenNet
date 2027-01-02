@@ -4046,3 +4046,15 @@ O286 (its note of 2027-01-01); GoodsDeal, GoodsTaps, GoodsPick; `fuzz/deal`, `te
   and shut buying and selling until the next start. It is read anew once the runes have moved.
 - **The cases written by hand had neither,** though one of them plays 400 random courses: its player never touched the
   page. In a test of something that shares the keys with the player, they are the first thing to invent.
+
+### y1.260 A wait that begins before the way is walked
+
+`2027-01-02` · FACT (read in the code, then a test that failed without the mend) · `#devkit` `#tests` · refs: O286 (its
+note of 2027-01-01); GoodsDeal, LineTaps, Purchase; `test/deal-wait` (ff20536f1)
+
+- **Found by asking what each clock counts from.** The order to buy goes to the shell in the very step in which the line
+  of the merchant's list begins to be chosen. That choosing has five seconds, and longer where the player turns the
+  camera; the wait for the page had four, from the order. A slow list ended in "the shop closed", and then it opened.
+- **Two bounds with two jobs.** The waits for the page now begin once the line is through. And one bound holds from the
+  order to the choice, fifteen seconds, for the core stops waiting at twenty-five: without it a longer wait would only
+  have moved the fault to where the core says "can't tell" while there is still a press to come.
