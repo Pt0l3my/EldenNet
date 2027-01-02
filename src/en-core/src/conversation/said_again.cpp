@@ -110,20 +110,21 @@ std::size_t longest_run(std::span<const std::string> sentence, std::span<const s
 
 }  // namespace
 
-bool same_line(std::string_view a, std::string_view b) {
-  const std::vector<std::string> x = put(a);
-  if (x.size() < kLeastWords || x != put(b) || asks_for_more(x) || hangs_on_the_last(x)) return false;
+bool same_line(std::string_view a, std::string_view b, const CalledBy& who) {
+  const std::vector<std::string> x = put(without_address(a, who));
+  if (x.size() < kLeastWords || x != put(without_address(b, who)) || asks_for_more(x) || hangs_on_the_last(x)) return false;
   // "What is that?" may ask of another thing each time; with a word of its own in it, it asks the same.
   const bool points = std::ranges::any_of(x, [](const std::string& w) { return among(kPoints, w); });
   return !points || !stems_of(a).empty();
 }
 
-std::size_t answered_before(std::string_view line, std::span<const Turn> history) {
+std::size_t answered_before(std::string_view line, std::span<const Turn> history, std::string_view name) {
+  const CalledBy who = called_by(std::vector<std::string>{std::string(name)});
   std::size_t n = 0;
   bool asked = false;  // in the Tarnished's lines since the persona last spoke
   for (const Turn& t : history) {
     if (t.who == Turn::Who::Tarnished) {
-      asked = asked || same_line(line, t.text);
+      asked = asked || same_line(line, t.text, who);
     } else if (asked) {
       ++n;
       asked = false;
