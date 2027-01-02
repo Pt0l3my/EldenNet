@@ -10,10 +10,11 @@
 //   not at all, nothing is pressed and the open page is the player's.
 // - **The right one of the two pages**, by the act that the talk's script opens with it. On the other one a press would
 //   sell what was to be bought.
-// - **The player's own things stand there by kinds**, one at a time. A page opened on another kind than the wanted one is
-//   taken to it first, a kind at a press, each looked at before the next.
-// - **Two looks that say the same** before it begins, as before each choice. A list that is another one later on, before
-//   the choice, ends it.
+// - **The player's own things stand there by kinds**, one at a time. A page opened on another kind than the wanted one
+//   is taken to it first, a kind at a press, each looked at before the next; or, where nobody knows the keys for it,
+//   left.
+// - **Two looks that say the same** before it begins, as before each choice. A list that is another one later on,
+//   before the choice, ends it.
 // - **The first of each page in a run of the game only shows** the light going there and back.
 //
 // Pure: it sees the page as the snapshot has it, and asks for one tap at a time. T6's.
@@ -42,6 +43,7 @@ class GoodsDeal {
     Side side = Side::Unknown;           // which of the two the open entry leads to
     std::optional<std::uint32_t> runes;  // the player's
     std::uint64_t at = 0;                // when it was looked at
+    bool kinds = false;                  // the keys that change the kind of things on the page are known
   };
   struct End {
     core::BuyGood good;
@@ -103,6 +105,8 @@ class GoodsDeal {
   std::optional<std::uint8_t> next_;
   std::uint64_t given_ms_ = 0;
   std::uint32_t kinds_ = 0;  // presses for it
+  std::uint8_t kind_ = proto::Ui::kNoTab;  // the one that the page showed last, and since which look
+  std::uint64_t kind_at_ = 0;
 };
 
 }  // namespace en::shell

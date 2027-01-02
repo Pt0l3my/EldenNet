@@ -38,6 +38,7 @@ struct Counter {
   std::optional<proto::WareTab> wants;  // the kind of things that the wanted one stands among
   std::uint32_t window = 300;
   bool stuck = false;  // the keys for the kinds do nothing
+  bool knows_kinds = true;  // the keys that change the kind of things
   std::function<void(Counter&, proto::Ui&)> bends;
   std::function<std::optional<Tapped>(Counter&, PageTap)> says;
 
@@ -111,7 +112,7 @@ struct Counter {
       deal.over({ticket, shop.end});
     }
     const Side is = side.value_or(shop.sells ? Side::Sell : Side::Buy);
-    const auto end = deal.step({&ui, is, shop.runes_seen, looked}, {true, false}, stands, now, [&](PageTap t) {
+    const auto end = deal.step({&ui, is, shop.runes_seen, looked, knows_kinds}, {true, false}, stands, now, [&](PageTap t) {
       ++asked;
       if (t == PageTap::Choose || t == PageTap::Back) {
         const Tapped free = held.now(false, true, now, [&] { return ++held_back, Tapped::Taken; });
@@ -347,6 +348,14 @@ TEST_CASE("a deal: a page that doesn't come to the kind of things is left to the
   c.bends = [](Counter&, proto::Ui& ui) { ui.shop_page->tab = proto::Ui::kNoTab; };
   CHECK(to_string(c.done(3).how) == "unsure");
   CHECK(c.kinds.empty());
+  // Nor where nobody knows the keys for it; a thing of the kind that is up needs none.
+  c.bends = nullptr;
+  c.knows_kinds = false;
+  c.tab = 0;
+  CHECK(to_string(c.done(3).how) == "unsure");
+  CHECK(c.kinds.empty());
+  c.tab = static_cast<std::uint8_t>(proto::WareTab::Upgrading);
+  CHECK(to_string(c.done(3).how) == "shown");
 }
 
 TEST_CASE("a deal: a second order while one is under way ends at once, and the first goes on") {

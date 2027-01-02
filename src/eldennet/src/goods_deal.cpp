@@ -43,6 +43,8 @@ void GoodsDeal::want(const core::BuyGood& good, const std::optional<What>& what,
   tapped_.reset();
   next_.reset();
   kinds_ = 0;
+  kind_ = proto::Ui::kNoTab;
+  kind_at_ = 0;
 }
 
 void GoodsDeal::over(const LineTaps::Over& o) {
@@ -96,6 +98,10 @@ PageSeen GoodsDeal::seen(const Look& look) const {
 std::optional<GoodsEnd> GoodsDeal::to_kind(const Look& look, std::uint8_t to, std::uint64_t now,
                                            const GoodsTaps::Ask& ask) {
   const std::uint8_t at = look.ui->shop_page->tab;
+  if (at != kind_) {
+    kind_ = at;
+    kind_at_ = look.at;
+  }
   if (const auto how = std::exchange(tapped_, std::nullopt)) {
     if (*how != Tapped::Given) return *how == Tapped::Player ? GoodsEnd::Player : GoodsEnd::Lost;
     given_ms_ = now;
@@ -105,7 +111,9 @@ std::optional<GoodsEnd> GoodsDeal::to_kind(const Look& look, std::uint8_t to, st
   if (next_) from_ms_ = now;
   next_.reset();
   if (at == to) return std::nullopt;
-  if (at >= proto::kWareTabs.size() || look.ui->shop_page->box) return std::nullopt;
+  const bool sure = look.at >= kind_at_ + kGoodsTwiceMs && !look.ui->shop_page->box;
+  if (at >= proto::kWareTabs.size() || !sure) return std::nullopt;
+  if (!look.kinds) return GoodsEnd::Unsure;
   const LineTaps::Asked said = ask(at < to ? PageTap::NextKind : PageTap::PreviousKind);
   if (said.now == Tapped::Later) return std::nullopt;
   if (said.now != Tapped::Taken) return said.now == Tapped::Player ? GoodsEnd::Player : GoodsEnd::Refused;

@@ -22,6 +22,7 @@
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/line_taps.hpp"
 #include "en/shell/talk_open.hpp"
+#include "taps.hpp"
 
 namespace eldennet {
 
@@ -51,42 +52,6 @@ Key key_of(Tap t) noexcept {
 // The game's talk key, E in its default layout: an action of its own in GraceUI, since the player allows it by its name.
 // A GraceUI that has none refuses it, and the key stays the player's to press.
 constexpr std::uint32_t kTalkTap = GRACEUI_TAP_TALK;
-
-// What GraceUI answered last that was no "taken", and how a tap ended that wasn't read, for the log.
-std::string_view word_of(std::uint32_t answer) noexcept {
-  switch (answer) {
-    case GRACEUI_TAP_TAKEN: return "none";
-    case GRACEUI_TAP_NOT_ALLOWED: return "not_allowed";
-    case GRACEUI_TAP_INPUT_HELD: return "input_held";
-    case GRACEUI_TAP_PLAYER: return "player";
-    case GRACEUI_TAP_UNDER_WAY: return "under_way";
-    case GRACEUI_TAP_NOT_HELD_BACK: return "not_held_back";
-    case GRACEUI_TAP_TOO_MANY: return "too_many";
-    case GRACEUI_TAP_NOT_NOW: return "not_now";
-    case kNoTaps: return "no_taps";
-    default: return "other";
-  }
-}
-Tapped tapped_of(std::uint32_t answer) noexcept {
-  switch (answer) {
-    case GRACEUI_TAP_TAKEN: return Tapped::Taken;
-    case GRACEUI_TAP_PLAYER: return Tapped::Player;
-    case GRACEUI_TAP_INPUT_HELD:  // GraceUI's menu, over the box: the box has it again after it
-    case GRACEUI_TAP_UNDER_WAY:
-    case GRACEUI_TAP_NOT_HELD_BACK:
-    case GRACEUI_TAP_NOT_NOW: return Tapped::Later;
-    default: return Tapped::Refused;
-  }
-}
-
-// To the asking to hold the player back: "too many" there is one within the last half second, and the next will do.
-Tapped held_of(std::uint32_t answer) noexcept {
-  return answer == GRACEUI_TAP_TOO_MANY ? Tapped::Later : tapped_of(answer);
-}
-
-// Where our screen holds all that the player has in hand, "the player" can only be the camera that they turn under it, or
-// have just begun to (GraceUI's D540): the key waits for its end.
-Tapped under(const Holds& h, Tapped t) noexcept { return h.all && t == Tapped::Player ? Tapped::Later : t; }
 
 struct Answers {
   en::shell::WindowLook window;
@@ -118,12 +83,6 @@ Opening& opening() {
   return *o;
 }
 
-Tapped ended_as(std::uint32_t end) noexcept {
-  return end == GRACEUI_TAP_END_GIVEN    ? Tapped::Given
-         : end == GRACEUI_TAP_END_UNREAD ? Tapped::Unread
-                                         : Tapped::Player;
-}
-
 // In a world, with the gate open and the player's switch on.
 bool may_tap(const Shell& s, const en::core::Core& core, const en::proto::WorldSnapshot* snapshot) noexcept {
   return s.host == nullptr && snapshot != nullptr && snapshot->life.screen == en::proto::Screen::InGame &&
@@ -146,6 +105,7 @@ void answer_want(const std::optional<en::core::ChosenAnswer>& answer, const en::
 
 void answer_over(std::uint64_t ticket, std::uint32_t end) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    if (goods_over(ticket, end)) return;
     const Tapped how = ended_as(end);
     if (how != Tapped::Given) {
       log(Line("own_answer").word("what", "tap").word("how", how == Tapped::Unread             ? "unread"
