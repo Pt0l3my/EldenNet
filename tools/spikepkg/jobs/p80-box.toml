@@ -55,7 +55,8 @@ button = "The number is 2"
 expect = ["marker:2"]
 
 [[step]]
-wait = 10
+# (The second copy reads all that the first one met, up to a million objects: some 7 s. The next two read far less.)
+wait = 20
 title = "Hands off: the number is 2"
 
 [[step]]

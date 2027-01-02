@@ -291,6 +291,17 @@ class Marker(unittest.TestCase):
         self.assertEqual([s[1:] for s in f.stands[9]], [(5, [(0x54, 0, 5), (0x88, 1, 0x140)])])
         self.assertEqual([turns.stir(*s[3:]) for s in f.stirs[4]], ["0 1 0 0", "0 0 0 0", "1.000", "0 0 0 0", "the object is gone"])
 
+    def test_the_words_on_the_way_end_before_the_numbers(self):
+        self.assertIsNone(turns.File(marked()).stirs_over)
+        over = marked() + look(900, 1.0, 5, 8) + stirs(0xFFFFFFFF, [])
+        f = turns.File(over + look(1000, 1.0, 5, 8) + moves([(0, 1.0)]))
+        self.assertEqual((f.stirs_over, f.numbers[0].values[-1], len(f.stirs[4])), (900, 1.0, 5))
+        for more in (stirs(4, [(0x50, 0, 1)]), stirs(0xFFFFFFFF, [])):
+            with self.assertRaisesRegex(turns.TurnsError, "^a stir after the last"):
+                turns.File(over + more)
+        with self.assertRaisesRegex(turns.TurnsError, "^an object that stirs"):
+            turns.File(marked() + stirs(4, []))
+
     def test_a_number_that_goes_to_minus_0(self):
         f = turns.File(MARKER + look(0, 1.0) + WAYS + number(9, 0x40, read=(0.0, 0.0, -0.0, 0.0)))  # as one of round 66 did
         self.assertEqual([math.copysign(1, v) for v in f.numbers[0].read], [1, 1, -1, 1])

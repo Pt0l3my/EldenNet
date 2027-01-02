@@ -3270,6 +3270,9 @@ class Round {
             const en::gal::FieldLayout* const top = discovery_->bound().field(f);
             if (top != nullptr && top->off < o.root_spans[0]) o.tops[o.tops_n++] = top->off;
           }
+          // Rounds 73 to 76 walked a quarter of a million objects in some 5 s, and met that limit each time.
+          o.objects = lodestar::TurnSeek::kMaxObjectsPlace;
+          o.kept = lodestar::TurnSeek::kMaxKeptTops;
         }
         o.shops = job_->markers[which].shops && o.way_n != 0;
         o.own = job_->markers[which].own && o.way_n != 0;

@@ -1644,7 +1644,9 @@ class PointsSeek {
 //   8 still    u32 node, u16 n, then n of: u16 the offset, u8 form (kF32 or kF64), i32 the number in twentieths
 //   7 also     u16 the number, u32 node, u16 its offset: the same number from the object that begins next before
 //   9 stirs    u32 node, u16 n, then n of: u16 the offset, u8 kind (Stir), u32 value (0 where the kind has none). A word
-//              of an object on the way that changed; when it does so first, what it read before comes ahead of it.
+//              of an object on the way that changed; when it does so first, what it read before comes ahead of it. Node
+//              0xFFFFFFFF with n 0, once: half of the file's room is used, and no more of these are told. The rest is
+//              the followed numbers'.
 //  10 stands   u32 node, u16 n, then n of: u16 the offset, u8 kind (Stand), u32 value: an object on the way as it was first
 //              seen, or as it came back; kMostStands of them at most, the first in it.
 //  11 place    u32 node, u16 the first number's offset in it, u16 the second's, u8 form (kF32, kF64 or kI32), u8 unit
@@ -1679,7 +1681,8 @@ class TurnSeek {
   // places noted, those of one object that are told, and how long the first copy waits for the table.
   static constexpr std::uint32_t kRunSpan = 100, kLeastRows = 4, kMaxNoted = 1u << 16, kMaxStillOne = 64;
   static constexpr std::uint64_t kRowsWaitUs = 10'000'000, kBagEveryUs = 1'000'000;
-  static constexpr std::size_t kMaxPlaces = 64, kMaxObjectsPlace = std::size_t{1} << 20;  // of a place's search
+  static constexpr std::size_t kMaxPlaces = 64, kMaxObjectsPlace = std::size_t{1} << 20;  // of a place's search, or from tops
+  static constexpr std::size_t kMaxKeptTops = std::size_t{512} << 20;
   static constexpr std::uint32_t kPlaceApart = 64;
   static constexpr std::uint64_t kPlaceAfterUs = 2'000'000;
   static constexpr double kLeastStep = 1e-3, kMostStep = 4096, kMostApart = 0x100000;
@@ -1734,7 +1737,7 @@ class TurnSeek {
     std::uint64_t lowest = 0x1'0000'0000;          // no object of the game's stands below
     std::uint32_t look_us = 70'000;                // what a look may take, by `clock`
     std::uint64_t walk_most_us = 45'000'000;       // the walk ends after this, with what it has met
-    std::size_t objects = kMaxObjects, kept = kMaxKept;
+    std::size_t objects = kMaxObjects, kept = kMaxKept, bytes = kMaxBytes;  // (bytes: the file's room)
     std::uint64_t (*clock)(void*) = nullptr;       // null: by kStepReads a look
     void* clock_self = nullptr;
   };

@@ -51,6 +51,7 @@ struct File {
     friend bool operator==(const Stir&, const Stir&) = default;
   };
   std::map<std::uint32_t, std::vector<Stir>> stirs;  // by node
+  std::uint32_t stirs_over = 0;                      // how often it says that no more are told
   std::map<std::uint32_t, std::vector<std::vector<Stir>>> stands;  // by node: each time it was told
   struct Place {
     std::uint32_t node = 0, first = 0, second = 0;
@@ -156,7 +157,10 @@ struct File {
         }
         case 9: {
           const std::uint32_t node = u32();
-          for (std::uint32_t n = u16(); n > 0; --n) {
+          CHECK(stirs_over == 0);
+          std::uint32_t n = u16();
+          if (n == 0 && node == 0xFFFF'FFFF) ++stirs_over;
+          for (; n > 0; --n) {
             Stir one;
             one.offset = u16();
             one.kind = u8();
@@ -1493,6 +1497,37 @@ TEST_CASE("the marker of a list: what lies behind the one window has all the roo
     CHECK(seek.found().walked[0] > 2 + 6 + 48);
     CHECK(seek.found().walked[3] != Seek::kFull);
   }
+}
+
+TEST_CASE("the marker of a list: words on the way have half of the file's room, and the numbers go on to the end") {
+  Menu g;
+  g.o.bytes = 6000;
+  Seek seek(g.o);
+  seek.mark();
+  g.look(seek, 5);
+  g.open();
+  for (const int to : {1, 2, 3, 1}) {
+    g.mark(to);
+    g.look(seek, 3);
+    seek.mark();
+    g.look(seek, 60);
+  }
+  REQUIRE(seek.stage() >= 4);
+  // Sixteen words of the window that go at every look: each is told two hundred times at most, which would be the file.
+  for (std::uint32_t i = 0; i < 150; ++i) {
+    for (std::uint32_t k = 0; k < 16; ++k) g.w.mem.put<std::uint32_t>(g.window + 0x100 + 4 * k, 1 + i % 2);
+    g.look(seek, 1);
+  }
+  g.mark(3);
+  g.look(seek, 3);
+  const lodestar::TurnsFound f = seek.found();
+  CHECK_FALSE(f.full);
+  const File file(seek.drain());
+  CHECK(file.stirs_over == 1);
+  CHECK(!file.stirs.empty());
+  const File::Number* number = file.at(Seek::kI32, 0x40, {0, Menu::kWindow, Menu::kControl});
+  REQUIRE(number != nullptr);
+  CHECK(number->at.back().second == 2);
 }
 
 // A shop's page: each good an entry of its own that stands still, with its row's number and its thing's.

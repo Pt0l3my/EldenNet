@@ -88,6 +88,7 @@ class File:
         self.looks, self.passes, self.ways, self.numbers, self.still = [], [], {}, [], {}
         self.stages = {}  # by the stage reached: when
         self.stirs = {}  # by an object on the way to a marker's: (when, marks, offset, kind, value)
+        self.stirs_over = None  # when they ended, where they had half of the file's room before its end
         self.places = []  # of a place's file: (node, the first number's offset, the second's, form, unit)
         self.told = {}  # by such an object: (marks, {(offset, form): number}), each time its still numbers were told
         self.stands = {}  # by the same: (when, marks, [(offset, kind, value)]), as it was first seen and as it came back
@@ -196,6 +197,10 @@ class File:
             self.need(len({p[0] for p in self.places}) <= PLACES, "more objects than are told")
         elif kind == STIRS and self.lines:
             node, n = self.take("<IH")
+            self.need(self.stirs_over is None, "a stir after the last")
+            if (node, n) == (0xFFFFFFFF, 0):  # half of the file's room is used: the rest is the followed numbers'
+                self.stirs_over = self.ms
+                return
             self.need(node in self.ways and n > 0, "an object that stirs")
             for _ in range(n):
                 offset, what, v = self.take("<HBI")

@@ -353,6 +353,7 @@ struct TurnSeek::Impl {
 
   float heading = -1, still_from = -1;
   std::uint32_t still = 0;
+  bool stirs_over = false;  // the words on the way have had their half of the file
 
   mutable std::mutex mutex;  // `out`, `f`
   Out out;
@@ -360,7 +361,7 @@ struct TurnSeek::Impl {
 
   explicit Impl(Options options) : o(std::move(options)) {
     buffer.resize(kSpan);
-    o.objects = std::clamp<std::size_t>(o.objects, 16, by_place() ? kMaxObjectsPlace : kMaxObjects);
+    o.objects = std::clamp<std::size_t>(o.objects, 16, by_place() || o.tops_n != 0 ? kMaxObjectsPlace : kMaxObjects);
     table.assign(std::bit_ceil(o.objects) * 2, 0);
     table_shift = 64 - std::countr_zero(table.size());
     f.by_depth.assign(kDepth + 1, 0);
@@ -370,6 +371,7 @@ struct TurnSeek::Impl {
     f.by_marks = by_marks();
     if (by_place()) make_quick();
   }
+  [[nodiscard]] std::uint64_t room_used() const { return f.bytes + out.bytes.size(); }
   [[nodiscard]] bool by_marks() const { return o.marker.from != 0; }
   [[nodiscard]] bool by_place() const { return o.place[0] != 0 && o.place[1] != 0; }
 
@@ -1855,7 +1857,13 @@ struct TurnSeek::Impl {
       }
       if (again && stirs.empty()) stirs.emplace_back(0, stir_of(h.words[0]).first, stir_of(h.words[0]).second);
     }
-    if (!stirs.empty()) {
+    if (!stirs.empty() && !stirs_over && room_used() >= o.bytes / 2) {  // (round 74's filled the whole file, and its numbers ended with it)
+      stirs_over = true;
+      out.u8(9);
+      out.u32(kNobody);
+      out.u16(0);
+    }
+    if (!stirs.empty() && !stirs_over) {
       out.u8(9);
       out.u32(holders[i]);
       out.u16(static_cast<std::uint32_t>(stirs.size()));
@@ -1974,7 +1982,7 @@ void TurnSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
   m.over = false;
   m.look_began = m.o.clock != nullptr ? m.o.clock(m.o.clock_self) : 0;
   const std::lock_guard lock(m.mutex);
-  if (m.f.bytes + m.out.bytes.size() >= kMaxBytes) {
+  if (m.room_used() >= m.o.bytes) {
     m.f.full = true;
     return;
   }
