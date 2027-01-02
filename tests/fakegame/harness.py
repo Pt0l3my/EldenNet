@@ -7236,10 +7236,14 @@ for name, what in (("buy", "\"Buy in the shop\" pressed on a good of the screen 
 # ours, the way into the game's page as above, and there the light sent to that good by the page's own list, where it is
 # the ninth of twelve in an order of the page's own. The first time in a start the light only goes there and back, and
 # nothing is chosen; the second press buys it. The fake game's page takes the keys, the runes and nothing else (--stall).
-# "sell": the same with a thing of the player's own, and the page for that.
+# "sell": the same with a thing of the player's own, and the page for that. Only with a GraceUI whose header has the taps
+# for such a page (its "tap-goods", 0.2.206): without them nothing of ours presses there.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "third_party", "graceui-sys", "graceui.h"),
+          encoding="utf-8") as header:
+    TAPS_ON_GOODS = "GRACEUI_TAP_ON_GOODS" in header.read()
 DEALS = {  # the page's lit cells of each visit, what it took, and how each press ended
-    "buy": ([[5, 6, 7, 8, 7, 6, 5, 0], [5, 6, 7, 8]], [("bought", "8", "2000", "2321")], ["shown", "done"]),
-    "sell": ([[1, 2, 1, 0], [1, 2]], [("sold", "2", "10", "4331")], ["shown", "done"]),
+    "buy": ([[5, 6, 7, 8, 7, 6, 5, 0], [5, 6, 7, 8]], [("bought", "8", "2000", "2321")], ["shown", "bought"]),
+    "sell": ([[1, 2, 1, 0], [1, 2]], [("sold", "2", "10", "4331")], ["shown", "sold"]),
 }
 DEAL_ENTRIES = WAY_ENTRIES[:2] + [dict(WAY_ENTRIES[2], leads="sell")]
 
@@ -7304,7 +7308,7 @@ def check_deal(name):
 
 
 for name, what in (("buy", "a good bought on the game's own page: the light goes to it, and the second press takes it"),
-                   ("sell", "a thing of the player's sold there likewise")):
+                   ("sell", "a thing of the player's sold there likewise")) if TAPS_ON_GOODS else ():
     case("launcher-eldennet-graceui-deal-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
          game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--swap-size", "1920x1080", "--wide-leads",
               "--wide-sheet", "--own-things", "9000,9001,9002",
