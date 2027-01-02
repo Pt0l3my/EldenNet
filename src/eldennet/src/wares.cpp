@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <set>
 #include <tuple>
 #include <utility>
 
@@ -215,32 +216,34 @@ void Wares::show(bool shown, std::uint64_t now_ms) {
   shown_ms_ = now_ms;
   tab_ = std::string(kAll);
   turns_ = 0;
+  sheet_wait_ms_ = kWaresSheetMs;
   stay_on_a_tab();
   body_new_ = body_now_ = true;
   place_cells();
 }
 
-// The words and the pictures go with what is shown; the goods stay, for the player may ask for them again.
+// The sheet goes, and the goods stay, with their words and their pictures, for the player may ask for them again. That
+// a picture didn't come may have been the reader's trouble: it is asked for once more then.
 void Wares::forget_shown() {
   shown_ = false;
   if (asked_ == Asked::Words) {
     asked_ = Asked::Nothing;
     ask_.reset();
   }
-  words_.clear();
   word_ = {};
   cells_.clear();
-  kept_.clear();
+  std::erase_if(pictures_, [](const auto& p) { return p.second.of.rgba.empty(); });
+  std::erase_if(words_, [](const auto& w) { return w.second.brief.empty() && w.second.full.empty(); });
   across_ = 0;
-  picture_ref_ = 0;
-  picture_ask_.reset();
+  drawing_.resize(given_);  // what the reader has been asked comes, and is kept
+  wanting_ = false;
   sheet_new_ = false;
   // The pictures don't stay on the player's graphics card.
   sheet_ = sheet_given_ ? std::optional<WareSheet>(WareSheet{}) : std::nullopt;
   sheet_given_ = false;
   body_.reset();
   last_body_.clear();
-  body_new_ = body_now_ = false;
+  body_new_ = body_now_ = body_words_ = false;
 }
 
 void Wares::close(std::uint64_t now_ms) {
@@ -263,14 +266,17 @@ Wares::Note Wares::note(std::string_view what) const {
   n.own = own_;
   n.asked = own_ ? static_cast<std::uint32_t>(carried_) : last_ - first_ + 1;
   n.held = static_cast<std::uint32_t>(goods_.size());
-  std::vector<std::uint32_t> icons;
+  std::set<std::uint32_t> icons;
+  std::set<Thing> things;
   for (const Good& g : goods_) {
-    if (g.icon && std::ranges::find(icons, *g.icon) == icons.end()) icons.push_back(*g.icon);
+    if (g.icon && icons.insert(*g.icon).second) {
+      const WarePicture* const p = picture_of(*g.icon);
+      n.pictures += p != nullptr && !p->rgba.empty() ? 1 : 0;
+      n.blank += p != nullptr && p->rgba.empty() ? 1 : 0;
+    }
+    if (words_of(g) != nullptr && things.emplace(*g.thing, g.number).second) ++n.words;
   }
   n.icons = static_cast<std::uint32_t>(icons.size());
-  n.words = static_cast<std::uint32_t>(words_.size());
-  n.pictures = static_cast<std::uint32_t>(std::ranges::count(cells_, Cell::State::Here, &Cell::state));
-  n.blank = static_cast<std::uint32_t>(std::ranges::count(cells_, Cell::State::None, &Cell::state));
   return n;
 }
 
@@ -283,8 +289,15 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
     if (told.what == What::Long) word_.full = std::string(told.text.view());
     if (told.what != What::End) return;
     asked_ = Asked::Nothing;
-    words_.push_back(std::exchange(word_, {}));
-    body_new_ = true;
+    if (words_.size() >= kWaresWords) {  // those on the screen stay
+      std::set<Thing> seen;
+      for (const Good* g : by_turn()) {
+        if (g->thing) seen.emplace(*g->thing, g->number);
+      }
+      std::erase_if(words_, [&](const auto& w) { return !seen.contains(w.first); });
+    }
+    words_.insert_or_assign(word_of_, std::exchange(word_, {}));
+    body_words_ = true;
     return;
   }
   if (told.what == What::End) return taken(told, now_ms);
@@ -379,13 +392,18 @@ void Wares::taken(const WaresTold& told, std::uint64_t now_ms) {
 }
 
 // A cell for each picture that the goods have. Those that have one keep it; where there is no room for the new ones the
-// sheet is laid out anew. All pictures of a shop find room on one sheet. Those of the player's own goods may not: then it
-// has the open tab's alone, and one for the sign of each other tab.
+// sheet is laid out anew. All pictures of a shop find room on one sheet. Those of the player's own goods may not: then
+// it has the open tab's alone, and one for the sign of each other tab. And they come in a few at a time, so their sheet
+// has its full width from the first on: no more of them moves a cell then.
 void Wares::place_cells() {
   if (!known_) return;
+  wanting_ = true;
+  ++round_;
   std::vector<std::uint32_t> icons;  // without a cell, each once
   const auto wanted = [&](const Good& g, bool anew) {
-    if (!g.icon || std::ranges::find(icons, *g.icon) != icons.end()) return;
+    if (!g.icon) return;
+    if (const auto p = pictures_.find(*g.icon); p != pictures_.end()) p->second.wanted = round_;
+    if (std::ranges::find(icons, *g.icon) != icons.end()) return;
     if (anew || std::ranges::find(cells_, *g.icon, &Cell::icon) == cells_.end()) icons.push_back(*g.icon);
   };
   const auto look_at = [&](bool anew) {
@@ -401,27 +419,15 @@ void Wares::place_cells() {
   const bool anew = cells_.size() + icons.size() > kWaresCells;
   if (anew) {
     look_at(true);
-    for (Cell& c : cells_) {
-      if (c.state != Cell::State::Wanted) kept_.push_back(std::move(c));
-    }
     cells_.clear();
   }
   for (const std::uint32_t icon : icons) {
-    const auto kept = std::ranges::find(kept_, icon, &Cell::icon);
-    if (kept != kept_.end()) {
-      cells_.push_back(std::move(*kept));
-      cells_.back().on_sheet = false;
-      kept_.erase(kept);
-      sheet_new_ = true;
-    } else {
-      cells_.emplace_back();
-      cells_.back().icon = icon;
-    }
+    cells_.push_back({icon});
+    const WarePicture* const p = picture_of(icon);
+    if (p != nullptr && !p->rgba.empty()) sheet_new_ = true;
   }
-  if (kept_.size() > kWaresKept) kept_.erase(kept_.begin(), kept_.end() - static_cast<std::ptrdiff_t>(kWaresKept));
-  // A picture that is under way for a cell which is no longer there is asked for anew when it is wanted again.
-  std::erase_if(kept_, [](const Cell& c) { return c.state == Cell::State::Asked; });
-  const auto across = static_cast<std::uint32_t>(std::ceil(std::sqrt(static_cast<double>(cells_.size()))));
+  const auto across = own_ ? kWaresAcross
+                           : static_cast<std::uint32_t>(std::ceil(std::sqrt(static_cast<double>(cells_.size()))));
   if (!anew && across_ != 0 && across <= across_) return;
   if (across_ != 0 && sheet_given_) {  // the numbers mean other cells now: the one before goes first
     sheet_ = WareSheet{};
@@ -433,19 +439,50 @@ void Wares::place_cells() {
   across_ = across;
 }
 
+const WarePicture* Wares::picture_of(std::uint32_t icon) const {
+  const auto at = pictures_.find(icon);
+  return at == pictures_.end() ? nullptr : &at->second.of;
+}
+
+bool Wares::asked_for(std::uint32_t icon) const {
+  return std::ranges::find(drawing_, icon, &PictureAsk::icon) != drawing_.end();
+}
+
+// Of those that no cell has now, the longest not wanted make room.
+void Wares::keep(std::uint32_t icon, WarePicture picture) {
+  Picture& to = pictures_[icon];
+  picture_bytes_ -= to.of.rgba.size();
+  to = {std::move(picture), round_};
+  picture_bytes_ += to.of.rgba.size();
+  while (picture_bytes_ > kWaresKept) {
+    auto old = pictures_.end();
+    for (auto at = pictures_.begin(); at != pictures_.end(); ++at) {
+      if (at->second.of.rgba.empty() || std::ranges::find(cells_, at->first, &Cell::icon) != cells_.end()) continue;
+      if (old == pictures_.end() || at->second.wanted < old->second.wanted) old = at;
+    }
+    if (old == pictures_.end()) return;  // all of them are on the sheet, which has a bound of its own
+    picture_bytes_ -= old->second.of.rgba.size();
+    pictures_.erase(old);
+  }
+}
+
+std::optional<Wares::PictureAsk> Wares::picture() {
+  if (given_ == drawing_.size()) return std::nullopt;
+  return drawing_[given_++];
+}
+
 void Wares::drawn(std::uint32_t ref, std::optional<WarePicture> picture, std::uint64_t now_ms) {
-  if (ref == 0 || ref != picture_ref_) return;
+  const auto asked = std::ranges::find(drawing_, ref, &PictureAsk::ref);
+  if (asked == drawing_.end()) return;
   now_ms_ = now_ms;
-  picture_ref_ = 0;
-  const auto cell = std::ranges::find(cells_, Cell::State::Asked, &Cell::state);
-  if (cell == cells_.end()) return;
+  const std::uint32_t icon = asked->icon;
+  if (asked - drawing_.begin() < static_cast<std::ptrdiff_t>(given_)) --given_;
+  drawing_.erase(asked);
   const bool whole = picture && picture->width != 0 && picture->height != 0 && picture->width <= kWaresCell &&
                      picture->height <= kWaresCell &&
                      picture->rgba.size() == std::size_t{4} * picture->width * picture->height;
-  cell->state = whole ? Cell::State::Here : Cell::State::None;
-  if (!whole) return;
-  cell->picture = std::move(*picture);
-  sheet_new_ = true;
+  keep(icon, whole ? std::move(*picture) : WarePicture{});
+  if (whole && std::ranges::find(cells_, icon, &Cell::icon) != cells_.end()) sheet_new_ = true;
 }
 
 void Wares::held(std::optional<std::uint32_t> runes) {
@@ -462,6 +499,7 @@ void Wares::turn(std::string_view tab) {
   tab_ = std::string(tab);
   ++turns_;
   body_new_ = body_now_ = true;
+  sheet_wait_ms_ = kWaresSheetMs;
   if (own_) place_cells();
 }
 
@@ -524,17 +562,18 @@ std::vector<const Wares::Good*> Wares::by_turn() const {
     if (tab_ != kAll) std::ranges::copy(there.front().goods, std::back_inserter(out));
     return out;
   }
+  std::vector<const Good*> signs;
   for (const Page& p : there) {  // the sign of each other tab
     const auto first = std::ranges::find_if(p.goods, [](const Good* g) { return g->icon.has_value(); });
-    if (p.id != tab_ && first != p.goods.end()) out.push_back(*first);
+    if (p.id != tab_ && first != p.goods.end()) signs.push_back(*first);
   }
+  out.insert(out.begin() + static_cast<std::ptrdiff_t>(std::min(out.size(), kWaresSeen)), signs.begin(), signs.end());
   return out;
 }
 
 const Wares::Words* Wares::words_of(const Good& good) const {
-  const auto at = std::ranges::find_if(
-      words_, [&](const Words& w) { return good.thing == w.thing && good.number == w.number; });
-  return at == words_.end() ? nullptr : &*at;
+  const auto at = good.thing ? words_.find({*good.thing, good.number}) : words_.end();
+  return at == words_.end() ? nullptr : &at->second;
 }
 
 const Wares::Good* Wares::chosen(std::string_view id) const {
@@ -550,7 +589,8 @@ void Wares::next_words(std::uint64_t now_ms) {
     ask.kind = WaresAsk::Kind::Words;
     ask.thing = *g->thing;
     ask.number = g->number;
-    word_ = Words{*g->thing, g->number, {}, {}};
+    word_of_ = {*g->thing, g->number};
+    word_ = {};
     asked_ = Asked::Words;
     asked_ref_ = ask.ref;
     asked_ms_ = now_ms;
@@ -559,15 +599,15 @@ void Wares::next_words(std::uint64_t now_ms) {
   }
 }
 
-void Wares::next_picture() {
+void Wares::next_pictures() {
+  if (!wanting_ || drawing_.size() >= kWaresAtOnce) return;
   for (const Good* g : by_turn()) {
-    const auto cell = g->icon ? std::ranges::find(cells_, *g->icon, &Cell::icon) : cells_.end();
-    if (cell == cells_.end() || cell->state != Cell::State::Wanted) continue;
-    cell->state = Cell::State::Asked;
-    picture_ref_ = next_ref();
-    picture_ask_ = PictureAsk{picture_ref_, cell->icon};
-    return;
+    if (!g->icon || picture_of(*g->icon) != nullptr || asked_for(*g->icon)) continue;
+    if (std::ranges::find(cells_, *g->icon, &Cell::icon) == cells_.end()) continue;
+    if (drawing_.size() == kWaresAtOnce) return;
+    drawing_.push_back({next_ref(), *g->icon});
   }
+  wanting_ = false;
 }
 
 void Wares::make_sheet() {
@@ -577,14 +617,14 @@ void Wares::make_sheet() {
   s.height = down * kWaresCell;
   s.rgba.resize(std::size_t{4} * s.width * s.height);
   for (std::size_t i = 0; i < cells_.size(); ++i) {
-    Cell& c = cells_[i];
-    if (c.state != Cell::State::Here) continue;
-    c.on_sheet = true;
-    const std::size_t left = i % across_ * kWaresCell + (kWaresCell - c.picture.width) / 2;
-    const std::size_t top = i / across_ * kWaresCell + (kWaresCell - c.picture.height) / 2;
-    const std::size_t line = std::size_t{4} * c.picture.width;
-    for (std::size_t y = 0; y < c.picture.height; ++y) {
-      std::memcpy(s.rgba.data() + 4 * ((top + y) * s.width + left), c.picture.rgba.data() + y * line, line);
+    const WarePicture* const p = picture_of(cells_[i].icon);
+    if (p == nullptr || p->rgba.empty()) continue;
+    cells_[i].on_sheet = true;
+    const std::size_t left = i % across_ * kWaresCell + (kWaresCell - p->width) / 2;
+    const std::size_t top = i / across_ * kWaresCell + (kWaresCell - p->height) / 2;
+    const std::size_t line = std::size_t{4} * p->width;
+    for (std::size_t y = 0; y < p->height; ++y) {
+      std::memcpy(s.rgba.data() + 4 * ((top + y) * s.width + left), p->rgba.data() + y * line, line);
     }
   }
   sheet_ = std::move(s);
@@ -687,16 +727,22 @@ void Wares::tick(std::uint64_t now_ms) {
     }
   }
   if (!shown_) return;
-  if (picture_ref_ == 0) next_picture();
-  if (sheet_new_ && (!sheet_given_ || now_ms - sheet_ms_ >= kWaresSheetMs || picture_ref_ == 0) && !sheet_) {
+  next_pictures();
+  if (sheet_new_ && (!sheet_given_ || now_ms - sheet_ms_ >= sheet_wait_ms_ || drawing_.empty()) && !sheet_) {
+    if (sheet_given_) {
+      sheet_wait_ms_ = std::min(2 * sheet_wait_ms_, kWaresSheetMostMs);
+    } else {
+      body_now_ = true;
+    }
     make_sheet();
     sheet_new_ = false;
     sheet_ms_ = now_ms;
     body_new_ = true;
   }
-  if (body_new_ && (body_now_ || now_ms - body_ms_ >= kWaresBodyMs)) {
+  const std::uint64_t since = now_ms - body_ms_;
+  if (body_now_ || (body_new_ && since >= kWaresBodyMs) || (body_words_ && since >= kWaresWordsMs)) {
     make_body();
-    body_new_ = body_now_ = false;
+    body_new_ = body_now_ = body_words_ = false;
     body_ms_ = now_ms;
   }
 }

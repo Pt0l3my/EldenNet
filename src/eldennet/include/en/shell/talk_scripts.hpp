@@ -6,13 +6,17 @@
 //
 // - It runs while the game's own talk is to be taken over (debug.game_talk), or somebody's own list is told
 //   (features.offers), and the Tarnished is in the world, and ends with that. What it opened stays open between two talks: the first of a session waits for it, no other does.
-// - One question at a time, and of each kind the newest alone waits: whoever is asked about now, the one before is of no
-//   use. The lines go first: a talk stands still for them, and for a list nothing does; the pictures go last.
+// - One question at a time, and of each kind the newest alone waits: whoever is asked about now, the one before is of
+//   no use. The lines go first: a talk stands still for them, and for a list nothing does; the pictures go last. Of
+//   those the reader has kPicturesAhead at a time, for a shop has dozens, each soon made, and the next wake may be far;
+//   anything else waits behind no more than those.
 // - A process that stopped, was stopped for what it said, or said nothing, is started again after a while, a few times a
 //   session, and then no more. A game that can't be read, or another build's program, isn't tried twice.
 // - T6 steps this and never waits.
 // - For the log there are a word and counts. What a question or an answer holds is the game's.
+#include <cstddef>
 #include <cstdint>
+#include <deque>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -43,8 +47,8 @@ class TalkScripts {
   static constexpr std::uint64_t kAnswerMs = 60'000;
   static constexpr std::uint64_t kAgainMs = 30'000;   // from a stop to the next start
   static constexpr std::uint32_t kMostStarts = 3;     // of a session
-  static constexpr std::uint64_t kBetweenMs = 100;    // from an answer to the next question
-  static constexpr std::uint64_t kPicturesMs = 20;    // from one picture to the next: a shop has dozens, each soon made
+  static constexpr std::uint64_t kBetweenMs = 100;    // from an answer that was no picture to the next question
+  static constexpr std::size_t kPicturesAhead = kWaresAtOnce;
 
   // As Devkit's: this build's label, and the game's executable as UTF-8, or empty when it isn't known.
   TalkScripts(ReaderProcess& process, std::string label, std::string game);
@@ -52,7 +56,7 @@ class TalkScripts {
   void step(bool wanted, std::uint64_t now_ms);
   void ask(TalkQuestion question) { next_ = std::move(question); }
   void ask(RowsQuestion question) { next_rows_ = std::move(question); }
-  void ask(Wares::PictureAsk question) { next_picture_ = question; }
+  void ask(Wares::PictureAsk question) { next_pictures_.push_back(question); }  // all of them are answered
   void ask(WaresCensus::PicturedAsk question) { next_pictured_ = std::move(question); }
 
   // A question's end: its number, and what the script says; none when it could not be asked or answered.
@@ -99,6 +103,7 @@ class TalkScripts {
 
  private:
   void start(std::uint64_t now_ms);
+  [[nodiscard]] bool ask_next(std::uint64_t now_ms);
   void read(std::uint64_t now_ms);
   // False when it was no answer to a question of a talk, and the reader was stopped for it.
   bool take(ReaderTalk::Said& said, std::uint64_t now_ms);
@@ -118,9 +123,9 @@ class TalkScripts {
   std::uint64_t stopped_ms_ = 0;
   std::optional<TalkQuestion> next_;    // not asked yet
   std::optional<RowsQuestion> next_rows_;
-  std::optional<Wares::PictureAsk> next_picture_;
+  std::deque<Wares::PictureAsk> next_pictures_;
   std::optional<WaresCensus::PicturedAsk> next_pictured_;
-  std::optional<Asked> asked_;          // the one that waits for its answer
+  std::deque<Asked> asked_;             // what waits for its answer: pictures, and at the end one thing else at most
   std::uint64_t told_ms_ = 0;           // the last answer
   bool drew_ = false;                   // it was a picture's
   std::vector<Heard> heard_;

@@ -36,6 +36,8 @@ struct Row {
 
 WareThing tool(std::uint32_t number) { return {ItemKind::Goods, number}; }
 
+constexpr Wares::Kinds kAll{true, true, true, true, true}, kNone{};
+
 struct Sack {
   OwnGoods own;
   Wares w;
@@ -99,7 +101,7 @@ struct Sack {
     own.tick(now);
     if (auto n = own.news()) w.own(std::move(n->goods), n->carried, n->whole, now);
     if (const auto n = own.note()) notes.push_back(*n);
-    if (const auto p = w.picture()) {
+    while (const auto p = w.picture()) {
       pictures.push_back(p->icon);
       w.drawn(p->ref, WarePicture{2, 2, marked(p->icon)}, now);
     }
@@ -116,7 +118,7 @@ struct Sack {
     for (const std::uint64_t end = now + ms; now < end;) step();
   }
   void open() {
-    own.valued({true, true, true, true, true}, now);
+    own.valued(kAll, kAll, now);
     own.open(now);
     w.open_own("", now);
     w.show(true, now);
@@ -271,20 +273,21 @@ TEST_CASE("own goods: tables that can't be read yet, and a question that nobody 
   CHECK(s.last().at("rows").size() == 2);
 
   // Nor is an answer taken for a list that was put away and asked for anew.
-  s.own.close();
-  s.w.close(s.now);
-  s.open();
-  s.step();
-  const WaresAsk before = s.asks.back();
-  s.own.close();
-  s.w.close(s.now);
-  s.open();
-  s.step();
-  CHECK(s.asks.back().kind == WaresAsk::Kind::Things);
-  CHECK(s.asks.back().ref != before.ref);
-  s.tell(before);
-  s.run(500);
-  CHECK(s.last().at("rows").empty());
+  Sack t;
+  t.add(tool(1), {.name = "Tin whistle"});
+  t.answers = false;
+  t.open();
+  t.step();
+  const WaresAsk before = t.asks.back();
+  t.own.close();
+  t.w.close(t.now);
+  t.open();
+  t.step();
+  CHECK(t.asks.back().kind == WaresAsk::Kind::Things);
+  CHECK(t.asks.back().ref != before.ref);
+  t.tell(before);
+  t.run(500);
+  CHECK(t.last().at("rows").empty());
 }
 
 TEST_CASE("own goods: nothing is said about selling of a kind whose sums aren't known to be ones") {
@@ -295,7 +298,7 @@ TEST_CASE("own goods: nothing is said about selling of a kind whose sums aren't 
   s.open();
   s.run(300);
   CHECK(each(s.last().at("rows"), "label") == std::vector<std::string>{"Tin whistle"});
-  s.own.valued({false, true, true, true, true}, s.now);
+  s.own.valued({false, true, true, true, true}, kAll, s.now);
   s.run(300);
   CHECK(each(s.last().at("rows"), "label") == std::vector<std::string>{"Tin whistle", "Borrowed spade"});
   CHECK_FALSE(s.last().at("rows")[0].contains("value"));
@@ -306,6 +309,148 @@ TEST_CASE("own goods: nothing is said about selling of a kind whose sums aren't 
   s.own.carried(s.all, s.now);
   s.run(300);
   CHECK(s.notes.back().unsummed == 2);
+}
+
+TEST_CASE("own goods: until it is known of a kind whether its things can be sold they wait, but not for ever") {
+  const auto sack = [] {
+    Sack s;
+    s.add(tool(1), {.name = "Tin whistle", .sell = 1'250});
+    s.add(tool(2), {.name = "Borrowed spade", .sell = -1});
+    s.add({ItemKind::Weapon, 2'000'007}, {.name = "Bread knife", .tab = WareTab::Melee, .sell = std::nullopt});
+    return s;
+  };
+  Sack s = sack();
+  s.open();
+  s.own.valued(kNone, {false, true, false, false, false}, s.now);  // nothing is known of goods yet
+  s.run(2'000);
+  CHECK(each(s.last().at("rows"), "label") == std::vector<std::string>{"Bread knife +7"});
+  CHECK(s.notes.empty());  // not all of it is known
+  s.own.valued({true, false, false, false, false}, {true, true, false, false, false}, s.now);
+  s.run(300);
+  CHECK(each(s.last().at("rows"), "label") == std::vector<std::string>{"Tin whistle", "Bread knife +7"});
+  REQUIRE(s.notes.size() == 1);
+  CHECK(s.notes[0].kept == 1);
+  CHECK(s.notes[0].unjudged == 0);
+  s.own.close();  // and that is known from then on
+  s.own.open(s.now);
+  s.own.carried(s.all, s.now);
+  const auto news = s.own.news();
+  REQUIRE(news);
+  CHECK(news->goods.size() == 2);
+
+  Sack t = sack();
+  t.open();
+  t.own.valued(kNone, kNone, t.now);
+  t.run(kOwnWaitMs - 200);
+  CHECK(t.last().at("rows").empty());
+  CHECK(t.last().at("empty") == "Looking...");
+  t.run(600);
+  CHECK(t.last().at("rows").size() == 3);  // as they stand, with no word about a sum
+  REQUIRE(t.notes.size() == 1);
+  CHECK(t.notes[0].unjudged == 3);
+  CHECK(t.notes[0].unsummed == 3);
+  // It was waited for once; and when the word comes after all, it holds.
+  t.own.close();
+  t.w.close(t.now);
+  t.own.valued(kNone, kNone, t.now);
+  t.own.open(t.now);
+  t.w.open_own("", t.now);
+  t.w.show(true, t.now);
+  t.own.carried(t.all, t.now);
+  t.run(300);
+  CHECK(t.last().at("rows").size() == 3);
+  t.own.valued({true, false, false, false, false}, {true, false, false, false, false}, t.now);
+  t.run(300);
+  CHECK(each(t.last().at("rows"), "label") == std::vector<std::string>{"Tin whistle", "Bread knife +7"});
+}
+
+TEST_CASE("own goods: what was read once stands there at once the next time, and the rest is asked for again") {
+  Sack s;
+  for (std::uint32_t i = 0; i < 90; ++i) s.add(tool(100 + i), {.name = "Spoon " + std::to_string(i), .icon = 1 + i});
+  s.add(tool(7), {.name = "Blot", .read = false});
+  s.open();
+  s.run(8'000);
+  REQUIRE(s.last().at("rows").size() == 90);
+  s.own.close();
+  s.w.close(s.now);
+  s.step();
+  s.all.erase(s.all.begin());  // sold meanwhile
+  s.add(tool(300), {.name = "New spoon", .icon = 400});  // and found
+  s.all.back().one = 9'000;
+  s.tables.at({ItemKind::Goods, 7}).read = true;
+  const std::size_t asks = s.asks.size(), pictures = s.pictures.size(), bodies = s.bodies.size();
+  s.open();
+  s.step();
+  s.step();
+  REQUIRE(s.bodies.size() > bodies);
+  CHECK(s.bodies[bodies].at("rows").size() >= 89);
+  for (const json& row : s.bodies.back().at("rows")) {
+    if (row.at("label") == "New spoon" || row.at("label") == "Blot") continue;
+    CHECK((row.contains("picture") && row.contains("note")));
+  }
+  s.run(3'000);
+  CHECK(s.last().at("rows").size() == 91);
+  REQUIRE(s.asks.size() == asks + 3);  // the two things, and the words of each
+  CHECK(s.asks[asks].kind == WaresAsk::Kind::Things);
+  CHECK(s.asks[asks].how_many == 2);
+  CHECK(s.pictures.size() == pictures + 1);
+  CHECK(s.pictures.back() == 400);
+}
+
+TEST_CASE("own goods: the pictures of what is seen first come first, then the other tabs' signs, and then the rest") {
+  Sack s;
+  for (std::uint32_t i = 0; i < 50; ++i) s.add(tool(100 + i), {.name = "Spoon " + std::to_string(i), .icon = 1 + i});
+  s.add({ItemKind::Weapon, 1'000'000}, {.name = "Knife", .tab = WareTab::Melee, .icon = 90});
+  s.add({ItemKind::Weapon, 1'000'100}, {.name = "Fork", .tab = WareTab::Melee, .icon = 91});
+  for (std::uint32_t i = 0; i < 200; ++i) {
+    s.add({ItemKind::Armour, 1'000'000 + 1000 * i}, {.name = "Hat " + std::to_string(i), .tab = WareTab::Head, .icon = 300 + i});
+  }
+  s.open();
+  s.w.show(false, s.now);
+  s.run(3'000);
+  REQUIRE(s.pictures.empty());
+  s.w.show(true, s.now);
+  s.run(3'000);
+  REQUIRE(s.pictures.size() == 52);  // no other tab's but its sign
+  CHECK(s.pictures[kWaresSeen - 1] == kWaresSeen);
+  CHECK(s.pictures[kWaresSeen] == 90);
+  CHECK(s.pictures[kWaresSeen + 1] == 300);
+  CHECK(s.pictures[kWaresSeen + 2] == kWaresSeen + 1);
+  CHECK(s.pictures.back() == 50);
+}
+
+TEST_CASE("own goods: as more of them come in no cell moves, and the sheet on the screen is never taken away for it") {
+  Sack s;
+  for (std::uint32_t i = 0; i < 180; ++i) s.add(tool(100 + i), {.name = "Spoon " + std::to_string(i), .icon = 1 + i});
+  s.open();
+  std::map<std::string, int> cell;
+  std::uint32_t sheets = 0;
+  for (int i = 0; i < 200; ++i) {
+    s.sheet.reset();
+    s.now += 50;
+    for (const auto& a : {s.own.ask(), s.w.ask()}) {
+      if (a) s.tell(*a);
+    }
+    s.own.tick(s.now);
+    if (auto n = s.own.news()) s.w.own(std::move(n->goods), n->carried, n->whole, s.now);
+    while (const auto p = s.w.picture()) s.w.drawn(p->ref, WarePicture{2, 2, Sack::marked(p->icon)}, s.now);
+    s.w.tick(s.now);
+    if (const auto sheet = s.w.sheet()) {
+      ++sheets;
+      CHECK_FALSE(sheet->rgba.empty());
+      CHECK(sheet->width == kWaresAcross * kWaresCell);
+    }
+    if (const auto b = s.w.body()) {
+      const json body = json::parse(*b);
+      for (const json& row : body.at("rows")) {
+        if (!row.contains("picture")) continue;
+        const auto [at, first] = cell.emplace(row.at("id"), row.at("picture"));
+        CHECK(at->second == row.at("picture"));
+      }
+    }
+  }
+  CHECK(cell.size() == 180);
+  CHECK(sheets >= 1);
 }
 
 TEST_CASE("own goods: what is left to the player's own hand, for no trader gives a thing back") {
@@ -592,6 +737,7 @@ TEST_CASE("own list: what can't be read is asked for again, but never where nobo
 
 TEST_CASE("own goods: an answer about another thing than was asked for is taken for none") {
   OwnGoods own;
+  own.valued(kNone, kAll, 1'000);
   own.open(1'000);
   own.carried({{tool(1), 1, 1, false}, {tool(2), 2, 1, false}, {tool(3), 3, 1, false}}, 1'000);
   const auto a = own.ask();

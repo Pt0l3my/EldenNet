@@ -570,17 +570,17 @@ TEST_CASE("talk scripts: the pictures of a merchant's goods go last, one soon af
   REQUIRE(heard[0].picture);
   CHECK(heard[0].picture->width == 2);
   CHECK(heard[0].picture->rgba == d.pixels);
-  // The next needs no pause but a short one; an empty one and one the game doesn't have are no picture.
+  // The next needs no pause; an empty one and one the game doesn't have are no picture.
   r.scripts.ask(Wares::PictureAsk{32, 9002});
-  r.step(TalkScripts::kPicturesMs);
-  REQUIRE(r.process.asked.size() >= 3);
+  r.step(0);
+  REQUIRE(r.process.asked.size() == 4);
   d = {};
   d.id = 3;
   d.width = d.height = 4;
   r.process.say(d);
   r.step(10);
   r.scripts.ask(Wares::PictureAsk{33, 9003});
-  r.step(TalkScripts::kPicturesMs);
+  r.step(0);
   msg::Fault f;
   f.id = 4;
   f.why = msg::Outcome::NotFound;
@@ -605,4 +605,95 @@ TEST_CASE("talk scripts: the pictures of a merchant's goods go last, one soon af
   heard = r.scripts.take_pictures();
   REQUIRE(heard.size() == 1);
   CHECK(heard[0].ref == 34);
+}
+
+TEST_CASE("talk scripts: several pictures are asked for ahead, and what else is wanted goes right behind those") {
+  Rig r;
+  r.opened();
+  const auto drawn = [](std::uint32_t id) {
+    msg::SmallDrawn d;
+    d.id = id;
+    d.width = d.height = 1;
+    d.seen = 1;
+    d.pixels = std::string(3, static_cast<char>(id)) + '\xFF';
+    return d;
+  };
+  const auto refs = [&] {
+    std::vector<std::uint32_t> out;
+    for (const auto& h : r.scripts.take_pictures()) {
+      // Its own: the sixteenth question is the one for the lines.
+      if (h.picture) CHECK(h.picture->rgba[0] == static_cast<char>(h.ref <= 115 ? h.ref - 100 : h.ref - 99));
+      out.push_back(h.ref);
+    }
+    return out;
+  };
+  for (std::uint32_t i = 1; i <= 20; ++i) r.scripts.ask(Wares::PictureAsk{100 + i, 9000 + i});
+  const std::size_t before = r.process.asked.size();
+  r.step();
+  REQUIRE(r.process.asked.size() == before + TalkScripts::kPicturesAhead);
+  CHECK(std::get<msg::Small>(r.process.asked[before + 3]).number == 9004);
+  r.step();
+  CHECK(r.process.asked.size() == before + TalkScripts::kPicturesAhead);
+  // Three come at once, and as many more go out in the same step.
+  for (const std::uint32_t id : {1u, 2u, 3u}) r.process.say(drawn(id));
+  r.step(10);
+  CHECK(refs() == std::vector<std::uint32_t>{101, 102, 103});
+  CHECK(r.process.asked.size() == before + TalkScripts::kPicturesAhead + 3);
+  // The lines go behind what the reader has, and no picture behind them.
+  r.scripts.ask(question(7));
+  r.step(10);
+  CHECK(std::holds_alternative<msg::Lines>(r.process.asked.back()));
+  CHECK(r.process.asked.size() == before + 16);
+  for (std::uint32_t id = 4; id <= 15; ++id) r.process.say(drawn(id));
+  r.step(10);
+  CHECK(refs().size() == 12);
+  CHECK(r.process.asked.size() == before + 16);
+  CHECK(r.scripts.take_heard().empty());
+  r.process.say(found(16));
+  r.step(10);
+  CHECK(r.scripts.take_heard().size() == 1);
+  CHECK(r.process.asked.size() == before + 16);
+  r.step();
+  CHECK(r.process.asked.size() == before + 21);
+  // The time of each is counted from the answer before it.
+  (void)r.scripts.take_picture_count();
+  r.process.say(drawn(17));
+  r.step(30);
+  r.process.say(drawn(18));
+  r.step(40);
+  const auto count = r.scripts.take_picture_count();
+  REQUIRE(count);
+  CHECK(count->drawn == 2);
+  CHECK(count->ms == 70);
+  CHECK(count->most_ms == 40);
+  CHECK(refs() == std::vector<std::uint32_t>{116, 117});
+  // Those that wait when it ends are told so, in their order; asked of it or not.
+  for (std::uint32_t i = 21; i <= 40; ++i) r.scripts.ask(Wares::PictureAsk{100 + i, 9000 + i});
+  r.process.say(drawn(20));  // out of its turn
+  r.step(10);
+  CHECK_FALSE(r.scripts.runs());
+  const auto left = refs();
+  REQUIRE(left.size() == 23);
+  CHECK(left.front() == 118);
+  CHECK(left.back() == 140);
+}
+
+TEST_CASE("talk scripts: of several pictures the one that doesn't come ends the talk in its own time") {
+  Rig r;
+  r.opened();
+  for (std::uint32_t i = 1; i <= 2; ++i) r.scripts.ask(Wares::PictureAsk{i, i});
+  r.step();
+  r.step(TalkScripts::kAnswerMs - 10);
+  CHECK(r.scripts.runs());
+  msg::Fault f;
+  f.id = 1;
+  f.why = msg::Outcome::NotFound;
+  r.process.say(f);
+  r.step(5);
+  r.step(TalkScripts::kAnswerMs - 10);
+  CHECK(r.scripts.runs());
+  CHECK(r.scripts.take_pictures().size() == 1);
+  r.step(10);
+  CHECK_FALSE(r.scripts.runs());
+  CHECK(r.scripts.take_pictures().size() == 1);
 }

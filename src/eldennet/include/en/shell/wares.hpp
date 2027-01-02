@@ -4,24 +4,29 @@
 //
 // - **A shop is wanted, then shown.** From open() on its goods are read, over the ring to the game's thread
 //   (en/proto/wares_read.hpp), so that they are at hand when the player asks for them. Their words and their pictures
-//   are read only while it is shown, the open tab's first, and let go when it closes.
+//   are read only while it is shown, the open tab's first.
+// - **Read once in a start of the game** (the owner, 2027-01-02): a thing's words and its picture stay in memory when
+//   the shop closes, within a bound, so that they stand there at once the next time, in whatever shop it is.
 // - **What is for sale now.** A good stands there only while all that the game asks for it is known and holds: its
 //   flag, and how many are left. As long as the shop is shown it is looked at again every kWaresLookMs.
 // - **By kinds**: "All goods" and a tab for each kind that the merchant has something of, fewer kinds than the
 //   game's own windows have (the owner, 2027-01-01); the goods kind after kind as the inventory's own tabs follow each
 //   other, whatever tab of ours they are under, and within one by the game's own number where a count in play says that
 //   it can be sorted by (wares_order.hpp), else in the table's own order.
-// - **A picture is asked of the devkit's reader** (a process of its own), once for each number and one after the other.
-//   Its cell stays its own while the shop is open; the sheet is given when something new is on it, at most every
-//   kWaresSheetMs, and a row names its cell from then on: until then the grid shows the good's name.
+// - **A picture is asked of the devkit's reader** (a process of its own), once for each number and kWaresAtOnce ahead.
+//   Its cell stays its own while the shop is open; the sheet is given when something new is on it, the first at once
+//   and each later one after a longer while than the one before, and a row names its cell from then on: until then the
+//   grid shows the good's name.
 // - **It only shows.** Nothing here buys, and nothing is asked of the game but to be read.
 //
 // Pure; T6's. Names, words and pictures are the game's: in memory alone, and never in a log, which has counts.
 #include <array>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -32,14 +37,23 @@ namespace en::shell {
 inline constexpr std::uint64_t kWaresLookMs = 3'000;
 inline constexpr std::uint64_t kWaresLateMs = 15'000;   // for an answer of the game's thread: given up, and asked again
 inline constexpr std::uint64_t kWaresBodyMs = 250;      // from one body to the next, but for the first and a tab's
-inline constexpr std::uint64_t kWaresSheetMs = 500;
+inline constexpr std::uint64_t kWaresWordsMs = 1'000;   // likewise where nothing is new in it but the goods' words
+// From the first sheet of a tab to its next, and twice as long from each to the one after, up to the last; or as soon
+// as no picture is under way.
+inline constexpr std::uint64_t kWaresSheetMs = 500, kWaresSheetMostMs = 4'000;
 inline constexpr std::uint32_t kWaresCell = 128;        // a cell's side in pixels
 inline constexpr std::size_t kWaresNote = 400;          // characters of a good's words, likewise
 inline constexpr std::size_t kWaresBytes = 65'536;      // of a body
 inline constexpr std::size_t kWaresRows = 200;          // and its rows
 inline constexpr std::size_t kWaresTabs = 24;           // and its tabs
-inline constexpr std::size_t kWaresCells = 256;         // of a sheet: 2,048 pixels either way
-inline constexpr std::size_t kWaresKept = 512;          // pictures kept beside the sheet's, while the goods are shown
+inline constexpr std::uint32_t kWaresAcross = 16;       // cells of a sheet side by side, at most: 2,048 pixels
+inline constexpr std::size_t kWaresCells = std::size_t{kWaresAcross} * kWaresAcross;
+inline constexpr std::size_t kWaresAtOnce = 12;         // pictures asked for and not yet answered
+inline constexpr std::size_t kWaresSeen = 20;           // goods at a tab's top, LIKELY seen before any other
+// What stays in memory until the game ends: bytes of pictures, of which those longest not wanted go first, and things
+// whose words are known, which all go when there would be more, but for those on the screen.
+inline constexpr std::size_t kWaresKept = std::size_t{32} << 20;
+inline constexpr std::size_t kWaresWords = 2'048;
 
 // The reader's answer to a picture's question (dk::messages::SmallDrawn's).
 struct WarePicture {
@@ -129,12 +143,16 @@ class Wares {
   [[nodiscard]] bool known() const noexcept { return known_; }
   [[nodiscard]] bool shown() const noexcept { return shown_; }
 
-  // One question at a time for the game's thread, and one for the reader; each given out once.
+  // One question at a time for the game's thread, and some for the reader, in the order that they are wanted; each
+  // given out once.
   [[nodiscard]] std::optional<proto::WaresAsk> ask() { return std::exchange(ask_, std::nullopt); }
   void told(const proto::WaresTold& told, std::uint64_t now_ms);
-  [[nodiscard]] std::optional<PictureAsk> picture() { return std::exchange(picture_ask_, std::nullopt); }
-  // None: the game has no picture of that number, or it couldn't be read. It isn't asked for again.
+  [[nodiscard]] std::optional<PictureAsk> picture();
+  // None: the game has no picture of that number, or it couldn't be read. It isn't asked for again while this is shown.
+  // Each that was given out is answered once, shown or not.
   void drawn(std::uint32_t ref, std::optional<WarePicture> picture, std::uint64_t now_ms);
+  // Something is under way for the screen, and the next tick is wanted soon.
+  [[nodiscard]] bool soon() const noexcept { return shown_ && (!drawing_.empty() || sheet_new_); }
 
   // The kinds of things whose goods can be put in order by their number (wares_order.hpp); the others' stay in the shop's
   // order. Goods that are shown stay where they are until they are put away.
@@ -158,16 +176,16 @@ class Wares {
  private:
   enum class Asked : std::uint8_t { Nothing, Goods, Words };
   struct Words {
-    proto::ItemKind thing{};
-    std::uint32_t number = 0;
     std::string brief, full;
-    friend bool operator==(const Words&, const Words&) = default;
   };
+  using Thing = std::pair<proto::ItemKind, std::uint32_t>;
   struct Cell {
     std::uint32_t icon = 0;
-    enum class State : std::uint8_t { Wanted, Asked, Here, None } state = State::Wanted;
     bool on_sheet = false;
-    WarePicture picture;
+  };
+  struct Picture {
+    WarePicture of;              // empty: there is none, or it couldn't be read
+    std::uint32_t wanted = 0;    // when it was last, as round_ counts
   };
   // A tab and the goods under it.
   struct Page {
@@ -178,15 +196,20 @@ class Wares {
   void taken(const proto::WaresTold& told, std::uint64_t now_ms);  // the end of the goods
   void put_in_order(std::vector<Good>& goods) const;
   void next_words(std::uint64_t now_ms);
-  void next_picture();
+  void next_pictures();
   void place_cells();
+  void keep(std::uint32_t icon, WarePicture picture);
+  // What has come of a number: a picture, an empty one, or null.
+  [[nodiscard]] const WarePicture* picture_of(std::uint32_t icon) const;
+  [[nodiscard]] bool asked_for(std::uint32_t icon) const;
   void make_sheet();
   void make_body();
   void forget_shown();
   // The tabs as they are now, one at least. A merchant's open one is always among them.
   [[nodiscard]] std::vector<Page> pages() const;
   void stay_on_a_tab();  // of the player's own goods: where the open one is gone, and while nobody has turned yet
-  // The goods in the order that their words and pictures are wanted: the open tab's first, and then the others'.
+  // The goods in the order that their words and pictures are wanted: the open tab's first, and then the others'. Of the
+  // player's own the signs of the other tabs come behind those of the open one that are to be seen first.
   [[nodiscard]] std::vector<const Good*> by_turn() const;
   [[nodiscard]] const Words* words_of(const Good& good) const;
   [[nodiscard]] Note note(std::string_view what) const;
@@ -213,18 +236,22 @@ class Wares {
   bool known_ = false, unread_ = false;
   std::uint64_t looked_ms_ = 0;
   std::vector<Good> goods_;       // for sale, in the shop's order
-  std::vector<Words> words_;      // read so far
-  Words word_;                    // being read
+  std::map<Thing, Words> words_;  // read since the game began
+  Thing word_of_{};               // the thing whose words are being read, and what has come of them
+  Words word_;
 
   std::vector<Cell> cells_;
-  std::vector<Cell> kept_;        // pictures of goods that the sheet has no room for now, the oldest first
   std::uint32_t across_ = 0;      // of the sheet
-  std::uint32_t picture_ref_ = 0;  // of the one asked for; 0: none
-  std::optional<PictureAsk> picture_ask_;
+  std::unordered_map<std::uint32_t, Picture> pictures_;  // by their numbers, since the game began
+  std::size_t picture_bytes_ = 0;  // of those
+  std::uint32_t round_ = 0;       // how often the cells were placed
+  std::vector<PictureAsk> drawing_;  // asked for and not answered, in order; those from given_ on not given out yet
+  std::size_t given_ = 0;
+  bool wanting_ = false;          // there may be goods whose picture nobody has asked for
   bool sheet_new_ = false, sheet_given_ = false;
-  std::uint64_t sheet_ms_ = 0;
+  std::uint64_t sheet_ms_ = 0, sheet_wait_ms_ = kWaresSheetMs;
   std::optional<WareSheet> sheet_;
-  bool body_new_ = false, body_now_ = false;
+  bool body_new_ = false, body_now_ = false, body_words_ = false;  // _words_: nothing but those
   std::uint64_t body_ms_ = 0;
   std::string last_body_;
   std::optional<std::string> body_;
