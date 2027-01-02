@@ -169,6 +169,8 @@ WorldSnapshot sample_snapshot() {
           {},
           {},
           {},
+          {},
+          {},
           {}};
   s.player = sample_player();
   s.place = Place{123'456u, fs<32>("invented_vale"), true, true};

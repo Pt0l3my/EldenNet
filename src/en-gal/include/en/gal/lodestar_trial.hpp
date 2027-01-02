@@ -1579,6 +1579,38 @@ class PointsSeek {
 // stands still while the list is up (Engine's K1348). Of a pointer only how far it moved is told, never where it stands;
 // of the other numbers none that could be letters.
 //
+// THE ENTRIES' OWN NUMBERS (Options::keys; the thing that is lit in a shop: Engine Support's ESL34, Engine's K1484): the same
+// search keeps whole numbers from kLeastKey on too, where each of the lines has a number of its own and the line that came
+// twice the same one both times. What a row of a table or a thing may be numbered is let through and nothing else (key_of):
+// no two letters side by side, no letters with a text's end behind them, no fraction; and no half of an address: where the
+// eight bytes that hold it lead into memory of the process it is left out (leads). kMaxKeys places at most, those nearest the
+// root, and kMaxKeysOne of one object, so that a table beside the list doesn't fill the room. The file tells each such number
+// once, in the order they are met (record 13); in the numbers' own records stands which of them it is, from 1, nought where
+// nothing stands there, and -1 for all ones. Two letters of one byte each with noughts behind them may be a number too, and
+// are let through only where another line has a number below 65,536 at the same place that is none (Engine's K1491).
+//
+// WHERE THE WALK BEGINS (Options::way; rounds 73 and 74: what hangs behind the menus' whole object filled the room before
+// the shop's page was done). The pointers from the root to one window: its own objects come first and may take all the
+// room, and what the statics point to has what they leave. The search waits until the window is there.
+//
+// A SHOP'S ROWS (Options::shops; Engine's K1491): the numbers of the goods that stand still, as a page's own list of them
+// would. The caller hands over the rows of the game's table of shops once (rows(), each row's number and the thing it
+// sells, by wants_rows()). While the first copy is made, every four bytes of the window's own objects that are one of
+// those numbers are noted. At the end the merchant is told by them: the kRunSpan numbers in a row that hold most of the
+// rows met, if they are kLeastRows at least and twice those of any stretch beside them (record 14). Of the noted places
+// only those are told that hold a row of this merchant or a thing that such a row sells, that read the same at the end by
+// their way from the root, and that are no half of an address; they share the room of kMaxKeys with the lit entry's own,
+// after those, and are followed like them.
+//
+// THE PLAYER'S OWN THINGS (Options::own, in place of a shop's rows; a page that sells them: Engine's K1497, Quarry's QY394).
+// The caller hands over what the player carries, as ErBackend::bag_look reads it, once a second (carried(), by wants_bag()).
+// A thing is known there by three things: its handle, which no other has; its own number, which two alike have both; and
+// its row in the list. So the search lets handles through beside the other numbers, where they equal one the list has or
+// had, and no other number with its highest bit set; and tells two forms of a row: a whole number that is a row in use on
+// each of the lines (kRow), and a pointer to a row's first byte (kRowAt), told by the row and never by where it leads. What
+// stands still is noted as a shop's is, by handle, number or pointer; there is no merchant to tell, so every row counts.
+// The list itself is not walked: it would be met a row at a time. The file tells it whole at first, and then what changed.
+//
 // A PLACE ON THE SCREEN (Options::place; the compass's own, which round 65 told and whose holder it did not find; Engine's
 // K1367): the walk alone, with room for four times as many objects and no turning. In every object met it looks for the
 // two numbers within kPlaceApart bytes of each other, in either order: in pixels and in twentieths, as single and as
@@ -1596,7 +1628,9 @@ class PointsSeek {
 // are 6 to 10. A press before its line's pass was done, or another HUD's object, ends it (`missed`).
 //
 // The file (lodestar-turns.bin), little-endian. A head: the eight bytes "ENTRN\0\0\1", u32 schema (1; 2: a marker's,
-// whose headings are lines; 3: a place's; 4: the view's with a switch afterwards), u32 the head's size (16). Then records, each a u8 type and its payload:
+// whose headings are lines; 3: a place's; 4: the view's with a switch afterwards; 5: a marker's with the entries' own numbers;
+// 6: and with a shop's rows; 7: and with the player's own things), u32 the head's size (16). Then records, each a u8 type
+// and its payload:
 //   1 look     u32 ms since the first look, u8 the marks passed, u8 the stage reached, f32 the heading (-1: not read)
 //   2 pass     u8 which (1 the second copy of the first direction, to 4), f32 the heading, u32 objects read, u32 refused,
 //              u32 numbers that go on, u32 beyond the room for them, u32 objects that have moved
@@ -1619,6 +1653,15 @@ class PointsSeek {
 //  12 again    nothing: the switch's search begins. What follows is as in a marker's file, and the numbers are counted
 //              from 0 anew; a number's form may be kBit (the bit's number and one, less than nought while it is clear)
 //              or kThere (1 a pointer is there, 0 none)
+//  13 key      u16 which (from 1, one after another), u32 an entry's own number. Which 0: how many more places held such
+//              numbers than are told.
+//  14 shop     u32 the first and u32 the last row met of the merchant's (0: none was told from the rest), u16 how many of
+//              his rows were met, u16 how many of the best stretch beside them, u32 the rows of the table (0: it was not
+//              read), u32 the places noted. Of the player's own things: 0, 0, how many of them were met, 0, how many rows
+//              the list had, and the places
+//  15 bag      u32 how many rows the game says are in use, u8 1 the list was read whole and 2 what is worn is known, u16 n,
+//              then n of: u16 the row, u32 the handle, u32 the thing's number with its kind, u32 how many, u8 1 worn. All of
+//              them at first, then those that changed (handle, number and how many 0: the row is free again)
 class TurnSeek {
  public:
   static constexpr std::size_t kMaxObjects = std::size_t{1} << 18, kMaxKept = std::size_t{256} << 20,
@@ -1629,6 +1672,13 @@ class TurnSeek {
                                  kStepReads = 2048, kStillLooks = 8, kNotRead = 0xFFFF'FFFFu;
   static constexpr std::uint32_t kLines = 4, kMostLine = 16, kSmall = 32, kMaxStirs = 200;  // of a marker's search
   static constexpr std::size_t kMaxMarkerHolders = 1024;
+  // Of the entries' own numbers: the least (past a letter of two bytes), the places told, those of one object, and the
+  // different numbers told.
+  static constexpr std::uint32_t kLeastKey = 592, kMaxKeys = 256, kMaxKeysOne = 16, kMaxKeysMet = 1024;
+  // Of a shop's rows: the numbers in a row that one merchant's rows lie within, the fewest of them that tell him, the
+  // places noted, those of one object that are told, and how long the first copy waits for the table.
+  static constexpr std::uint32_t kRunSpan = 100, kLeastRows = 4, kMaxNoted = 1u << 16, kMaxStillOne = 64;
+  static constexpr std::uint64_t kRowsWaitUs = 10'000'000, kBagEveryUs = 1'000'000;
   static constexpr std::size_t kMaxPlaces = 64, kMaxObjectsPlace = std::size_t{1} << 20;  // of a place's search
   static constexpr std::uint32_t kPlaceApart = 64;
   static constexpr std::uint64_t kPlaceAfterUs = 2'000'000;
@@ -1639,7 +1689,9 @@ class TurnSeek {
   static constexpr double kStillLeast = 0.05, kStillMost = 1e5;
   static constexpr std::int32_t kMostWhole = 1'000'000;
   enum Form : std::uint8_t { kF32 = 0, kI32 = 1, kF64 = 2, kI16 = 3, kU8 = 4, kPointer = 5,  // the last two: a marker's
-                             kBit = 6, kThere = 7 };                                        // and a switch's
+                             kBit = 6, kThere = 7,                                          // and a switch's
+                             kKey = 8,                                                      // and a list's own numbers
+                             kRow = 9, kRowAt = 10 };                                       // and rows of the player's list
   // What a word of an object on the way to a marker reads: four bytes each below kSmall; a share, 0 to 1; neither (it is
   // not told); or its object is gone.
   enum Stir : std::uint8_t { kBytes = 0, kShare = 1, kOther = 2, kNone = 3 };
@@ -1667,6 +1719,11 @@ class TurnSeek {
     };
     Marker marker;
     Marker after;  // the switch's four presses after the view's search: from, and the lines 1 and 2 in turn (0: none)
+    bool keys = false;  // of a marker's search: the entries' own numbers too (below)
+    bool shops = false;  // and with them the numbers that stand still and are a row of the shops' table, or its thing
+    bool own = false;    // or, in place of those, what the player carries
+    std::array<std::uint32_t, 4> way{};  // the offsets of the pointers from the first root to where the walk begins
+    std::uint32_t way_n = 0;             // 0: at the root's own object, all of it
     std::uint32_t stage_from = 0;  // the stages of the searches before this one, which stage() counts too
     std::array<std::int32_t, 2> place{};  // a place's two numbers, in whole pixels, neither nought (0, 0: the view)
     std::uint32_t save_slot = 0, sheet_word = kNotRead;  // what is not entered: the save data's object, and the sheet
@@ -1677,6 +1734,11 @@ class TurnSeek {
     std::uint64_t (*clock)(void*) = nullptr;       // null: by kStepReads a look
     void* clock_self = nullptr;
   };
+  // A row of the shops' table: its number, and what it sells, with the kind in the four highest bits as the game has it.
+  struct Row {
+    std::uint32_t row = 0, thing = 0;
+    friend bool operator==(const Row&, const Row&) = default;
+  };
   explicit TurnSeek(Options options);
   ~TurnSeek();
   TurnSeek(const TurnSeek&) = delete;
@@ -1685,6 +1747,10 @@ class TurnSeek {
   void mark() noexcept;                                         // the next span begins; any thread
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] bool wants_rows() const noexcept;               // the stepping thread's: until rows() came
+  void rows(std::vector<Row> of);                               // the stepping thread's; none: they can't be read
+  [[nodiscard]] bool wants_bag(std::uint64_t now_us) const noexcept;  // the stepping thread's: once a second
+  void carried(const BagSeen* of, std::uint64_t now_us);              // the stepping thread's; null: not read this time
   [[nodiscard]] std::uint32_t stage() const noexcept;           // stage_from and 0 to 5, as above (a switch's 6 to 10)
   [[nodiscard]] TurnsFound found() const;
   [[nodiscard]] std::vector<std::byte> drain();  // what the file gained since the last call; any thread, one at a time

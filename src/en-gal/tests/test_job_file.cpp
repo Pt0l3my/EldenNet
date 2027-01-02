@@ -260,7 +260,7 @@ TEST_CASE("job file: package 73's jobs look for a list's marker, each line held 
     REQUIRE(job);
     const bool list = name == "p73-list", question = name == "p73-question";
     if (!list && !question) {
-      if (name != "p77-compass" && name != "p78-buy" && name != "p78-sell") CHECK(job->markers.empty());
+      if (name != "p77-compass" && name != "p78-buy" && name != "p78-sell" && !name.starts_with("p79-")) CHECK(job->markers.empty());
       continue;
     }
     ++seen;
@@ -319,6 +319,42 @@ TEST_CASE("job file: package 78's two jobs in a shop search twice, each search w
   }
 }
 
+TEST_CASE("job file: package 79's two jobs go from the shop's own window, one with the merchant's rows, one with the player's things") {
+  for (const auto& [name, sells, marks] : {std::tuple(std::string_view("p79-goods"), false, 9u), std::tuple(std::string_view("p79-sell"), true, 12u)}) {
+    CAPTURE(name);
+    const auto job = read_job(std::ranges::find(kAllJobs, name, &JobText::name)->text, kBothWords);
+    REQUIRE(job);
+    REQUIRE(job->markers.size() == 1);
+    const JobFile::Marker& m = job->markers[0];
+    CHECK(m.from == (sells ? 3 : 2));
+    CHECK(m.at == std::array<std::uint8_t, 4>{1, 2, 3, 1});
+    CHECK(m.keys);
+    CHECK(m.window);
+    CHECK(m.shops == !sells);
+    CHECK(m.own == sells);
+    CHECK(job->needs_word() == sells);  // what is carried stands in the character's sheet
+    CHECK_FALSE(job->writes());
+    CHECK(job->marks() == marks);
+    check_limits(*job, sells);
+    std::vector<std::uint32_t> asked, holds;
+    std::uint32_t mark = 0;
+    for (std::size_t i = 0; i < job->steps.size(); ++i) {
+      const Step& s = job->steps[i];
+      if (s.wait && !s.mark) continue;
+      ++mark;
+      for (const Ask& a : s.expect) {
+        if (a.what != Expect::Marker) continue;
+        asked.push_back(a.watch);
+        if (a.watch == 5) continue;
+        CHECK(mark == m.from + a.watch - 1);
+        holds.push_back(i + 1 < job->steps.size() && job->steps[i + 1].wait ? job->steps[i + 1].seconds : 0);
+      }
+    }
+    CHECK(asked == std::vector<std::uint32_t>{1, 2, 3, 4, 5});
+    CHECK(holds == std::vector<std::uint32_t>{30, 10, 10, 10});  // the first walk, and up to ten seconds for the lists
+  }
+}
+
 TEST_CASE("job file: searches for a marker one after another: each has its own four presses, and its own five stages") {
   const auto text = [](std::string_view seek, std::string_view last) {
     std::string t = "schema = 1\nid = \"t\"\nwhat = \"a test\"\n" + std::string(seek);
@@ -336,6 +372,33 @@ TEST_CASE("job file: searches for a marker one after another: each has its own f
     const std::string r = refusal(text(seek, last));
     CHECK_MESSAGE(r.find(why) != std::string::npos, r);
   };
+  // The entries' own numbers are asked for search by search.
+  const std::string keys = "[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = true\n[[seek.marker]]\nfrom = 6\nat = [1, 2, 1, 2]\n";
+  const auto own = read_job(text(keys, "marker:10"));
+  REQUIRE_MESSAGE(own, refusal(text(keys, "marker:10")));
+  CHECK(own->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}, true}, {6, {1, 2, 1, 2}, false}});
+  says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = 1\n", "looks", "seek.marker[1].keys");
+  // And so is where its walk begins, and the shops' rows, which need both.
+  const std::string shop = "[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = true\nwindow = true\nshops = true\n"
+                           "[[seek.marker]]\nfrom = 6\nat = [1, 2, 3, 1]\nwindow = true\n";
+  const auto page = read_job(text(shop, "marker:10"));
+  REQUIRE_MESSAGE(page, refusal(text(shop, "marker:10")));
+  CHECK(page->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}, true, true, true}, {6, {1, 2, 3, 1}, false, true, false}});
+  for (const char* const one : {"keys = true\nshops = true\n", "window = true\nshops = true\n"}) {
+    says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\n" + std::string(one), "looks", "seek.marker[1].shops: needs keys and window");
+  }
+  // Or the player's own things in place of the shops': they stand behind the character's sheet, so it needs the word.
+  const std::string mine = "[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = true\nwindow = true\nown = true\n";
+  const auto things = read_job(text(mine, "marker:5"), {.allow_sheet = true});
+  REQUIRE_MESSAGE(things, refusal(text(mine, "marker:5"), {.allow_sheet = true}));
+  CHECK(things->markers == std::vector<JobFile::Marker>{{2, {1, 2, 3, 1}, true, true, false, true}});
+  says(mine, "looks", "seek.marker[1].own: needs the owner's word: the start file does not carry --allow-sheet");
+  says(mine + "shops = true\n", "looks", "seek.marker[1].own: is not for a search with shops");
+  says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = true\nown = true\n", "looks", "seek.marker[1].own: needs keys and window");
+  says("[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\nwindow = true\n", "looks",
+       "seek.marker.window: is not for a switch's search beside turns");
+  says("[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\nkeys = true\n", "looks",
+       "seek.marker.keys: is not for a switch's search beside turns");
   says(two, "marker:11", "asks for a marker's search that the job does not have");
   says(two, "marker:21", "must be looks, line");
   says(two, "marker:010", "must be looks, line");

@@ -310,7 +310,19 @@ struct Options {
   // the start of a block of 16 KiB, and a window that is made anew each time it opens hangs behind it (world.cpp's
   // show_list); the windows' keeper beside it tells whether one is up, which was the last, and what was chosen there: the
   // marked one, as the window goes. Between a list and a question there is a 0.
+  // And package 79: 301 and on a shop's page for buying, 401 and on the one for selling, with the cell 0 and on lit: a
+  // window of its own kind (world.cpp's show_page). A page opens from nothing and closes to nothing: a 0 stands between.
+  // 501 and on: a page for buying as well, of the four goods that the near people's own shop has for sale (of its sheet's
+  // rows 100 to 107); 511 and on, the same with a fifth that is sold out.
   std::vector<std::uint32_t> list_marker;
+  // amount_box (with list_marker): pairs (tenth of a second of the world, number): the box over the page that asks how many
+  // pieces is up with that number from then on; 0: it is gone.
+  std::vector<std::uint32_t> amount_box;
+  // own_things F,T,S (with wide_sheet): the sheet holds what the player carries as the game's does: 22 handles of what is
+  // worn at 0x340, the same things' numbers at 0x398, and at 0x418 the way to 2,688 places of 24 bytes (a handle, a number, how
+  // many), their number at 0x414 and how many are in use at 0x420. The head piece is off from the world's tenth of a second F
+  // to T; at S one of the thing on the selling page's first cell is sold, for 25 runes.
+  std::vector<std::uint32_t> own_things;
   // own_menu: pairs (from, to): the game's own menu is up from frame `from` to frame `to`: the gauge board's state 1.
   std::vector<std::uint32_t> own_menu;
   // map_up (with hud_off): pairs (from, to, tenths of a second of the world): that menu, the map, by the clock. A job's

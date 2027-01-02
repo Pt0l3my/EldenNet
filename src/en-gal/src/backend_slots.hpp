@@ -56,6 +56,14 @@ enum : std::size_t {
   kWindow,
   kWindowList,
   kWindowQuestion,
+  kWindowGoods,
+  kGoodsCells,
+  kWindowKinds,
+  kKindsRow,
+  kAmountDesk,
+  kAmountBox,
+  kAmount,
+  kBag,
   kElement,  // one element of an array (layout_look)
   kCount
 };

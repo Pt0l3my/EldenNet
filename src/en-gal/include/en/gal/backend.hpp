@@ -227,6 +227,15 @@ class ErBackend final : public proto::GameBackend {
     std::optional<bool> known;  // the known flag: set, not set, or not read (no store yet, or a read refused)
   };
   FlagsAlone flags_alone(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  // The table of shops alone, in ticks of its own (package 79; Engine's K1491): every row's number and the thing it
+  // sells, its kind in the four highest bits as the game has it (weapons 0, armour 1, talismans 2, goods 4, ashes 8), by
+  // the layout's [wares] and its proof. For a build that looks for where the game numbers a good. Running: some of it, call
+  // again; Failed: the layout has no such table, or it is not what the layout says.
+  struct ShopRow {
+    std::uint32_t row = 0, thing = 0;
+    friend bool operator==(const ShopRow&, const ShopRow&) = default;
+  };
+  PhaseA shops_alone(const proto::GameThread& gt, std::vector<ShopRow>& out);
   // The world's leads alone, in a tick of its own (the seventeenth read-only round; WHY§567 to §569): for a build
   // whose layout places the game's state's slot, the main player's word, a character's parts with the health and the
   // position, and the near list, and not yet the rest of the world's and the player's groups, so that snapshot()
@@ -413,6 +422,7 @@ class ErBackend final : public proto::GameBackend {
       float distance = -1.0f;
       bool on_screen = false;
       bool dead = false;
+      bool lives = false;     // it has that mark and health all the same (round 72: a helper who stood and fought so)
       bool summoned = false;  // from the list of the summoned (set_summons), its distance from the two places
       // Whom its felled_by names, where the layout binds it (package 51; a lead): the handle is compared here and
       // told to no caller. kByNear: a character of this same list, by its kind's number.
@@ -460,6 +470,9 @@ class ErBackend final : public proto::GameBackend {
   // the list by the layout's [wares.own], only to show the player what they have to sell: O285's note of 2027-01-01.)
   // `sheet`: gear_look's. False: a read was refused, or a list behind a pointer has none there.
   bool goods_look(const proto::GameThread& gt, std::uint64_t sheet, const GoodsList& list, std::vector<GoodsSeen>& out);
+  // What the player carries, whole, through the layout's `bag`, a tick of its own. False: no player in the world, or the
+  // layout has no such list, or a read was refused; `out` is then empty.
+  bool bag_look(const proto::GameThread& gt, BagSeen& out);
   // The states of the thousand flags from group * 1000 on, a tick of its own (the sheets' search of a job): 1 read,
   // 0 the game keeps no such group, -1 not now (no store yet, a read refused, or the group is off).
   int flag_group(const proto::GameThread& gt, std::uint32_t group, std::span<std::byte, 125> states);
@@ -690,6 +703,7 @@ class ErBackend final : public proto::GameBackend {
   void keep_missed(const proto::GameThread& gt, proto::WorldSnapshot& out, std::size_t near);
   void read_ui(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_choice(const proto::GameThread& gt, proto::Ui& out);
+  void count_page(const proto::GameThread& gt, std::uint64_t first, proto::Ui::Page& page, std::uint32_t step);
   void read_place(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // The camera as it stands this frame, for the render feed: false where it can't be read or is no camera. A miss is
@@ -1164,6 +1178,17 @@ class ErBackend final : public proto::GameBackend {
   bool talk_asked_ = false;  // once at least
   std::uint64_t window_at_ = 0;    // where the talk's window stood at the last look; 0: none was up
   std::uint32_t window_number_ = 0;
+  // A shop's page whose things are being counted (count_page): which list it is, how far this round of looking is and
+  // what it has found, and what the last whole one found.
+  struct PageCount {
+    std::uint64_t first = 0;
+    std::uint32_t window = 0;
+    std::uint16_t listed = 0;
+    std::uint8_t tab = 0;
+    std::uint32_t at = 0, filling = 0;
+    std::uint16_t filled = 0;
+    bool counted = false;
+  } page_count_;
   std::size_t talk_at_ = 0;       // the ids answered so far
   std::uint8_t talk_tries_ = 0;   // of the next one
   std::uint32_t talk_set_ = 0;    // the flags read so far that are set

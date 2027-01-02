@@ -98,7 +98,8 @@ TEST_CASE("layout look: a job names a field by its class and its own label, an e
     CAPTURE(text);
     CHECK(layout_ask(text) == std::optional<LayoutAsk>(last));
     CHECK(labels.insert(text).second);
-    const bool own = spec.cls == roles::Cls::PlayerData || spec.cls == roles::Cls::SaveData || spec.cls == roles::Cls::ItemId;
+    const bool own = spec.cls == roles::Cls::PlayerData || spec.cls == roles::Cls::SaveData || spec.cls == roles::Cls::ItemId ||
+                     spec.cls == roles::Cls::Bag;
     CHECK(rule.needs_word == own);
   }
   CHECK(labels.size() > 50);
@@ -282,6 +283,136 @@ lit = { off = 0xC, ty = "u32", group = "ui" }
   // Every other pointer is told as there, an address in the image or not.
   w.mem.put<std::uint64_t>(windows + 0x8, w.base + 0x1230);
   CHECK(r.one("windows.window") == V{V::kRead, V::kThere, 1});
+}
+
+TEST_CASE("layout look: a shop's page, its lit cell and its kinds, in a shop's window alone; and the box that asks how many") {
+  const char* const popup = "popup = { off = 0x10, ty = \"ptr\", group = \"ui\" }";
+  Rig r({{popup, std::string(popup) + ", windows = { off = 0x40, ty = \"ptr\", far = true, group = \"ui\" }, "
+                                      "amounts = { off = 0x48, ty = \"ptr\", far = true, group = \"ui\" }"},
+         {"[class.popup]", R"([enum.talk_window]
+values = { 4656 = "list", 17760 = "shop" }
+
+[class.windows]
+copy_size = 0x10
+status = "lead"
+[class.windows.fields]
+window = { off = 0x8, ty = "ptr", group = "ui" }
+up = { off = 0x20, ty = "u32", far = true, group = "ui" }
+
+[class.window]
+copy_size = 0x8
+status = "lead"
+[class.window.fields]
+kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }
+kinds = { off = 0x60, ty = "ptr", far = true, group = "ui" }
+goods = { off = 0xB0, ty = "ptr", far = true, group = "ui" }
+
+[class.window_goods]
+copy_size = 0x10
+status = "lead"
+[class.window_goods.fields]
+cells = { off = 0x8, ty = "ptr", group = "ui" }
+
+[class.goods_cells]
+copy_size = 0x20
+status = "lead"
+[class.goods_cells.fields]
+lit = { off = 0x10, ty = "i32", group = "ui" }
+columns = { off = 0x14, ty = "i32", group = "ui" }
+rows = { off = 0x18, ty = "i32", group = "ui" }
+
+[class.window_kinds]
+copy_size = 0x8
+status = "lead"
+[class.window_kinds.fields]
+row = { off = 0x0, ty = "ptr", group = "ui" }
+
+[class.kinds_row]
+copy_size = 0x10
+status = "lead"
+[class.kinds_row.fields]
+lit = { off = 0x8, ty = "i32", group = "ui" }
+count = { off = 0xC, ty = "i32", group = "ui" }
+
+[class.amount_desk]
+copy_size = 0x8
+status = "lead"
+[class.amount_desk.fields]
+box = { off = 0x30, ty = "ptr", far = true, group = "ui" }
+
+[class.amount_box]
+copy_size = 0x8
+status = "lead"
+[class.amount_box.fields]
+amount = { off = 0x0, ty = "ptr", group = "ui" }
+
+[class.amount]
+copy_size = 0x20
+status = "lead"
+[class.amount.fields]
+most = { off = 0x10, ty = "i32", group = "ui" }
+number = { off = 0x14, ty = "i32", group = "ui" }
+least = { off = 0x18, ty = "i32", group = "ui" }
+step = { off = 0x1C, ty = "i32", group = "ui" }
+
+[class.popup])"}},
+        {}, LayoutMode::Dev);
+  FakeWorld& w = r.w;
+  const std::vector<LayoutAsk> page{ask("goods_cells.lit"), ask("goods_cells.columns"), ask("goods_cells.rows"),
+                                    ask("kinds_row.lit"), ask("kinds_row.count")};
+  const std::vector<LayoutAsk> box{ask("amount.number"), ask("amount.least"), ask("amount.most"), ask("amount.step")};
+  const auto all = [](std::size_t n, std::uint8_t s) { return std::vector<V>(n, state(s)); };
+  const std::uint64_t windows = w.mem.alloc(0x40), menus = w.mem.alloc(0x50), window = w.mem.alloc(0x100);
+  for (std::uint64_t at = 0; at < 0x20; at += 8) {
+    w.mem.put<std::uint64_t>(menus + at, w.mem.get<std::uint64_t>(w.instance("menus") + at));
+  }
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  CHECK(r.look(page) == all(5, V::kAway));
+  CHECK(r.look(box) == all(4, V::kAway));
+  // A shop's page of five in a row, with its eighth cell lit, the second of six kinds.
+  const std::uint64_t goods = w.mem.alloc(0x10), cells = w.mem.alloc(0x40), kinds = w.mem.alloc(0x10), row = w.mem.alloc(0x40);
+  w.mem.put<std::uint64_t>(menus + 0x40, windows);
+  w.mem.put<std::uint64_t>(windows + 0x8, window);
+  w.mem.put<std::uint32_t>(windows + 0x20, 1);
+  w.mem.put<std::uint64_t>(window, w.base + 17760);
+  w.mem.put<std::uint64_t>(window + 0x60, kinds);
+  w.mem.put<std::uint64_t>(window + 0xB0, goods);
+  w.mem.put<std::uint64_t>(goods + 0x8, cells);
+  w.mem.put<std::uint64_t>(kinds, row);
+  w.mem.put<std::int32_t>(cells + 0x10, 7);
+  w.mem.put<std::int32_t>(cells + 0x14, 5);
+  w.mem.put<std::int32_t>(cells + 0x18, 4);
+  w.mem.put<std::int32_t>(row + 0x8, 1);
+  w.mem.put<std::int32_t>(row + 0xC, 6);
+  CHECK(r.look(page) == std::vector<V>{number(7), number(5), number(4), number(1), number(6)});
+  // None lit is told as it stands; a number that can be no cell isn't told.
+  w.mem.put<std::int32_t>(cells + 0x10, -1);
+  w.mem.put<std::int32_t>(row + 0x8, 10'000);
+  CHECK(r.look(page) == std::vector<V>{number(static_cast<std::uint64_t>(std::int64_t{-1})), number(5), number(4),
+                                       state(V::kFailed), number(6)});
+  w.mem.put<std::int32_t>(row + 0x8, 9'999);
+  CHECK(r.look(page)[3] == number(9'999));
+  // The same bytes in a list's window, and in one of no kind the table knows, are nobody's.
+  for (const std::uint64_t other : {std::uint64_t{4656}, std::uint64_t{4912}}) {
+    w.mem.put<std::uint64_t>(window, w.base + other);
+    CHECK(r.look(page) == all(5, V::kAway));
+  }
+  w.mem.put<std::uint64_t>(window, w.base + 17760);
+  w.mem.put<std::uint32_t>(windows + 0x20, 0);
+  CHECK(r.look(page) == all(5, V::kAway));
+  // The box, whatever window stands under it.
+  const std::uint64_t desk = w.mem.alloc(0x40), held = w.mem.alloc(0x10), amount = w.mem.alloc(0x40);
+  w.mem.put<std::uint64_t>(menus + 0x48, desk);
+  CHECK(r.look(box) == all(4, V::kAway));
+  w.mem.put<std::uint64_t>(desk + 0x30, held);
+  w.mem.put<std::uint64_t>(held, amount);
+  w.mem.put<std::int32_t>(amount + 0x10, 99);
+  w.mem.put<std::int32_t>(amount + 0x14, 3);
+  w.mem.put<std::int32_t>(amount + 0x18, 1);
+  w.mem.put<std::int32_t>(amount + 0x1C, 10);
+  CHECK(r.look(box) == std::vector<V>{number(3), number(1), number(99), number(10)});
+  w.mem.put<std::int32_t>(amount + 0x14, 0x0041'0052);
+  CHECK(r.look(box) == std::vector<V>{state(V::kFailed), number(1), number(99), number(10)});
 }
 
 TEST_CASE("layout look: a wide number a table calls no handle is told by whom it names all the same") {
@@ -739,6 +870,106 @@ TEST_CASE("gear: six places by the layout's own, the weapon in hand by the slot 
   REQUIRE(s->player.has_value());
   CHECK(s->player->gear == en::proto::Gear{});
   CHECK(none.backend->gear_look(none.gt).n == 0);
+}
+
+TEST_CASE("bag: what the player carries is read whole by the layout, with what is worn, and never a part of it as all") {
+  const std::vector<std::pair<std::string, std::string>> with{{"[class.item_id]\n", R"([class.bag]
+copy_size = 0xA8
+status = "confirmed"
+[class.bag.fields]
+worn = { off = 0x80, ty = "array", elem = "item_id", len = 4, stride = 4, group = "player" }
+rooms = { off = 0x94, ty = "u32", group = "player" }
+rows = { off = 0x98, ty = "ptr", group = "player" }
+used = { off = 0xA0, ty = "u32", group = "player" }
+[class.bag_row]
+stride = 0x18
+status = "confirmed"
+[class.bag_row.fields]
+handle = { off = 0x0, ty = "u32", group = "player" }
+thing = { off = 0x4, ty = "u32", group = "player" }
+many = { off = 0x8, ty = "u32", group = "player" }
+[class.item_id]
+)"}};
+  Rig r(with);
+  FakeWorld& w = r.w;
+  constexpr std::uint32_t kRooms = 400, kStep = 0x18;  // three copies' worth
+  const std::uint64_t save = w.mem.get<std::uint64_t>(w.at("st_save_data"));
+  const std::uint64_t sheet = w.mem.alloc(0x200), rows = w.mem.alloc(std::size_t{kRooms} * kStep + 4);
+  w.mem.put<std::uint64_t>(save + 0x20, sheet);
+  const auto row = [&](std::uint32_t at, std::uint32_t handle, std::uint32_t thing, std::uint32_t many) {
+    w.mem.put<std::uint32_t>(rows + std::uint64_t{at} * kStep, handle);
+    w.mem.put<std::uint32_t>(rows + std::uint64_t{at} * kStep + 4, thing);
+    w.mem.put<std::uint32_t>(rows + std::uint64_t{at} * kStep + 8, many);
+  };
+  row(0, 0xB000'012C, 0x4000'012C, 7);
+  row(1, 0, 0xFFFF'FFFF, 0);              // a row given up again
+  row(2, 0x8080'0011, 1'000'003, 1);      // two of one weapon, one with an upgrade less; the second is in a hand's slot
+  row(170, 0x8080'0012, 1'000'002, 1);    // in the second copy
+  row(399, 0x9080'0013, 0x1000'0384, 1);  // the last there is room for
+  w.mem.put<std::uint32_t>(sheet + 0x80, 0x8080'0012);
+  w.mem.put<std::uint32_t>(sheet + 0x84, 0xFFFF'FFFF);
+  w.mem.put<std::uint32_t>(sheet + 0x8C, 0x8080'0099);  // the list has no such row
+  w.mem.put<std::uint32_t>(sheet + 0x94, kRooms);
+  w.mem.put<std::uint64_t>(sheet + 0x98, rows);
+  w.mem.put<std::uint32_t>(sheet + 0xA0, 4);
+  BagSeen seen;
+  const std::vector<BagThing> all{{0, 0xB000'012C, 0x4000'012C, 7, false}, {2, 0x8080'0011, 1'000'003, 1, false},
+                                  {170, 0x8080'0012, 1'000'002, 1, true}, {399, 0x9080'0013, 0x1000'0384, 1, false}};
+  REQUIRE(r.backend->bag_look(r.gt, seen));
+  CHECK((seen.things == all && seen.used == 4 && seen.whole && seen.worn_known));
+  // A list with one more or one fewer than the game counts is told, and not called whole.
+  for (const std::uint32_t used : {3u, 5u}) {
+    w.mem.put<std::uint32_t>(sheet + 0xA0, used);
+    REQUIRE(r.backend->bag_look(r.gt, seen));
+    CHECK((seen.things == all && seen.used == used && !seen.whole));
+  }
+  w.mem.put<std::uint32_t>(sheet + 0xA0, 4);
+  // Numbers that no such list has, and a list that can't be read: nothing, and what was read before is gone.
+  const auto none = [&] {
+    CHECK_FALSE(r.backend->bag_look(r.gt, seen));
+    CHECK((seen.things.empty() && !seen.whole));
+    w.mem.put<std::uint32_t>(sheet + 0x94, kRooms);
+    w.mem.put<std::uint64_t>(sheet + 0x98, rows);
+    w.mem.put<std::uint32_t>(sheet + 0xA0, 4);
+    REQUIRE(r.backend->bag_look(r.gt, seen));
+    CHECK((seen.things == all && seen.whole));
+  };
+  for (const std::uint32_t rooms : {0u, 3u, 600u, BagSeen::kMost + 1, 0xFFFF'FFFFu}) {  // (600: the last of them can't be read)
+    INFO("rooms := ", rooms);
+    w.mem.put<std::uint32_t>(sheet + 0x94, rooms);
+    none();
+  }
+  for (const std::uint64_t at : {std::uint64_t{0}, std::uint64_t{0x400}, rows + 4, std::uint64_t{1} << 48, rows + 8}) {
+    INFO("rows := ", at);  // (the last one: its end lies past what can be read)
+    w.mem.put<std::uint64_t>(sheet + 0x98, at);
+    none();
+  }
+  w.mem.put<std::uint32_t>(sheet + 0x94, 0);  // no room at all, and nothing in use
+  w.mem.put<std::uint32_t>(sheet + 0xA0, 0);
+  none();
+  // No player in the world: the sheet is the title's own, and nobody's.
+  const std::uint64_t chars = w.mem.get<std::uint64_t>(w.at("st_characters")), player = w.mem.get<std::uint64_t>(chars + 0x10);
+  w.mem.put<std::uint64_t>(chars + 0x10, 0);
+  CHECK_FALSE(r.backend->bag_look(r.gt, seen));
+  CHECK(seen.things.empty());
+  w.mem.put<std::uint64_t>(chars + 0x10, player);
+  CHECK(r.backend->bag_look(r.gt, seen));
+  // A layout without the handles of what is worn says so, and one without the list reads nothing.
+  auto less = with;
+  less[0].second.replace(less[0].second.find("worn = "), less[0].second.find("rooms = ") - less[0].second.find("worn = "), "");
+  Rig bare(less);
+  bare.w.mem.put<std::uint64_t>(bare.w.mem.get<std::uint64_t>(bare.w.at("st_save_data")) + 0x20, [&] {
+    const std::uint64_t other = bare.w.mem.alloc(0x200), list = bare.w.mem.alloc(kStep);
+    bare.w.mem.put<std::uint32_t>(list + 4, 300);
+    bare.w.mem.put<std::uint32_t>(other + 0x94, 1);
+    bare.w.mem.put<std::uint64_t>(other + 0x98, list);
+    bare.w.mem.put<std::uint32_t>(other + 0xA0, 1);
+    return other;
+  }());
+  REQUIRE(bare.backend->bag_look(bare.gt, seen));
+  CHECK((seen.whole && !seen.worn_known && seen.things == std::vector<BagThing>{{0, 0, 300, 0, false}}));
+  Rig without;
+  CHECK_FALSE(without.backend->bag_look(without.gt, seen));
 }
 
 TEST_CASE("stores: a store that is not as the layout says is refused with its reason, and the other goes on") {

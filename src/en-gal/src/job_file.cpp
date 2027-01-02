@@ -76,7 +76,7 @@ std::optional<Object> object_of(std::string_view label, const std::string& where
 }
 
 // One of the searches for a marker: its first press, and the lines. Its presses come after those of the one before.
-void read_marker(const toml::table& marker, const std::string& path, Errors& errors, JobFile& out) {
+void read_marker(const toml::table& marker, const std::string& path, Errors& errors, const ReadOptions& options, JobFile& out) {
   Table m(marker, path, errors);
   JobFile::Marker one;
   const auto from = m.integer("from", true, 1, kMaxMarks);
@@ -96,6 +96,19 @@ void read_marker(const toml::table& marker, const std::string& path, Errors& err
     } else if (read == a.size() && a[0] != a[2] && a[0] != a[3] && a[1] != a[3]) {
       errors.add(where, "must come back to a line");
     }
+  }
+  one.keys = m.boolean("keys", false).value_or(false);
+  if (one.keys && out.turns) errors.add(m.where("keys"), "is not for a switch's search beside turns");
+  one.window = m.boolean("window", false).value_or(false);
+  one.shops = m.boolean("shops", false).value_or(false);
+  if (one.window && out.turns) errors.add(m.where("window"), "is not for a switch's search beside turns");
+  one.own = m.boolean("own", false).value_or(false);
+  for (const char* const which : {"shops", "own"}) {
+    if ((which[0] == 's' ? one.shops : one.own) && !(one.keys && one.window)) errors.add(m.where(which), "needs keys and window");
+  }
+  if (one.own && one.shops) errors.add(m.where("own"), "is not for a search with shops");
+  if (one.own && !options.allow_sheet) {
+    errors.add(m.where("own"), "needs the owner's word: the start file does not carry --allow-sheet");
   }
   m.done();
   if (out.turns) {
@@ -286,12 +299,12 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
   if (const toml::node* marker = seek.node("marker", false)) {
     const std::string where = seek.where("marker");
     if (const toml::table* one = marker->as_table()) {
-      read_marker(*one, where, errors, out);
+      read_marker(*one, where, errors, options, out);
     } else if (const toml::array* more = marker->as_array(); more != nullptr && !more->empty() && more->size() <= kMaxMarkers) {
       for (std::size_t i = 0; i < more->size(); ++i) {
         const std::string path = toml_read::indexed(where, i + 1);  // counted from 1, as a step is
         if (const toml::table* one = more->get(i)->as_table()) {
-          read_marker(*one, path, errors, out);
+          read_marker(*one, path, errors, options, out);
         } else {
           errors.add(path, "must be a table");
         }

@@ -76,8 +76,10 @@ enum class Cls : std::uint8_t {
   Figure, FigurePose, FigureRig,
   Turn, TurnCopies,
   Windows, Window, WindowList, WindowQuestion,
+  WindowGoods, GoodsCells, WindowKinds, KindsRow, AmountDesk, AmountBox, Amount, PageThings, PageThing,
+  Bag, BagRow,
 };
-inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::WindowQuestion) + 1;
+inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::BagRow) + 1;
 
 [[nodiscard]] std::string_view label(Cls c) noexcept;
 // The class an item's instance has (the singletons' and the statics'); nothing for the function.
@@ -144,8 +146,16 @@ enum class Fld : std::uint8_t {
   // tapes; roles.cpp).
   MenuWindows, WindowUp, WindowAt, WindowChoice, WindowKind, WindowListAt, WindowQuestionAt, ListCount, ListLit,
   QuestionCount, QuestionLit,
+  // A shop's page: the lit place and how many stand in a row; the kind of things shown; the box that asks how many; and
+  // the page's own list of what it shows, with the number, the handle and how many of each (rounds 73 to 76).
+  WindowGoodsAt, GoodsCellsAt, GoodsLit, GoodsColumns, GoodsRows, WindowKindsAt, KindsRowAt, KindsLit, KindsCount,
+  MenuAmounts, AmountBoxAt, AmountAt, AmountMost, AmountNumber, AmountLeast, AmountStep, GoodsCount, PageThingsAt,
+  ThingsFirst, ThingsEnd, ThingMany, ThingNumber, ThingHandle, MenuBox,
+  // What the player carries: the list's rows, how many it has room for, how many are in use, and the handles of what is
+  // worn; of a row its handle, the thing and how many (rounds 44 to 47; roles.cpp).
+  BagRooms, BagRows, BagUsed, BagWorn, RowHandle, RowThing, RowMany,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::QuestionLit) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::RowMany) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 

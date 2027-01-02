@@ -33,7 +33,12 @@ against each other.
                                                  at a later telling, by the press before it
 
 Of a marker's file the headings are the lines it stood on, and the root is the menus' object alone. A pointer is told by how
-far it had moved, in bytes; no address stands in the file, and no number that could be letters.
+far it had moved, in bytes; no address stands in the file, and no number that could be letters. Schema 5 is a marker's file
+that holds the entries' own numbers as well (a shop's row, a thing's): each is told once, and `marker` prints them first.
+Schema 6 is one that knew the game's table of shops: it says between which two rows the goods on the page stand, and also
+holds their numbers that stood still; `marker` says of each number whether it is one of those rows or a thing. Schema 7
+knew what the player carries instead: the list at first and each change of it, and beside the numbers the rows of that list
+by their place and by a pointer to them; `marker` says which row's handle or number each of them is.
 
 A `way` is the root (0 the HUD's object, 1 the menus') and the words' offsets (in bytes) from it to the object, then the
 number's own offset in it. A root's own object is told in parts of 2 KB; an offset in it is counted from its beginning.
@@ -45,15 +50,21 @@ import struct
 import sys
 
 MAGIC = b"ENTRN\x00\x00\x01"
-(LOOK, PASS, NODE, NUMBER, HEADING, MOVES, ALSO, STILL, STIRS, STANDS, PLACE, AGAIN) = range(1, 13)
+(LOOK, PASS, NODE, NUMBER, HEADING, MOVES, ALSO, STILL, STIRS, STANDS, PLACE, AGAIN, KEYS_TOLD, SHOP, BAG) = range(1, 16)
 ROOT = 0xFFFFFFFF
 GONE = -1e30
 STAGES, DEPTH, SPAN, HOLDER, FOLLOWED = 5, 12, 0x1000, 0x200, 8192
 ROOTS, PART, PARTS = 2, 0x800, 32
-FORMS = ("f32", "i32", "f64", "i16", "u8", "ptr", "bit", "there")  # from the fifth: a marker's; the last two: a switch's
-SIZES = (4, 4, 8, 2, 1, 8, 1, 8)
+FORMS = ("f32", "i32", "f64", "i16", "u8", "ptr", "bit", "there", "key",  # from the fifth: a marker's; then two: a switch's;
+         "row", "row's ptr")  # of the player's list: its place, and a pointer to it, told by the place
+SIZES = (4, 4, 8, 2, 1, 8, 1, 8, 4, 4, 8)  # the ninth: an entry's own number, told by which of the file's `keys` it is, from 1
+ROW, ROW_AT, ROOMS = 9, 10, 4096
+KEY, LEAST_KEY, KEYS, KEYS_ONE, KEYS_MET = 8, 592, 256, 16, 1024
+STILL_ONE, RUN_SPAN, LEAST_ROWS = 64, 100, 4  # of a shop's rows: the still numbers told of one object, and who he is
+OF_ENTRY = (KEY, ROW, ROW_AT)
 LINES, SMALL, APART = 16, 32, 0x100000
 BYTES, SHARE, OTHER, NONE = range(4)
+KINDS = {0: "weapons", 1: "armour", 2: "talismans", 4: "goods", 8: "ashes"}  # by a thing's four highest bits
 PLACES, NEAR = 64, 64  # of a place's search: the objects told, and how far its two numbers stand apart at most
 APART_BY, MOST_STANDS, BETWEEN = 1, 256, 0x4000  # of what stands: BYTES, or how far a pointer is from the next one
 
@@ -83,10 +94,15 @@ class File:
         self.need(data[:8] == MAGIC and len(data) >= 16, "the head")
         self.at = 8
         self.schema, size = self.take("<II")
-        self.need(self.schema in (1, 2, 3, 4) and size == 16, "the schema")
-        self.lines = self.schema == 2  # the headings are lines: a marker's, and a switch's once its search has begun
+        self.need(self.schema in range(1, 8) and size == 16, "the schema")
+        self.keys, self.keys_more = [], 0  # of a marker's with the entries' own numbers: these, as they were met
+        self.shop = None  # the page's goods by the table of shops: first and last row, met, met beside, all rows, places
+        self.bags = []  # of the player's own things: (when, marks, rows in use, whole, worn is known, [(row, was, is)])
+        self.things, self.rows_had = {}, set()  # by row: (handle, number with its kind, how many, worn), now; and ever
+        self.known = {}  # by a handle or a thing's number: the rows that had it
+        self.lines = self.schema in (2, 5, 6, 7)  # the headings are lines: a marker's, and a switch's once its search has begun
         self.before = None  # of a file with a switch, then: the view's (numbers, still, passes)
-        self.roots = ("hud", "menus") if self.schema != 2 else ("menus", "-")
+        self.roots = ("hud", "menus") if not self.lines else ("menus", "-")
         self.ms, self.heading = 0, -1.0
         while self.at < len(data):
             self.record()
@@ -129,14 +145,21 @@ class File:
         elif kind == NUMBER and self.schema != 3:
             node, offset, form, way = self.take("<IHBB")
             read = self.take("<4f")
-            self.need(form in ((0, 1, 2, 3) if not self.lines else (0, 1, 2, 3, 4, 5) if self.schema == 2 else (0, 1, 4, 5, 6, 7)) and way < 2 and node in self.ways and offset % SIZES[form] == 0 and
+            forms = (0, 1, 2, 3) if not self.lines else {2: (0, 1, 2, 3, 4, 5), 5: (0, 1, 2, 3, 4, 5, KEY), 6: (0, 1, 2, 3, 4, 5, KEY),
+                                                            7: (0, 1, 2, 3, 4, 5, KEY, ROW, ROW_AT)}.get(
+                self.schema, (0, 1, 4, 5, 6, 7))
+            self.need(form in forms and way < 2 and node in self.ways and offset % SIZES[form] == 0 and
                       offset + SIZES[form] <= SPAN and len(self.numbers) < FOLLOWED, "a number's place")
             # (Told by its bytes: round 66 had one that went from 0 to minus 0, which are the same in Python.)
             # (And a double's may differ in digits that are not kept here: round 71 had two such.)
             others = len(set(struct.pack("<f", v) for v in read))
             turned = form == 2 or (len(set(read[:3])) >= (3 if not self.lines else 1) and others > 1)
-            self.need(all(self.could_be(v, form) for v in read) and turned and
+            self.need(all(self.could_be(v, form) for v in read) and (turned or self.a_still_key(form, read)) and
                       (self.before is None or read[:2] == read[2:]), "a number that turned")
+            if form in OF_ENTRY:
+                of = [n.node for n in self.numbers if n.form in OF_ENTRY]
+                self.need(min(read) >= (form == KEY) and len(of) < KEYS and of.count(node) < KEYS_ONE + STILL_ONE * (self.schema >= 6),
+                          "an entry's own number")
             self.numbers.append(Number(node, offset, form, bool(way), read))
         elif kind == HEADING:
             self.a_heading()
@@ -187,7 +210,8 @@ class File:
                 self.stirs.setdefault(node, []).append((self.ms, self.looks[-1][1] if self.looks else 0, offset, what, v))
         elif kind == STANDS and self.lines:
             node, n = self.take("<IH")
-            self.need(node in self.ways and 0 < n <= MOST_STANDS, "an object that stands")
+            # (One more in a file of round 74's build: it looked at how many there were only before each pair of words.)
+            self.need(node in self.ways and 0 < n <= MOST_STANDS + 1, "an object that stands")
             held = []
             for _ in range(n):
                 offset, what, v = self.take("<HBI")
@@ -199,8 +223,57 @@ class File:
         elif kind == AGAIN and self.schema == 4 and self.before is None:
             self.before = (self.numbers, self.still, self.passes)
             self.numbers, self.still, self.passes, self.lines = [], {}, [], True
+        elif kind == KEYS_TOLD and self.schema in (5, 6, 7):
+            which, v = self.take("<HI")
+            if which == 0:
+                self.need(self.keys_more == 0 and v > 0, "how many more places")
+                self.keys_more = v
+            else:
+                self.need(which == len(self.keys) + 1 <= KEYS_MET and (v in self.known if v >> 31 else is_key(v, True)) and v not in self.keys, "an entry's own number")
+                self.keys.append(v)
+        elif kind == SHOP and self.schema == 6 and self.shop is None:
+            first, last, met, beside, rows, places = self.take("<IIHHII")
+            told = met >= LEAST_ROWS and met >= 2 * beside
+            self.need((0 < first <= last < first + RUN_SPAN and met <= last - first + 1 if told else first == last == 0) and
+                      met <= RUN_SPAN and beside <= met and met + beside <= rows and (places > 0 or met == 0), "a shop's rows")
+            self.shop = (first, last, met, beside, rows, places)
+        elif kind == SHOP and self.schema == 7 and self.shop is None:
+            first, last, met, beside, rows, places = self.take("<IIHHII")
+            self.need(first == last == beside == 0 and met <= rows <= ROOMS and (places > 0 or met == 0), "the player's rows met")
+            self.shop = (first, last, met, beside, rows, places)
+        elif kind == BAG and self.schema == 7:
+            used, told, n = self.take("<IBH")
+            self.need(used <= ROOMS and told < 4 and n <= ROOMS, "what the player carries")
+            changed = []
+            for _ in range(n):
+                row, handle, thing, many, worn = self.take("<HIIIB")
+                was, now = self.things.pop(row, None), (handle, thing, many, worn == 1) if thing else None
+                self.need(row < ROOMS and worn < 2 and was != now and (thing or handle == many == worn == 0) and
+                          all(row != c[0] for c in changed), "a row of what the player carries")
+                changed.append((row, was, now))
+                if now:
+                    self.things[row] = now
+                    self.rows_had.add(row)
+                    for v in (handle, thing):
+                        self.known.setdefault(v, set()).add(row)
+            self.bags.append((self.ms, self.looks[-1][1] if self.looks else 0, used, bool(told & 1), bool(told & 2), changed))
         else:
             self.need(False, "a record of no kind")
+
+    def a_still_key(self, form, read):
+        """Whether it is a good's own number that stood still: told only where the merchant is known by his rows."""
+        known = self.shop is not None and (self.shop[0] > 0 or self.schema == 7)
+        return form in ((KEY, ROW_AT) if self.schema == 7 else (KEY,)) and len(set(read)) == 1 and known
+
+    def key_is(self, v):
+        """What an entry's own number is: a row of the merchant's, or a thing; of a file without his rows, "". Of the
+        player's own things: whose handle or number, by the row in their list."""
+        if self.schema == 7:
+            rows = sorted(self.known.get(v, ()))
+            held = [self.things[r] for r in rows if r in self.things]
+            what = "" if not rows else "the handle" if any(v == h[0] for h in held) else "the number" if held else "once the handle or number"
+            return " (%s of row%s %s)" % (what, "s" * (len(rows) > 1), " ".join(map(str, rows[:6]))) if rows else ""
+        return "" if not self.shop or not self.shop[0] else " (row)" if self.shop[0] <= v <= self.shop[1] else " (thing)"
 
     def could_be(self, v, form):
         if self.lines:
@@ -208,6 +281,10 @@ class File:
                 return abs(v) in range(1, 9)
             if form == 7:
                 return v in (0, 1)
+            if form == KEY:
+                return v == int(v) and -1 <= v <= len(self.keys)
+            if form in (ROW, ROW_AT):
+                return v in self.rows_had or v == -1 and form == ROW_AT
             if form in (1, 4):
                 return v == int(v) and -1 <= v < SMALL
             if form == 5:
@@ -236,6 +313,14 @@ class File:
             words.append(self.base(parent) + word * 8)
             node = parent
         raise TurnsError("a way without an end")
+
+
+def is_key(v, two=False):
+    """Whether it may be told as an entry's own number: a table's row, or a thing with its kind in the four highest bits.
+    `two`: two letters of a byte each pass, for the writer lets them through where another line has a plain number."""
+    kind, rest, units = v >> 28, v & 0xFFFFFFF, struct.unpack("<2H", struct.pack("<I", v))
+    return v >= LEAST_KEY and kind in (0, 1, 2, 4) and rest < (1 << 20 if kind == 4 else 1 << 27) and not (
+        all(0x20 <= u < 0x600 for u in units)) and (two and v < 0x10000 or not letters(struct.pack("<I", v).rstrip(b"\0")))
 
 
 def letters(raw):
@@ -272,7 +357,37 @@ def marker(file, node=None):
         return
     print("%d numbers went with the marker; objects that stir: %s" % (
         len(file.numbers), " ".join("%d(%d)" % (k, len(v)) for k, v in sorted(file.stirs.items()))))
-    for k, n in sorted(((rank(file, n), n) for n in file.numbers), key=lambda x: (x[0], len(file.way(x[1].node)), said(file, x[1]))):
+    for ms, marks, used, whole, worn, changed in file.bags:
+        kinds = lambda of: ", ".join("%d %s" % (sum(is_[1] >> 28 == k for _, _, is_ in of if is_), name) for k, name in KINDS.items())
+        print("  press %d, %.1f s: %d rows in use%s%s" % (marks, ms / 1000, used, "" if whole else ", not read whole",
+                                                         "" if worn else ", what is worn is not known"), end="")
+        if (ms, changed) == (file.bags[0][0], file.bags[0][5]):
+            print(": %s; %d worn" % (kinds(changed), sum(bool(is_ and is_[3]) for _, _, is_ in changed)))
+        else:
+            print("".join("; row %d %s" % (row, "is free" if not is_ else "%s of %s, %d%s" % (
+                "new," if not was else "%d before," % was[2], KINDS.get(is_[1] >> 28, "no kind"), is_[2], ", worn" * is_[3]))
+                for row, was, is_ in changed[:12]))
+    if file.shop and file.schema == 7:
+        print("  %d of the %d rows are named by the page where it stands still; %d places held such numbers" % (
+            file.shop[2], file.shop[4], file.shop[5]))
+    elif file.shop:
+        print("  the page's goods: rows %d to %d, %d met, %d of another stretch, of %d in the table; %d places held such numbers" % file.shop)
+    still = lambda n: len(set(n.read)) == 1
+    for n in sorted((n for n in file.numbers if n.form == KEY), key=lambda n: (still(n), len(file.way(n.node)), said(file, n))):
+        own = lambda v: file.keys[int(v) - 1]
+        key = lambda v: "gone" if v is None else "%d%s" % (own(v), file.key_is(own(v))) if v > 0 else "%d" % v
+        print("  " + ("a good's number that stands still: " if still(n) else "an entry's own number: ") + "node %d, %s: %s; then %s" % (
+            n.node, said(file, n), " ".join(map(key, n.read)),
+            " ".join("%d:%s" % (m, key(v)) for m, v in list(zip(n.marks, n.values))[:24])))
+    for n in sorted((n for n in file.numbers if n.form in (ROW, ROW_AT)), key=lambda n: (still(n), len(file.way(n.node)), said(file, n))):
+        row = lambda v: "gone" if v is None else "none" if v < 0 else "%d%s" % (v, "(%s%s)" % (
+            KINDS.get(file.things[v][1] >> 28, "no kind"), ", worn" * file.things[v][3]) if v in file.things else "")
+        print("  %s: node %d, %s: %s; then %s" % ("a row that stands still" if still(n) else "the lit row", n.node, said(file, n),
+                                                  " ".join(map(row, n.read)),
+                                                  " ".join("%d:%s" % (m, row(v)) for m, v in list(zip(n.marks, n.values))[:24])))
+    if file.keys_more:
+        print("  (%d more places held such numbers)" % file.keys_more)
+    for k, n in sorted(((rank(file, n), n) for n in file.numbers if n.form not in OF_ENTRY), key=lambda x: (x[0], len(file.way(x[1].node)), said(file, x[1]))):
         by = {}
         for m, v in zip(n.marks, n.values):
             by.setdefault(m, []).append("gone" if v is None else "%g" % v)
@@ -379,7 +494,7 @@ def main(argv):
                 which, ms / 1000, heading, objects, refused, go_on, more, moved))
         return 0
     if argv[1] == "marker":
-        if file.schema != 2:
+        if file.schema not in (2, 5, 6, 7):
             print("turns: not a marker's file")
             return 1
         marker(file, int(argv[3], 0) if len(argv) == 4 else None)

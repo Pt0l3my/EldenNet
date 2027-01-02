@@ -43,6 +43,9 @@ struct ListStart {
 struct MoreKeys {
   bool answers = false;                  // "wrong" and "skip": a job's run and a package's list of steps
   bool wrong_key = false, skip_key = false;
+  // "Went wrong" is End, the number block's and the other one (the tester, 2027-01-01), in a job that only reads; F10 in
+  // one that changes something, where End stops it, and beside a package's list of steps, whose texts name F10.
+  bool wrong_end = false;
   bool picture = false, picture_key = false;
   bool move_key = false;  // the list to the screen's other side, in the game's own picture alone
   // The run's files into one for sending (the owner, 2026-12-27): F7 again, once nothing is left to do but to close the
