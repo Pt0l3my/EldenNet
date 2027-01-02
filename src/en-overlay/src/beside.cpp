@@ -74,13 +74,25 @@ std::string list_of(const proto::PersonMenu& m) {
 
 std::string to_buy(std::string_view goods, bool selling, bool here) {
   constexpr std::string_view kLook = "\"choose\":false";
-  const std::string_view kPress = selling ? here ? "\"press\":\"Sell one\"" : "\"press\":\"Sell in the shop\""
-                                  : here  ? "\"press\":\"Buy\""
-                                          : "\"press\":\"Buy in the shop\"";
-  std::string out(goods);
-  const std::size_t at = out.find(kLook);
-  if (at == std::string::npos || out.size() - kLook.size() + kPress.size() > GRACEUI_LIST_BYTES_MAX) return out;
-  return out.replace(at, kLook.size(), kPress);
+  const std::string_view press = selling ? "\"press\":\"Sell in the shop\""
+                                 : here  ? "\"press\":\"Buy\""
+                                         : "\"press\":\"Buy in the shop\"";
+  // A row that goes another way than the rest of its list (win/wares.cpp's `here`): of a shop's goods what isn't paid
+  // with runes, of the player's own what one piece can go of.
+  const std::string_view mark = selling ? "\"here\":true" : "\"here\":false";
+  const std::string_view word = selling ? "\"press_word\":\"Sell one\"" : "\"press_word\":\"Buy in the shop\"";
+  const std::size_t look = goods.find(kLook);
+  if (look == std::string_view::npos) return std::string(goods);
+  std::string out(goods.substr(0, look));
+  out += press;
+  for (std::size_t from = look + kLook.size();;) {
+    const std::size_t at = here ? goods.find(mark, from) : std::string_view::npos;
+    out += goods.substr(from, at - from);
+    if (at == std::string_view::npos) break;
+    out += word;
+    from = at + mark.size();
+  }
+  return out.size() > GRACEUI_LIST_BYTES_MAX ? std::string(goods) : out;
 }
 
 namespace {

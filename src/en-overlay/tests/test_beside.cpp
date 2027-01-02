@@ -142,7 +142,21 @@ TEST_CASE("beside: the goods get a button where the game's own page may be opene
   CHECK(own["press"] == "Sell in the shop");  // the player's own
   CHECK(own["press"].get<std::string>().size() <= 24);
   CHECK(nlohmann::json::parse(beside::to_buy(goods, false, true))["press"] == "Buy");  // where the press buys it
-  CHECK(nlohmann::json::parse(beside::to_buy(goods, true, true))["press"] == "Sell one");  // or sells one piece
+  CHECK(nlohmann::json::parse(beside::to_buy(goods, true, true))["press"] == "Sell in the shop");
+  // A row that goes another way than the rest says so itself, and only where the press buys or sells at all.
+  const std::string two = R"({"choose":false,"rows":[{"here":true,"id":"g1"},{"id":"g2"},{"here":true,"id":"g3"}]})";
+  const auto sold = nlohmann::json::parse(beside::to_buy(two, true, true));
+  CHECK(sold["press"] == "Sell in the shop");
+  CHECK(sold["rows"][0]["press_word"] == "Sell one");
+  CHECK_FALSE(sold["rows"][1].contains("press_word"));
+  CHECK(sold["rows"][2]["press_word"] == "Sell one");
+  CHECK(beside::to_buy(two, true).find("press_word") == std::string::npos);
+  const std::string swap = R"({"choose":false,"rows":[{"id":"g1"},{"here":false,"id":"g2"}]})";  // not for runes
+  const auto bought = nlohmann::json::parse(beside::to_buy(swap, false, true));
+  CHECK(bought["press"] == "Buy");
+  CHECK_FALSE(bought["rows"][0].contains("press_word"));
+  CHECK(bought["rows"][1]["press_word"] == "Buy in the shop");
+  CHECK(beside::to_buy(swap).find("press_word") == std::string::npos);
   CHECK(beside::to_buy(R"({"title":"Wares"})") == R"({"title":"Wares"})");
   // Goods that fill a list whole keep it: without a button rather than refused.
   const std::string full = R"({"choose":false,"title":")" + std::string(GRACEUI_LIST_BYTES_MAX - 28, 'a') + "\"}";

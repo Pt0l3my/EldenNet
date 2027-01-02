@@ -7,11 +7,12 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <nlohmann/json.hpp>
 #include <set>
 #include <tuple>
 #include <utility>
 
-#include <nlohmann/json.hpp>
+#include "en/shell/for_sale.hpp"
 
 namespace en::shell {
 
@@ -687,6 +688,9 @@ void Wares::make_body() {
     if (own_ && g->price < 0) facts.push_back({{"label", "Sells for"}, {"value", "not known"}});
     if (!facts.empty()) row["facts"] = std::move(facts);
     if (const auto cell = cell_of(*g)) row["picture"] = *cell;
+    // Where its button does something else than the rest's: en-overlay has the words for it (beside::to_buy), and
+    // GraceUI passes the mark itself over.
+    if (own_ ? sold_here(*g) : !g->runes) row["here"] = own_;
     if (const Words* w = words_of(*g)) {
       std::string note = cut_words(w->brief.empty() ? w->full : w->brief, kWaresNote);
       if (!note.empty()) row["note"] = std::move(note);

@@ -54,7 +54,8 @@ class Asked {
 [[nodiscard]] std::string list_of(const proto::PersonMenu& m);
 // The goods, which are to look at, with a button that leads to the game's own page of them (D541; the owner,
 // 2027-01-01), where EldenNet may open that page (PersonMenu::way_in); as they were where there is no room for it.
-// `selling`: they are the player's own. `here`: the good is bought or sold by that press (PersonMenu::buys).
+// `selling`: they are the player's own. `here`: the good is bought or sold by that press (PersonMenu::buys), but for
+// the rows that go the other way, each of which says so itself (GraceUI's D555).
 [[nodiscard]] std::string to_buy(std::string_view goods, bool selling = false, bool here = false);
 // The good whose row was pressed, by the number its shop has for it; none of another list's row.
 [[nodiscard]] std::optional<std::uint32_t> good_of(std::string_view row) noexcept;

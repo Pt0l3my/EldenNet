@@ -28,12 +28,16 @@ namespace en::shell {
   return out;
 }
 
+// One piece of this, of the player's own, by our press.
+[[nodiscard]] inline bool sold_here(const Wares::Good& g) {
+  return g.tab == proto::WareTab::Tools && g.many >= 2 && by_hand(g) == ByHand::None;
+}
+
 [[nodiscard]] inline std::vector<core::WareNow> own_for_sale(const Wares& w) {
   std::vector<core::WareNow> out;
   if (!w.is_open() || !w.is_own()) return out;
   for (const Wares::Good& g : w.goods()) {
-    if (g.tab == proto::WareTab::Tools && g.many >= 2 && by_hand(g) == ByHand::None)
-      out.push_back({g.row, static_cast<std::uint32_t>(g.price)});
+    if (sold_here(g)) out.push_back({g.row, static_cast<std::uint32_t>(g.price)});
   }
   return out;
 }

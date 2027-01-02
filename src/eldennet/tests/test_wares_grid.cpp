@@ -819,8 +819,20 @@ TEST_CASE(
     "wares: what goes in one go: of the shop all with its price, of the player's own only what they have to spare") {
   Stall s;
   CHECK(for_sale(s.w).empty());
+  // The rows whose button does something else than the rest's.
+  const auto marked = [&](bool as) {
+    std::vector<std::string> out;
+    for (const json& row : s.last().at("rows"))
+      if (row.contains("here") && row["here"] == as) out.push_back(row["id"]);
+    std::ranges::sort(out);
+    return out;
+  };
+  using Ids = std::vector<std::string>;
   s.w.open(100, 199, "Tinker's wares", s.now);
+  s.w.show(true, s.now);
   s.run(1'000);
+  CHECK(marked(false) == Ids{"g106"});
+  CHECK(marked(true).empty());
   // The bell is paid with something else, so it has no price in runes; the note and the hood aren't for sale.
   using Now = std::vector<core::WareNow>;
   auto now = for_sale(s.w);  // in the order of the screen, which is no matter here
@@ -858,9 +870,12 @@ TEST_CASE(
   with(18, [](Wares::Good& g) { g.tab = proto::WareTab::Upgrading; });
   with(19, [](Wares::Good& g) { g.price = 90; });
   s.w.own(theirs, theirs.size(), true, s.now);
+  s.w.show(true, s.now);
   s.run(500);
   CHECK(for_sale(s.w).empty());
   auto own = own_for_sale(s.w);
   std::ranges::sort(own, {}, &core::WareNow::ware);
   CHECK(own == Now{{7, 4}, {19, 90}});
+  CHECK(marked(true) == Ids{"g19", "g7"});
+  CHECK(marked(false).empty());
 }
