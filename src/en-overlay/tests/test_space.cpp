@@ -577,7 +577,7 @@ TEST_CASE("space: a switch is on the pages of a build that does something with i
     CHECK(row(whole, "features.game_answers").find("some choices are for good") != std::string::npos);
     // And so does the one that buys; with it off, what "Buy" does then is told too.
     CHECK(row(whole, "features.buy_here").find("doesn't ask again") != std::string::npos);
-    CHECK(row(whole, "features.buy_here").find("Off, Buy opens the shop") != std::string::npos);
+    CHECK(row(whole, "features.buy_here").find("Off, the button opens the shop") != std::string::npos);
     // One that only tries the game's own talk says so, and what goes to the model all the same.
     Does tries = all;
     tries.talk = GameTalk::Tries;
@@ -996,11 +996,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 109);
+  CHECK(s.values().size() == 110);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 109);
+  CHECK(body["description"].size() == 110);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();

@@ -267,10 +267,12 @@ struct CoreInput {
   // purchase that Outputs::buy asked for ended.
   struct WaresNow {
     std::vector<WareNow> wares;
+    bool own = false;  // the player's own things that may be sold for them, and not a shop's goods
   };
   struct BuyOver {
     std::uint32_t ware = 0;
     BuyEnd end = BuyEnd::Untold;
+    bool selling = false;  // as the order said
   };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {
@@ -884,6 +886,7 @@ class Core {
   std::string beside_;                 // the name on the screen beside them
   WayIn way_;                          // "Buy" and "Sell": into the game's own page
   Purchase purchase_;                  // and "Buy" in one go
+  Purchase sale_{true};                // and "Sell"
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.

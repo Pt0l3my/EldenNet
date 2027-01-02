@@ -522,6 +522,7 @@ void Core::take_content(ContentParts parts) {
   question_.clear();
   way_.clear();
   purchase_.clear();
+  sale_.clear();
   turning_ = {};
   told_us_.reset();
   callout_.clear();
@@ -760,6 +761,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
           question_.clear();
           way_.clear();
           purchase_.clear();
+          sale_.clear();
           turning_ = {};
           told_us_.reset();
           rows_watch_.clear();
@@ -1060,8 +1062,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
                  [&](CoreInput::Chosen& c) { question_.chosen(c.id, c.end); },
                  [&](CoreInput::TalkOpened& o) { way_.opened(o.body, o.end); },
-                 [&](CoreInput::WaresNow& w) { purchase_.wares(std::move(w.wares)); },
-                 [&](CoreInput::BuyOver& b) { purchase_.over(b.ware, b.end, std::max(now, clock_)); },
+                 [&](CoreInput::WaresNow& w) { (w.own ? sale_ : purchase_).wares(std::move(w.wares)); },
+                 [&](CoreInput::BuyOver& b) {
+                   (b.selling ? sale_ : purchase_).over(b.ware, b.end, std::max(now, clock_));
+                 },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
                    breaks_[static_cast<std::size_t>(*b.part)] = true;
@@ -1131,6 +1135,7 @@ Outputs Core::step(CoreInput input, Mono now) {
     way_.clear();
     out.open_talk.reset();
     purchase_.clear();
+    sale_.clear();
     out.buy.reset();
     taken_.clear();
     out.hide_lines.clear();
@@ -2047,10 +2052,10 @@ void Core::ask_goods(const proto::UiEvent* ui) {
   if (const TalkRow* row = goods_row(*said, rows_->rows, plain)) goods_ = row->entry;
 }
 
-// Whether the player asked for a page of the game's own (way_in.hpp): "Buy" on the goods that are open, which may buy
-// one of them there in one go (purchase.hpp), or an entry of theirs that leads to another of the game's menus, by its
-// button or in its own words. An entry that leads to lines or to goods is the talk's, as ever, and so is all of it
-// while nothing may be chosen for the player.
+// Whether the player asked for a page of the game's own (way_in.hpp): "Buy" on the goods that are open, or "Sell" on
+// the player's own, which may be done there in one go (purchase.hpp), or an entry of theirs that leads to another of
+// the game's menus, by its button or in its own words. An entry that leads to lines or to goods is the talk's, as ever,
+// and so is all of it while nothing may be chosen for the player.
 bool Core::way_asked(const proto::UiEvent& e, Mono now) {
   const auto* const buy = std::get_if<proto::UiEvent::Buy>(&e.event);
   const std::string* said = words_said(e);
@@ -2072,9 +2077,13 @@ bool Core::way_asked(const proto::UiEvent& e, Mono now) {
     if (at && rows_->rows[*at].leads == TalkRow::Leads::Other) row = &rows_->rows[*at];
   }
   if (row == nullptr) return buy != nullptr;
-  if (buy != nullptr && row->leads == TalkRow::Leads::Shop && behaviour_.features.buy_here) {
+  const bool sell = row->leads == TalkRow::Leads::Sell;
+  if (buy != nullptr && (sell || row->leads == TalkRow::Leads::Shop) && behaviour_.features.buy_here) {
     const std::uint32_t runes = last_ && last_->player ? last_->player->runes_held : 0;
-    if (!purchase_.want(rows_->body, buy->ware, runes, now)) return true;
+    // One thing at a time, whichever of the two it is.
+    if ((sell ? purchase_ : sale_).busy() || !(sell ? sale_ : purchase_).want(rows_->body, buy->ware, runes, now)) {
+      return true;
+    }
   }
   way_.want(WayIn::Wish{rows_->body, row->entry, beside_, row->words}, now);
   return true;
@@ -2110,7 +2119,7 @@ void Core::person_menu(Outputs& out) {
     goods_ = m.open = open;
     m.selling = own;
   }
-  m.buys = m.way_in && !m.selling && behaviour_.features.buy_here && !purchase_.shut();
+  m.buys = m.way_in && behaviour_.features.buy_here && !(m.selling ? sale_ : purchase_).shut();
   out.ui.person = std::move(m);
 }
 

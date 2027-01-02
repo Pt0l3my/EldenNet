@@ -267,6 +267,12 @@ void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& o
     for (const en::core::WayNote& n : out.way) {  // the way to the game's own page for the player (0024 §10)
       log(Line("way").word("what", en::core::to_string(n.what)).num("ms", n.ms));
     }
+    for (const en::core::BuyNote& n : out.bought) {  // one good bought or sold in one go: never which, nor for how much
+      log(Line(n.selling ? "sell" : "buy")
+              .word("what", en::core::to_string(n.what))
+              .word("end", n.end ? en::core::to_string(*n.end) : std::string_view("none"))
+              .num("ms", n.ms));
+    }
     lines_want(s, out.talk_want);
 #if EN_HAND
     hand_want(out.hide_lines);

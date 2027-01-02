@@ -62,16 +62,52 @@ std::string words_for(BuyEnd end, std::uint32_t price) {
   return {};
 }
 
+// Likewise of a sale.
+std::string words_sold(BuyEnd end, std::uint32_t price) {
+  switch (end) {
+    case BuyEnd::Bought: return "Sold, for " + std::to_string(price) + " runes.";
+    case BuyEnd::Shown:
+      return "Found in the shop, nothing sold yet: EldenNet tries its way there once after each start. Press the "
+             "button "
+             "again to sell it.";
+    case BuyEnd::Gone: return "The shop closed before anything was sold.";
+    case BuyEnd::Unsure:
+      return "Nothing was sold: EldenNet couldn't be sure of the right thing in the shop. You can sell it there "
+             "yourself.";
+    case BuyEnd::Differs:
+      return "Nothing was sold: the shop isn't as EldenNet read it. Until you start the game again, you sell there "
+             "yourself.";
+    case BuyEnd::Refused:
+      return "Nothing was sold: GraceUI doesn't let EldenNet sell for you. Allow it in GraceUI: Installed mods.";
+    case BuyEnd::Nothing: return "It was chosen, but you have as many of it as before: nothing was sold.";
+    case BuyEnd::Untold: return "EldenNet can't tell whether it was sold. Look among your things before you try again.";
+    case BuyEnd::Wrong:
+      return "What is gone isn't one piece of this for its price: look among your things. Until the next start you "
+             "sell "
+             "in the shop yourself.";
+    case BuyEnd::Player:
+    case BuyEnd::Asks: return words_for(end, price);
+  }
+  return {};
+}
+
 }  // namespace
 
 void Purchase::note(BuyNote::What what, Mono since, Mono now, std::optional<BuyEnd> end) {
-  notes_.push_back(BuyNote{what, static_cast<std::uint64_t>(std::max<Mono>(now - since, 0)), end});
+  notes_.push_back(BuyNote{what, static_cast<std::uint64_t>(std::max<Mono>(now - since, 0)), end, selling_});
 }
 
 bool Purchase::want(proto::ChrHandle body, std::uint32_t ware, std::uint32_t runes, Mono now) {
   if (at_) return false;
   if (shut_) return true;
   const auto it = std::ranges::find(wares_, ware, &WareNow::ware);
+  if (selling_ && (it == wares_.end() || it->price == 0)) {
+    note(BuyNote::What::ByHand, now, now);
+    notice_ =
+        "EldenNet sells only tools and materials that you have two or more of. This one is yours to sell, in the "
+        "shop.";
+    return true;
+  }
   if (it == wares_.end()) {
     note(BuyNote::What::Left, now, now);
     notice_ = "It isn't for sale any more.";
@@ -82,13 +118,13 @@ bool Purchase::want(proto::ChrHandle body, std::uint32_t ware, std::uint32_t run
     notice_ = "This one isn't paid for in runes: buy it in the shop yourself.";
     return true;
   }
-  if (it->price > runes) {
+  if (!selling_ && it->price > runes) {
     note(BuyNote::What::Short, now, now);
     const std::uint32_t lacks = it->price - runes;
     notice_ = "You need " + std::to_string(lacks) + (lacks == 1 ? " more rune for it." : " more runes for it.");
     return false;
   }
-  at_ = At{BuyGood{body, ware, it->price}, now};
+  at_ = At{BuyGood{body, ware, it->price, selling_}, now};
   return true;
 }
 
@@ -100,7 +136,7 @@ void Purchase::led(bool chosen) noexcept {
 
 void Purchase::ended(BuyEnd end, Mono now) {
   note(BuyNote::What::Over, at_->since, now, end);
-  notice_ = words_for(end, at_->good.price);
+  notice_ = selling_ ? words_sold(end, at_->good.price) : words_for(end, at_->good.price);
   if (end == BuyEnd::Wrong || end == BuyEnd::Differs) shut_ = true;
   at_.reset();
 }

@@ -717,7 +717,7 @@ TEST_CASE("\"Buy\" in one go through the core: the way in, then the shell is ask
   CHECK(r.open_talk == std::vector<proto::ChrHandle>{kKeeper});
   CHECK(r.buys.empty());  // the shop isn't open yet
   r.talk_opens();
-  CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 0, 4}});
+  CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 0, 4, 3}});
   CHECK(r.buys == std::vector<BuyGood>{{kKeeper, 101, 300}});
   const std::size_t before = r.calls;
   (void)r.feed(CoreInput{CoreInput::Chosen{11, ChoiceEnd::Done}});
@@ -787,6 +787,47 @@ TEST_CASE("\"Buy\" in one go through the core: after a wrong sum the button only
   REQUIRE(r.last.ui.person);
   CHECK(r.last.ui.person->way_in);
   CHECK_FALSE(r.last.ui.person->buys);
+}
+
+TEST_CASE("\"Sell\" in one go through the core: a lock of its own, and the shell told that it is a sale") {
+  Stall r(true, "", true);
+  r.sells = true;
+  at_goods(r);
+  (void)r.feed(CoreInput{CoreInput::WaresNow{{{7, 40}}, true}});
+  (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Sell", {}, {}}});
+  r.look(200);
+  REQUIRE(r.last.ui.person);
+  CHECK(r.last.ui.person->selling);
+  CHECK(r.last.ui.person->buys);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Buy{7}});
+  r.look(200);
+  CHECK(r.open_talk == std::vector<proto::ChrHandle>{kKeeper});
+  r.talk_opens();
+  CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
+  CHECK(r.buys == std::vector<BuyGood>{{kKeeper, 7, 40, true}});
+  (void)r.feed(CoreInput{CoreInput::BuyOver{7, BuyEnd::Wrong}});  // a purchase's answer is not the sale's
+  r.look(200);
+  CHECK(r.bought.size() == 1);
+  (void)r.feed(CoreInput{CoreInput::BuyOver{7, BuyEnd::Wrong, true}});
+  r.look(200);
+  REQUIRE(r.bought.size() == 2);
+  CHECK(r.bought[1].selling);
+  CHECK(r.told("look among your things"));
+  // Shut for selling until the next start, and for buying not.
+  r.window = false;
+  (void)r.feed(CoreInput{CoreInput::Question{}});
+  r.offer = true;
+  r.look(8'000);
+  r.box();
+  (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Sell", {}, {}}});
+  r.look(200);
+  REQUIRE(r.last.ui.person);
+  CHECK(r.last.ui.person->selling);
+  CHECK_FALSE(r.last.ui.person->buys);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Buy lamps", {}, {}}});
+  r.look(200);
+  CHECK_FALSE(r.last.ui.person->selling);
+  CHECK(r.last.ui.person->buys);
 }
 
 TEST_CASE("the way in through the core: what stops it") {

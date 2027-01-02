@@ -713,15 +713,15 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 
-# A good bought on the game's own page in one go, by "Buy" on the floating screen (O286's note of 2027-01-01; proposal
-# 0024 §10, purchase.hpp). On the pages of a build that can buy, and there alone.
+# A good bought, or a thing of theirs sold, on the game's own page in one go, by the button of the floating screen (O286's
+# note of 2027-01-01; proposal 0024 §10, purchase.hpp). On the pages of a build that can, and there alone.
 [[setting]]
 key = "features.buy_here"
 type = "bool"
 default = false
-label = "Buy from the floating screen in one go"
-help = "Buy on a trader's goods beside them buys one piece for you: EldenNet opens the trader's shop, goes to the thing and buys it, by the game's own keys, and doesn't ask again. Once after each start it only goes there and back, to see that it finds its way. Off, Buy opens the shop and the rest is yours. It needs the switch above, and GraceUI's leave: Installed mods. Takes effect at once."
-synonyms = ["buy", "purchase", "goods", "wares", "shop", "trader", "merchant", "runes", "floating", "features"]
+label = "Buy and sell from the floating screen in one go"
+help = "Buy on a trader's goods beside them buys one piece for you, and Sell one on your own goods sells one: EldenNet opens the trader's shop, goes to the thing and presses the game's own keys for it, and doesn't ask again. It sells only tools and materials that you have two or more of; everything else you sell in the shop yourself. Once after each start, for each of the two, it only goes there and back, to see that it finds its way. Off, the button opens the shop and the rest is yours. It needs the switch above, and GraceUI's leave: Installed mods. Takes effect at once."
+synonyms = ["buy", "purchase", "sell", "sale", "goods", "wares", "shop", "trader", "merchant", "runes", "floating", "features"]
 home = "settings.interface"
 effect = "now"
 availability = "live"

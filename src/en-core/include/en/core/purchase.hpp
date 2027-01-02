@@ -1,11 +1,13 @@
-// One good bought from our own screen in one go (O286's note of 2027-01-01; docs/ops/spikes/
-// 2026-12-28-a-key-for-the-player.md, §11): "Buy" on the goods beside somebody. The way into the game's own page is
+// One good bought or sold from our own screen in one go (O286's note of 2027-01-01; docs/ops/spikes/
+// 2026-12-28-a-key-for-the-player.md, §11 and §12): "Buy" on the goods beside somebody, or "Sell" on the player's own,
+// each with a lock of its own. The way into the game's own page is
 // way_in.hpp's; once that page is being opened, the shell is asked for the rest, once (Outputs::buy), and tells how it
 // ended (CoreInput::BuyOver). What is pressed, and when, is the shell's. Here stand what is looked at before any key,
 // the words for every end, and the lock.
 //
 // - Before any key: it is for sale still, it is paid in runes, and the Tarnished has as many. What isn't paid in runes
-//   is left to their own hand, on the page that opens.
+//   is left to their own hand, on the page that opens. Of their own things the shell tells those alone that may go by
+//   our hand; what is not among them is theirs to sell there.
 // - One piece for each press of "Buy", and one purchase at a time.
 // - Nothing is ever called bought that may not be, nor the other way about: where it can't be told, the words say that.
 // - After a sum that isn't the price, or a number of the game's that isn't ours, "Buy" leads into the shop and no
@@ -25,7 +27,7 @@
 
 namespace en::core {
 
-// A good of the open shop that is for sale now.
+// A good of the open shop that is for sale now, or a thing of the player's own that may be sold for them.
 struct WareNow {
   std::uint32_t ware = 0;   // its row's number, as the grid has it
   std::uint32_t price = 0;  // in runes; 0: it is paid with something else, or its price isn't known
@@ -38,12 +40,13 @@ struct BuyGood {
   proto::ChrHandle body;
   std::uint32_t ware = 0;
   std::uint32_t price = 0;
+  bool selling = false;  // the player's own, one piece of it, on the page for that
 
   friend bool operator==(const BuyGood&, const BuyGood&) = default;
 };
 
 enum class BuyEnd : std::uint8_t {
-  Bought,   // the runes have fallen by its price
+  Bought,   // the runes have fallen by its price; or sold: the player has one piece fewer of it, and its sum more
   Shown,    // the first of a start: the light went to it and back, and nothing was chosen
   Gone,     // the page closed before the choice
   Unsure,   // the right thing wasn't surely lit: nothing was chosen
@@ -51,9 +54,9 @@ enum class BuyEnd : std::uint8_t {
   Player,   // the player pressed something
   Refused,  // GraceUI takes no such press of ours
   Asks,     // the game asks something that is the player's to answer
-  Nothing,  // chosen, and the runes haven't moved
+  Nothing,  // chosen, and the runes haven't moved, or they have as many of it as before
   Untold,   // chosen, and it can't be told
-  Wrong,    // the runes have fallen by another sum
+  Wrong,    // the runes have fallen by another sum, or something else of theirs is gone
 };
 [[nodiscard]] std::string_view to_string(BuyEnd e) noexcept;
 
@@ -61,13 +64,14 @@ struct BuyNote {  // for the log, in fixed words
   enum class What : std::uint8_t {
     Short,   // the runes don't reach
     Left,    // it isn't for sale any more
-    ByHand,  // not paid in runes: the page is the player's
+    ByHand,  // not paid in runes, or not sold for the player: the page is theirs
     Asked,   // the shell is asked, in `ms` from the press
     Over,    // as `end` says, in `ms`
   };
   What what = What::Asked;
   std::uint64_t ms = 0;
   std::optional<BuyEnd> end = {};
+  bool selling = false;
 
   friend bool operator==(const BuyNote&, const BuyNote&) = default;
 };
@@ -77,10 +81,12 @@ class Purchase {
  public:
   static constexpr Mono kMostMs = 30'000;  // from the press on: GraceUI takes the presses for it as long
 
+  explicit Purchase(bool selling = false) noexcept : selling_(selling) {}
+
   // What the open shop has, whenever it changes.
   void wares(std::vector<WareNow> now) { wares_ = std::move(now); }
 
-  // "Buy". True: the way into the shop may begin, with or without a purchase after it.
+  // "Buy" or "Sell". True: the way into the shop may begin, with or without a purchase after it.
   [[nodiscard]] bool want(proto::ChrHandle body, std::uint32_t ware, std::uint32_t runes, Mono now);
   // How the way in ended: the entry is being chosen in their list, or nothing came of it.
   void led(bool chosen) noexcept;
@@ -107,6 +113,7 @@ class Purchase {
   void note(BuyNote::What what, Mono since, Mono now, std::optional<BuyEnd> end = {});
   void ended(BuyEnd end, Mono now);
 
+  bool selling_ = false;
   std::vector<WareNow> wares_;
   std::optional<At> at_;
   bool shut_ = false;
