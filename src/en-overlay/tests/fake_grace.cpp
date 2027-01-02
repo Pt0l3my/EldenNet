@@ -1334,9 +1334,13 @@ const GraceUiApi1* Grace::api() {
 }
 
 void Grace::press(const std::string& action, std::uint32_t count, std::uint32_t by) {
-  // A hotkey fires only while no holder has input (D77), or a panel with the mouse alone (D550).
+  // A hotkey fires only while no holder has input (D77), or a panel with the mouse alone (D550); and by its key for a
+  // panel whose list has the keyboard, before the list's own keys (D520).
   const bool lists = std::find(caps.begin(), caps.end(), "pointer-list") != caps.end();
-  if (holding && !(lists && holder_wants == GRACEUI_WANT_MOUSE)) return;
+  const auto held = panels.find(holder_panel);
+  const bool of_list = held != panels.end() && !held->second.list.empty() && by == GRACEUI_HOTKEY_BY_KEY &&
+                       (holder_wants & GRACEUI_WANT_KEYBOARD) != 0;
+  if (holding && !of_list && !(lists && holder_wants == GRACEUI_WANT_MOUSE)) return;
   for (std::size_t i = 0; i < hotkeys.size(); ++i) {
     if (hotkeys[i].action == action && hotkeys[i].enabled) {
       GraceUiEvent e = event_of(GRACEUI_EVENT_HOTKEY);

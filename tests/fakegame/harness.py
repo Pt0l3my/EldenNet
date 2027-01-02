@@ -6999,7 +6999,7 @@ case("launcher-eldennet-graceui-wares-beside", LGAME + ["--dll", "{eldennetdll}"
 # And what the player has to sell, where an entry of theirs leads to that (the owner's word of 2027-01-01).
 case("launcher-eldennet-graceui-wares-sell", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--wide-sheet", "--sack", "600",
-          "--swap-size", "1920x1080", "--press-keys", "1500:b,1840:e,2040:escape",
+          "--swap-size", "1920x1080", "--press-keys", "1500:b,1840:e,2040:n",
           "--cursor-once", "--pointer", "1600:hit:ask:0,1640:down,1644:up", "--hits-file", "{hits}",
           "--grace-report", "1440,1530,1700,1800,1900,2000,2100", "--shot-at", "1590,1700,1800,1900,2000,2100",
           "--shot-dir", "{shotdir}", frames=2160),
@@ -7009,7 +7009,8 @@ case("launcher-eldennet-graceui-wares-sell", LGAME + ["--dll", "{eldennetdll}", 
      prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_sell),
      check=lambda r: check_wares_beside(r, own=True),
      what="What the player has to sell, as they come to it: the merchant's entry for that pressed in the chat box, then "
-          "their own goods on the screen beside the merchant, with their pictures and with the input, until Escape")
+          "their own goods on the screen beside the merchant, with their pictures and with the input, until the screen's "
+          "own key")
 # And asked for in the player's own words (proposal 0024 §5): the same screen, the same way out.
 case("launcher-eldennet-graceui-wares-said", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--swap-size", "1920x1080",
@@ -11603,6 +11604,8 @@ def check_beside(r):
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}))(r)
     failures += any_line(r, "ELDENNET", "own_list", what="known", held=4)
     seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
+    print("the screen: %s" % "; ".join(" ".join("%s=%s" % (k, e.get(k)) for k in (
+        "frame", "visible", "alpha", "angle", "left", "right", "held")) for e in seen.values()))
     by_key = ("1820", "1840", "1860", "1880", "2000", "2020", "2040")
     through = ("2090", "2110", "2160", "2180")  # the box open, and closed again
     need(sorted(seen, key=int) == list(by_key + through), "a screen beside them at frames %s" % sorted(seen, key=int),
@@ -11610,9 +11613,9 @@ def check_beside(r):
     grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
     failures += want_grace(r, 1560, holder=2) + want_grace(r, 2090, holder=2)
     print("who holds: %s" % [(f, grace.get(f, {}).get("holder")) for f in ("1560", "2040", "2090", "2160", "2250")])
-    # The person walks round the player, so now and then the camera has the screen edge-on or it changes sides, and it
-    # fades: it is there to be read in one of the pictures at least, before the box and through it. GraceUI gives no
-    # pointer to one that can't be seen.
+    # The person walks round the player at first, so the camera may have the screen edge-on or it changes sides, and it
+    # fades; they stop in the thirty-first second, before the box. It is there to be read in one of the pictures at least,
+    # before the box and through it. GraceUI gives no pointer to one that can't be seen.
     for frame, e in seen.items():
         held = ("2",) if e.get("visible") == "1" else ("2", "0")
         need((e.get("stands"), e.get("list")) == ("1", "1") and e.get("held") in held,
@@ -11637,7 +11640,8 @@ def check_beside(r):
 
 
 case("launcher-eldennet-graceui-chatbox-beside", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--press-keys", BESIDE_KEYS, "--own-menu", BESIDE_MENU,
+     game("--d3d12", "--calm", "--near-ring", "--ring-stops", "31", "--camera-follow", "--press-keys", BESIDE_KEYS,
+          "--own-menu", BESIDE_MENU,
           "--cursor-once", "--hits-file", "{hits}",
           "--grace-report", BESIDE_REPORTS, frames=2300),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
