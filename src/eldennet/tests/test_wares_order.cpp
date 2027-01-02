@@ -45,7 +45,7 @@ struct Game {
   std::optional<WaresOrder::Across> across;
 
   void run(WaresOrder& o) {
-    for (int i = 0; i < 20; ++i) {
+    for (int i = 0; i < 40; ++i) {
       const bool through = o.step();
       for (const Note& n : o.notes()) notes.push_back(n);
       for (const ItemKind k : o.held()) held.push_back(k);
@@ -65,7 +65,9 @@ struct Game {
   void answer(WaresOrder& o, const WaresAsk& a) const {
     const Table& table = tables[static_cast<std::size_t>(a.thing)];
     WaresTold t;
-    for (std::uint32_t i = 0; table && i < rows; ++i) {
+    // As the game's thread does: kOrderRows of the table's, from the place asked for on (en-gal's read_ware_rows).
+    const std::uint32_t n = rows > a.first ? rows - a.first : 0, step = std::max(1u, n / std::max(1u, a.number));
+    for (std::uint32_t i = a.first; table && i < rows; i += step) {
       const Thing x = table(i);
       t = {};
       t.ref = a.ref;
@@ -326,8 +328,8 @@ TEST_CASE("wares order: what can't be what things sell for, and the place that c
   SUBCASE("below the mark for none") {
     g.sells = [](std::uint32_t i) { return i == 40 ? -2 : 100 * static_cast<std::int32_t>(1 + i % 3); };
   }
-  SUBCASE("hardly any has one") {
-    g.sells = [](std::uint32_t i) { return i % 8 == 0 ? 100 : -1; };
+  SUBCASE("hardly any has one, and the others have nothing and not the mark for none") {
+    g.sells = [](std::uint32_t i) { return i % 8 == 0 ? 100 * static_cast<std::int32_t>(1 + i % 3) : 0; };
   }
   SUBCASE("none is round") {
     g.sells = [](std::uint32_t i) { return 101 + static_cast<std::int32_t>(i % 3); };
@@ -360,6 +362,55 @@ TEST_CASE("wares order: what can't be what things sell for, and the place that c
   }
   // It has nothing to do with the order.
   CHECK(g.held == (g.rows < kOrderLeast ? std::vector<ItemKind>{} : std::vector{ItemKind::Goods}));
+}
+
+// As LIKELY the goods are: spells, notes and spirits are rows of their table too, and one in seven has a sum at all.
+TEST_CASE("wares order: where few things of a kind are ever sold, more rows are asked for") {
+  Game g;
+  g.rows = 2300;
+  g.tables[static_cast<std::size_t>(ItemKind::Goods)] = [](std::uint32_t i) {
+    return Thing{100 * (i % 8) + i / 8 + 1, i % 8};
+  };
+  bool holds = true;
+  std::size_t asks = 0;
+  SUBCASE("one in seven") {
+    g.sells = [](std::uint32_t i) { return i * 7919 % 7 == 0 ? std::array{10, 50, 100, 200, 100}[i * 31 % 5] : -1; };
+  }
+  SUBCASE("one in fifty: not enough in all that are looked at") {
+    g.sells = [](std::uint32_t i) { return i % 50 == 3 ? 100 * static_cast<std::int32_t>(1 + i % 3) : -1; };
+    holds = false;
+    asks = kWorthAsks;
+  }
+  SUBCASE("none at all") {
+    g.sells = [](std::uint32_t) { return -1; };
+    holds = false;
+    asks = kWorthAsks;
+  }
+  SUBCASE("nothing but 0: no more is asked") {
+    g.sells = [](std::uint32_t) { return 0; };
+    holds = false;
+    asks = 1;
+  }
+  SUBCASE("a number that names each of them") {
+    g.sells = [](std::uint32_t i) { return i % 7 == 0 ? static_cast<std::int32_t>(1000 + 10 * i) : -1; };
+    holds = false;
+  }
+  SUBCASE("a small table gives all it has, and is asked once more") {
+    g.rows = 60;
+    g.sells = [](std::uint32_t i) { return i % 7 == 0 ? 100 * static_cast<std::int32_t>(1 + i % 2) : -1; };
+    holds = false;
+    asks = 2;
+  }
+  WaresOrder o(only(ItemKind::Goods), false, only(ItemKind::Goods, 20));
+  g.run(o);
+  REQUIRE(g.worths.size() == 1);
+  CHECK(g.worths[0].holds == holds);
+  CHECK(g.valued.size() == (holds ? 1 : 0));
+  CHECK(g.asks.size() <= kWorthAsks);
+  if (asks != 0) CHECK(g.asks.size() == asks);
+  if (holds) CHECK(g.worths[0].some >= kOrderLeast);
+  for (std::size_t i = 0; i < g.asks.size(); ++i) CHECK(g.asks[i].first == i);
+  CHECK(g.notes.size() == 1);  // the order is found by the first rows alone, and told once
 }
 
 // As the talismans were in play: nearly each a sort of its own, and the few that belong together side by side.
