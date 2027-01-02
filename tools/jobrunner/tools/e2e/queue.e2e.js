@@ -1,6 +1,7 @@
-// LLM Jobrunner in Chromium: one jobpack at a time (1.9.2), and the cards' border colours (1.11). On the real page, against tools/e2e/serve.py's stand-in
-// servers: three jobpacks dropped, Start pressed on each, the queue's chips, lines and buttons read, the queue holding
-// with a paused job, Start now, Leave the queue, and the next one starting by itself. Screenshots go to SHOTS.
+// LLM Jobrunner in Chromium: the queue (1.9.2), each server going through it on its own (1.13), and the cards' border
+// colours (1.11). On the real page, against tools/e2e/serve.py's stand-in servers: jobpacks dropped, Start pressed on
+// each, the queue's chips, lines and buttons read, a server done with its part starting on the next job while the others
+// still work, the queue holding with a paused job, Start now and Leave the queue. Screenshots go to SHOTS.
 // Not part of a release. Needs Node and Playwright (require("playwright")), and Python 3.10 or newer on PATH.
 //   node tools/e2e/queue.e2e.js SHOTS
 "use strict";
@@ -14,13 +15,15 @@ function check(what, ok, more) {
   if (ok) passed++; else failed++;
   console.log((ok ? "ok   " : "FAIL ") + what + (ok || more === undefined ? "" : " - " + more));
 }
-const pack = (name, n) => JSON.stringify({ format: "jobpack/1", name: name, server: "*", description: "Invented: " + name + ".",
-  items: Array.from({ length: n }, (_, i) => ({ id: name + "-" + (i + 1), prompt: "Name lantern number " + (i + 1) + "." })) });
+// n items for each of two servers, and "more" besides for the writer: it has the longer part
+const pack = (name, n, more) => JSON.stringify({ format: "jobpack/1", name: name, description: "Invented: " + name + ".",
+  items: Array.from({ length: 2 * n + (more || 0) }, (_, i) => ({ id: name + "-" + (i + 1), prompt: "Name lantern number " + (i + 1) + ".",
+    server: i % 2 || i >= 2 * n ? "writer" : "scribe" })) });
 
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "jr-e2e-"));
-  const proc = spawn("python3", ["-I", path.join(__dirname, "serve.py"), home], { stdio: ["ignore", "pipe", "inherit"] });
+  const proc = spawn("python3", ["-I", path.join(__dirname, "serve.py"), home, "0.02"], { stdio: ["ignore", "pipe", "inherit"] });
   const st = await new Promise((ok, no) => {
     let buf = "";
     proc.stdout.on("data", (d) => {
@@ -39,12 +42,12 @@ const pack = (name, n) => JSON.stringify({ format: "jobpack/1", name: name, serv
     page.on("dialog", (d) => d.accept());
     await page.goto(st.url);
     await page.waitForFunction(() => ST && ST.servers && ST.servers.filter((s) => s.up).length >= 4, null, { timeout: 15000 });
-    for (const [name, n] of [["lamps", 120], ["ferries", 160], ["mills", 3]]) {
+    for (const [name, n, more] of [["lamps", 60, 160], ["mills", 50, 0], ["ferries", 30, 0], ["boats", 2, 0]]) {
       await page.evaluate(([f, text]) => {
         const dt = new DataTransfer();
         dt.items.add(new File([text], f));
         document.getElementById("drop").dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
-      }, [name + ".json", pack(name, n)]);
+      }, [name + ".json", pack(name, n, more)]);
       await page.waitForFunction((f) => ST.jobs.some((j) => j.file === f), name + ".json", { timeout: 8000 });
     }
     const card = (name) => page.locator(".card.job", { has: page.locator(".file", { hasText: name + ".json" }) });
@@ -63,29 +66,42 @@ const pack = (name, n) => JSON.stringify({ format: "jobpack/1", name: name, serv
     await page.waitForTimeout(300);
     check("the queue goes by the order pressed", await chip("mills") === "queued 1" && await chip("ferries") === "queued 2", await chip("mills") + ", " + await chip("ferries"));
     const l1 = await card("mills").locator(".turn").innerText(), l2 = await card("ferries").locator(".turn").innerText();
-    check("the next one says when it starts", /^Next: it starts by itself as soon as \u201clamps/.test(l1), l1);
-    check("the one behind it says what runs now", /^Number 2 in the queue: \u201clamps.* runs now\.$/.test(l2), l2);
+    check("the next one says when it starts", /^Next: each server starts on it as soon as its part of \u201clamps.*\u201d is done\.$/.test(l1), l1);
+    check("the one behind it says what it waits for", /^Number 2 in the queue: each server starts on it as soon as its part of the jobs before it is done\.$/.test(l2), l2);
     const b = await buttons("mills");
     check("a queued card has Leave the queue and no Start", b.includes("Leave the queue") && !b.includes("Start") && !b.includes("Start now"), b.join(" | "));
     check("a running one and a queued one are amber", await border("lamps") === TODO && await border("mills") === TODO);
     check("nothing of a queued job was sent", (await job("mills")).counts.queued === (await job("mills")).total);
     await page.screenshot({ path: path.join(SHOTS, "queue.png") });
 
-    await press("lamps", "Pause"); await until("lamps", "paused");
-    await page.waitForTimeout(700);
-    check("the queue holds with the paused one", !!(await job("mills")).queue && /which waits: \u201clamps.* is paused/.test(await card("mills").locator(".turn").innerText()));
+    // the scribe has the shorter part of each: it goes on alone
+    await until("mills", "running");
+    const l = await job("lamps"), m1 = await job("mills");
+    check("a server done with its part starts on the next job while the other still works", l.state === "running" && l.counts.queued > 50, JSON.stringify(l.counts));
+    check("two cards say running, and the next one has moved up", await chip("lamps") === "running" && await chip("mills") === "running" && await chip("ferries") === "queued 1", await chip("ferries"));
+    const l3 = await card("ferries").locator(".turn").innerText();
+    check("behind two it names none", l3 === "Next: each server starts on it as soon as its part of the jobs before it is done.", l3);
+    check("the card of a job that runs has Pause and Stop", (await buttons("mills")).includes("Pause") && (await buttons("mills")).includes("Stop"));
+    await page.screenshot({ path: path.join(SHOTS, "queue-two.png") });
+
+    await press("mills", "Pause"); await until("mills", "paused");
+    await page.waitForTimeout(900);
+    const held = await card("ferries").locator(".turn").innerText(), hb = await buttons("ferries");
+    check("nothing new starts while one is paused, and the card says why", !!(await job("ferries")).queue && /^Number 1 in the queue, which waits: \u201cmills.* is paused\. Resume or Stop that one\.$/.test(held) && !hb.includes("Start now"), held + " " + hb.join(" | "));
     await page.screenshot({ path: path.join(SHOTS, "queue-paused.png") });
-    await press("ferries", "Start now"); await until("ferries", "running");
-    check("Start now goes ahead of the paused one", (await job("lamps")).state === "paused");
-    await press("mills", "Leave the queue"); await until("mills", "free");
-    check("out of the queue, it is ready again", (await buttons("mills")).includes("Start") && await chip("mills") === "ready");
-    await press("mills", "Start"); await until("mills", "queued");
-    await press("lamps", "Resume"); await until("lamps", "queued");
-    await until("ferries", "done"); await until("mills", "done");
-    const f = await job("ferries"), m = await job("mills");
-    check("the next one started by itself as the one before it finished", m.started >= f.ended && m.started - f.ended < 0.5, String(m.started - f.ended));
-    await until("lamps", "done");
-    check("and the last one after it", (await job("lamps")).ended >= m.ended);
+    await press("mills", "Resume"); await until("mills", "running");
+    check("resumed, it goes on with its own turn", !(await job("mills")).queue && (await job("lamps")).state === "running");
+    await press("ferries", "Leave the queue"); await until("ferries", "free");
+    check("out of the queue, it is ready again", (await buttons("ferries")).includes("Start") && await chip("ferries") === "ready");
+
+    await press("lamps", "Pause"); await until("lamps", "paused");
+    await until("mills", "done");
+    await press("ferries", "Start"); await until("ferries", "running");
+    check("with nothing else running, Start goes ahead of a paused one", (await job("lamps")).state === "paused");
+    await press("boats", "Start");
+    await press("lamps", "Resume");
+    await until("ferries", "done"); await until("boats", "done"); await until("lamps", "done");
+    check("every run of all four went out once", (await page.evaluate(() => ST.jobs.every((j) => j.counts.done === j.total))));
     await page.waitForTimeout(700);
     check("a done one is green", await border("mills") === FIN && await border("lamps") === FIN, await border("mills"));
     const got = page.waitForEvent("download");

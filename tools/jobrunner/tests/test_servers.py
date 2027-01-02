@@ -356,16 +356,13 @@ class Titles(unittest.TestCase):
             self.assertTrue(wait(lambda: any(r["hold"] == wait_words for r in j["runs"]), 10))
             s, _ = R.add("star.json", jobpack("*"), start=True)
             self.assertEqual(s["runs"][0]["server"], "example-35b-a3b.Q4_K_M")
-            self.assertEqual(s["state"], "ready")                               # 1.9.2: in the queue behind the one waiting
-            R.act(j["id"], "pause")
-            R.act(s["id"], "start")                                             # Start now
-            self.assertTrue(finish(R, s))
+            self.assertTrue(finish(R, s))                                       # 1.13: it has nothing it can do for the other
+            self.assertEqual(j["state"], "running")
             self.assertEqual(s["runs"][0]["res"]["model"], "example-35b-a3b.Q4_K_M.gguf")
             self.assertEqual(cards(R)[key]["label"], "example-35b-a3b.Q4_K_M")
             waiting = [r for r in j["runs"] if r["state"] == "queued"]
             self.assertTrue(waiting and all(r["hold"] == wait_words for r in waiting))
             f.cfg["model"] = "example-26b.Q4_K_M.gguf"                          # back: they go on
-            R.act(j["id"], "resume")
             self.assertTrue(finish(R, j))
             self.assertEqual({r["res"]["model"] for r in j["runs"]}, {"example-26b.Q4_K_M.gguf"})
             self.assertEqual([r["server"] for r in j["runs"]], ["example-26b"] * 6)   # the jobpack's name, as asked

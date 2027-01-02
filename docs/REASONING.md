@@ -24397,6 +24397,11 @@ S14.1.m
   the job leaves the queue and waits: nobody has agreed to those.
 - (METHOD) Two of the old tests had run two jobs at once to reach their point, and one of them hung without a word. A
   change of what may run together breaks the tests' own scenes first.
+- Later (2027-01-02, DECIDED, owner; Jobrunner 1.13): "the server that is done, should be able to start the payloads on
+  the next queued job instead of waiting for the other server to finish current job." So the order holds for each server
+  by itself: its part of the earlier job first, then the first job in the queue that has something for it. (Engine) A
+  paused job still keeps the queue from starting anything new, and what runs already goes on; resumed, a job goes on
+  with its own turn. A job starts with its first request, never before: a server that is busy or down starts none.
 
 ### 1688. A person of a long road may have a body in each of its places, and only the one that is there is in the list
 

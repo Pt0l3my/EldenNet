@@ -571,6 +571,12 @@ Work beside the engine and the increments, and the owner's housekeeping.
   - needs: k
   - refs: WHY§1867
   - gives: asked by the owner on 2026-12-25 and sent the same day. A job part way keeps its replies over the update.
+- m Version 1.13: each server goes through the queue on its own, and waits for no other [done]
+  - needs: k
+  - refs: WHY§1687
+  - gives: asked by the owner and sent the same day, 2027-01-02: a server that has finished its part of a job starts on
+    the next one, so two jobs or more can run at once; k's one job at a time is replaced by it. 255 unit tests, 21
+    checks in a browser, and the update rehearsed from 1.12.1.
 
 ### S7.5 GitHub [waiting]
 

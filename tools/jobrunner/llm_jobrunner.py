@@ -37,8 +37,9 @@ a file you drop or a message you type, and the page answers only this PC (127.0.
     every log in one .7z. No prompt, reply, key, address or folder is in either.
   - A card's border says how far its job is (1.11): not done yet, done, done and its results downloaded. A running
     job's tables follow its newest done task until you scroll one yourself (1.12).
-  - One jobpack at a time (1.9.2): one started while another runs waits in the queue, and starts by itself the moment
-    the one before it finishes or is stopped. Check servers goes beside whatever runs.
+  - A queue of jobpacks (1.9.2): one started while another runs waits its turn. Each server goes through the queue on
+    its own (1.13): with its part of one jobpack finished it starts on the next, whether or not the other servers are
+    done. Check servers goes beside whatever runs.
 
     LLMJobrunner.exe, or: python llm_jobrunner.py [--port N] [--no-browser]
 
@@ -50,7 +51,7 @@ import argparse, base64, binascii, glob, hashlib, hmac, http.client, http.server
     secrets, shutil, socket, socketserver, ssl, stat, statistics, struct, subprocess, sys, tarfile, threading, time, \
     traceback, unicodedata, urllib.parse, webbrowser, zipfile, zlib
 
-VERSION = "1.12.1"
+VERSION = "1.13"
 TOOL = "llm_jobrunner"
 NAME = "LLM Jobrunner"
 TOP = "LLMJobrunner"                                          # a release zip's one folder
@@ -3679,7 +3680,7 @@ class Runner:
         self.wake = threading.Condition(self.lock)
         self.chat_cv = threading.Condition(self.lock)
         self.jobs, self.order = {}, []
-        self.q_seq, self.q_held = 0, ""     # 1.9.2: the queue's tickets, and the paused job it waits for, by id
+        self.q_seq = 0                 # 1.9.2: the queue's tickets, and the turns of the jobs that run
         self.play_pause = False
         self.srv = {}                  # key (HOST:PORT) -> what the cards show and the queue needs
         self.panel = {"dir": "", "logdir": "", "mtime": None, "slots": []}
@@ -4240,20 +4241,21 @@ class Runner:
                     lines.append("%s: %s" % (name, "its queue waits: " + x["hold"] if x["hold"] else "its queue goes on"))
             lines += ["%s left the page" % (self.logged[k].get("model") or "a server") for k in self.logged if k not in now]
             self.logged = now
-            run = next((j for j in self.jobs.values() if j["state"] == "running"), None)
-            beat = None
-            if run and time.monotonic() - self.beat >= LOG_BEAT_S:
-                self.beat, c, left = time.monotonic(), self.counts(run), {}
-                for r in run["runs"]:
-                    if r["state"] in ("queued", "running"):
-                        left[r["server"] or "no server yet"] = left.get(r["server"] or "no server yet", 0) + 1
-                beat = "%s: %d done, %d failed, %d running, %d queued; left: %s" % (
-                    run["title"], c["done"], c["failed"], c["running"], c["queued"],
-                    ", ".join("%s %d" % x for x in sorted(left.items())) or "nothing")
+            beats, line = [], self.line()
+            if line and time.monotonic() - self.beat >= LOG_BEAT_S:
+                self.beat = time.monotonic()
+                for run in line:
+                    c, left = self.counts(run), {}
+                    for r in run["runs"]:
+                        if r["state"] in ("queued", "running"):
+                            left[r["server"] or "no server yet"] = left.get(r["server"] or "no server yet", 0) + 1
+                    beats.append("%s: %d done, %d failed, %d running, %d queued; left: %s" % (
+                        run["title"], c["done"], c["failed"], c["running"], c["queued"],
+                        ", ".join("%s %d" % x for x in sorted(left.items())) or "nothing"))
         for x in lines:
             LOG("server", x)
-        if beat:
-            LOG("job", beat)
+        for x in beats:
+            LOG("job", x)
 
     def game_until(self, key):
         """Until when a server the game used waits: its last sight busy and the minutes set - so a change of the
@@ -4281,8 +4283,10 @@ class Runner:
             return "down"
         return ""
 
-    # -- the queue: a chat message first, then the jobs' runs in order
+    # -- a server's next request: a chat message first, then the runs of the jobs that run, then those of the queue
     def pick(self, key):
+        """A server's next request, or None. A run of a job still in the queue (1.13) is one only when no job that
+        runs has one left for this server; the job starts as that run does (job_begin)."""
         best = None
         for c in self.chats.values():
             if c["key"] == key and c["msgs"] and c["msgs"][-1]["state"] == "waiting":
@@ -4292,10 +4296,7 @@ class Runner:
             return ("chat", best, best["msgs"][-1])
         if not self.kind_looked(key):                     # 1.5.1: its kind is looked for before a job's run goes
             return None
-        for jid in self.order:
-            j = self.jobs[jid]
-            if j["state"] != "running" or j["removed"]:
-                continue
+        for j in self.line() + self.next_jobs():
             for r in j["runs"]:
                 if r["state"] == "queued" and r["key"] == key and not r["hold"] and not self.wrong_star(r):
                     return ("job", j, r)
@@ -4409,7 +4410,9 @@ class Runner:
 
     def pick_cloud(self, pid):
         """A provider's next request: a waiting chat message to one of its cloud models first, then the next run of a
-        running job the owner let go to the cloud - each under the caps, and none before its time to go again."""
+        running job the owner let go to the cloud - each under the caps, and none before its time to go again. Then the
+        queue's (1.13), once no job that runs has a run left for this provider: one whose requests wait (at a cap, for
+        a go-ahead, or a moment after a fault) keeps its turn."""
         keys = {k for k, s in self.srv.items() if s.get("cloud") and s.get("provider") == pid and s.get("up")}
         if not keys or pid in self.key_bad or self.cap_wait():
             return None
@@ -4421,14 +4424,21 @@ class Runner:
                     best = c
         if best is not None:
             return ("chat", best, best["msgs"][-1])
-        for jid in self.order:
-            j = self.jobs[jid]
-            if j["state"] != "running" or j["removed"] or not j["cloud"]["allowed"] or self.cap_wait(j):
-                continue
-            for r in j["runs"]:
-                if (r["state"] == "queued" and r["key"] in keys and not r["hold"] and r.get("not_before", 0) <= now
-                        and not self.wrong_star(r)):
+        def left(j):
+            return [r for r in j["runs"] if r["state"] == "queued" and r["key"] in keys and not r["hold"]
+                    and not self.wrong_star(r)]
+        keep = False
+        for j in self.line():
+            rs = left(j)
+            if j["cloud"]["allowed"] and not self.cap_wait(j):
+                r = next((r for r in rs if r.get("not_before", 0) <= now), None)
+                if r is not None:
                     return ("job", j, r)
+            keep = keep or bool(rs and j.get("kind") != "check")
+        for j in [] if keep else self.next_jobs():
+            rs = left(j)
+            if rs and not self.cap_wait(j):
+                return ("job", j, rs[0])
         return None
 
     def count_cloud(self, pid, j=None, n=1):
@@ -4504,6 +4514,9 @@ class Runner:
                 time.sleep(1)
 
     def job_begin(self, key, j, r):
+        if j.get("queue") and r["state"] == "queued":     # 1.13: a server free before the others takes the next job
+            self.turn(j, "its turn: started on %s, which has nothing left to do in the jobs before it"
+                      % self.title_of(key, r["server"] or "a server"))
         if r["state"] != "queued" or j["state"] != "running":
             return False
         if self.cannot(key, r):                           # its server answered so already: skipped, never sent
@@ -5060,7 +5073,7 @@ class Runner:
         j["ver"] += 1
 
     def finish_check(self, j):
-        if j["state"] == "running" or (j["state"] == "paused" and j["id"] == self.q_held):   # its last run, after Pause
+        if j["state"] == "running" or (j["state"] == "paused" and j.get("held")):    # its last run, after Pause
             if not any(r["state"] in ("queued", "running") for r in j["runs"]):
                 j["state"], j["ended"] = "done", time.time()
                 c = self.counts(j)
@@ -5069,68 +5082,98 @@ class Runner:
                 self.save_state(j)
                 self.leaves(j)
 
-    # -- the queue of jobs (1.9.2): one runs at a time, the others wait their turn in the order they were started
+    # -- the queue of jobs (1.9.2): started while another runs, a job waits its turn, in the order they were started. Each
+    # server goes through it on its own (1.13): with nothing left in the jobs that run, it starts on the next one that
+    # has something for it, so two jobs or more may run at once, each server's work still in the queue's order.
+    def line(self):
+        """The jobs that run now, in the order they started: a server takes its runs from the first that has one for
+        it. Check servers' own is among them."""
+        return sorted((j for j in self.jobs.values() if j["state"] == "running" and not j["removed"]),
+                      key=lambda j: j.get("turn", 0))
+
     def current(self):
-        """The job that runs now, or None. Check servers' own is not one: it goes beside whatever runs."""
-        return next((j for j in self.jobs.values() if j["state"] == "running" and not j["removed"]
-                     and j.get("kind") != "check"), None)
+        """The first of the jobs that run now, or None. Check servers' own is not one: it goes beside whatever runs."""
+        return next((j for j in self.line() if j.get("kind") != "check"), None)
 
     def waiting_jobs(self):
         """The jobs in the queue, the next to start first. A queued job is still "ready" or "paused": the ticket it
-        holds (its "queue") is all that says it was started, and a restart drops it, as it pauses the one running."""
+        holds (its "queue") is all that says it was started, and a restart drops it, as it pauses the ones running."""
         return sorted((j for j in self.jobs.values() if j.get("queue") and not j["removed"]), key=lambda j: j["queue"])
+
+    def paused_jobs(self):
+        """The jobs paused on their turn, which they keep ("held"): nothing of the queue starts while there is one."""
+        return sorted((j for j in self.jobs.values() if j.get("held") and j["state"] == "paused" and not j["removed"]),
+                      key=lambda j: j.get("turn", 0))
+
+    def next_jobs(self):
+        """The queue's jobs that a server with nothing left to do may start on."""
+        return [] if self.paused_jobs() else self.waiting_jobs()
 
     def go(self, j):
         """A job let go, ready or paused, its guard passed: it runs now, or, while another does, it takes a ticket.
-        -> whether it runs. The cloud requests the guard let go for a queued one are counted (its "let"), so that no
-        more than those go when its turn comes."""
-        cur = self.current() if j.get("kind") != "check" and any(r["state"] == "queued" for r in j["runs"]) else None
+        -> whether it runs. One paused on its turn goes on with it. The cloud requests the guard let go for a queued one
+        are counted (its "let"), so that no more than those go when its turn comes."""
+        check = j.get("kind") == "check"
+        cur = self.current() if not check and not j.get("held") and any(r["state"] == "queued" for r in j["runs"]) else None
         if cur is not None and cur is not j:
             j["let"] = len(self.cloud_queued(j))
             if not j.get("queue"):
                 self.q_seq += 1
                 j["queue"] = self.q_seq
-                self.log(j, "queued: it starts when %s has finished" % cur["title"])
+                self.log(j, "queued: a server starts on it once it has finished its part of the jobs before it")
             return False
-        j["queue"], j["cloud"]["allowed"] = 0, True
+        if not check and not j.get("held"):               # Start now, past a paused job: that one gives up its turn
+            for x in self.paused_jobs():
+                x["held"] = False
+        self.begin(j)
+        return True
+
+    def begin(self, j):
+        """It runs from here on, behind the jobs that run already, or where it stood when it was paused."""
+        if not j.get("held"):
+            self.q_seq += 1
+            j["turn"] = self.q_seq
+        j["queue"], j["held"], j["cloud"]["allowed"] = 0, False, True
         j["state"], j["started"] = "running", j["started"] or time.time()
         j.pop("fins", None)                               # its tables follow what ends from here on (1.12)
         for r in j["runs"]:
             if r["state"] == "queued":
                 r["attempts"] = 0
-        if j.get("kind") != "check":
-            self.q_held = ""
+
+    def turn(self, j, words="its turn: started"):
+        """A queued job's turn has come: it leaves the queue and starts. -> whether it runs."""
+        j["queue"] = 0
+        if j.get("broken") or j["state"] not in ("ready", "paused"):
+            return False
+        if self.asks(j) and len(self.cloud_queued(j)) > j.get("let", 0):         # its servers changed meanwhile
+            self.log(j, "left the queue: more of its requests go to a cloud model now, and wait for your go-ahead")
+            self.touch(j)
+            return False
+        self.begin(j)
+        self.log(j, words)
+        self.touch(j)
+        self.save_state(j)
         return True
 
     def leaves(self, j):
-        """A job finished, was stopped or was removed: the queue no longer waits for it, and the next one starts."""
-        j["queue"] = 0
-        if self.q_held == j["id"]:
-            self.q_held = ""
-        while not self.q_held and self.current() is None:
+        """A job finished, was stopped or was removed: it keeps no turn, and with none running the next one starts."""
+        j["queue"], j["held"] = 0, False
+        while not self.paused_jobs() and self.current() is None:
             n = next(iter(self.waiting_jobs()), None)
             if n is None:
                 break
-            n["queue"] = 0
-            if n.get("broken") or n["state"] not in ("ready", "paused"):
-                continue
-            if self.asks(n) and len(self.cloud_queued(n)) > n.get("let", 0):     # its servers changed meanwhile
-                self.log(n, "left the queue: more of its requests go to a cloud model now, and wait for your go-ahead")
-                self.touch(n)
-                continue
-            self.go(n)
-            self.log(n, "its turn: started")
-            self.touch(n)
-            self.save_state(n)
-            self.finish_check(n)                          # nothing left to send: done, and the next one's turn
+            if self.turn(n):
+                self.finish_check(n)                      # nothing left to send: done, and the next one's turn
         self.wake.notify_all()
 
     def queue_view(self, j, cur, waits):
-        """A queued job's place for its card: its number, and the job the queue waits for, running or paused."""
+        """A queued job's place for its card: its number, the job it waits behind ("" for more than one), whether that
+        one is paused, and whether Start now would start it (nothing else runs)."""
         if not j.get("queue"):
             return None
-        of = cur or self.jobs.get(self.q_held)
-        return {"n": waits.index(j) + 1, "of": of["title"] if of else "", "paused": cur is None}
+        held = next(iter(self.paused_jobs()), None)
+        of = held or (cur if sum(1 for x in self.line() if x.get("kind") != "check") == 1 else None)
+        return {"n": waits.index(j) + 1, "of": of["title"] if of else "", "paused": held is not None, "now": cur is None}
 
     # -- jobs
     def cloud_queued(self, j):
@@ -6042,8 +6085,9 @@ class Runner:
     def act(self, jid, what, allow=0):
         """A job's button. Start and Resume (and Allow, for a running job's cloud runs) let its cloud runs go only as
         many as the page's guard showed and the owner agreed to (allow); otherwise Guard, and nothing changes. Retry and
-        Run again (1.5.1), for a job that has stopped or finished, ask the guard the same way. One job runs at a time
-        (1.9.2): any of them pressed while another runs puts its job in the queue, and "unqueue" takes it out."""
+        Run again (1.5.1), for a job that has stopped or finished, ask the guard the same way. Any of them pressed while
+        another job runs puts its job in the queue (1.9.2), and "unqueue" takes it out; Resume of a job paused on its
+        turn goes on with it (1.13)."""
         if what == "retry":
             return self.retry(jid, allow)
         if what == "again":
@@ -6078,7 +6122,7 @@ class Runner:
                     raise Bad("it is not running")
                 j["state"] = "paused"
                 if j.get("kind") != "check":              # the queue waits with it, till it goes on or is stopped
-                    self.q_held = j["id"]
+                    j["held"] = True
                 self.log(j, "paused")
             elif what == "cancel":                        # Stop, on the page: asked first there
                 if j["state"] not in ("ready", "running", "paused"):
@@ -6221,7 +6265,8 @@ class Runner:
                              if cq and jc["allowed"] and j["state"] == "running" else ""}
                 jobs.append({"id": j["id"], "name": j["name"], "title": j["title"], "file": j["file"], "cloud": cloud,
                              "description": j.get("description") or "", "state": j["state"], "ver": j["ver"],
-                             "queue": self.queue_view(j, cur, waits), "counts": self.counts(j), "total": len(j["runs"]), "warnings": j["warnings"][:50],
+                             "queue": self.queue_view(j, cur, waits), "held": bool(j.get("held")) and j["state"] == "paused",
+                             "counts": self.counts(j), "total": len(j["runs"]), "warnings": j["warnings"][:50],
                              "servers": sorted(set(r["server"] for r in j["runs"] if r["server"])),
                              "holds": sum(1 for r in j["runs"] if r["state"] == "queued" and r["hold"] and not r.get("want")),
                              "created": j["created"], "started": j["started"], "ended": j["ended"],
@@ -8977,7 +9022,7 @@ td.prev.err { color: #ff9d9d; }
     <div class="hold"><div class="runlog" id="live" tabindex="0" aria-label="Running now: the last runs and their replies, newest at the bottom"></div></div>
     <div class="logbar"><span id="liveCount"></span><span class="grow"></span><span id="liveFollow"></span></div>
 
-    <h2>Queue and results <span class="hint">newest at the top; one runs at a time, in the order you press Start</span><span class="h2acts"><button class="sm" id="foldAll">Fold all</button><button class="sm" id="unfoldAll">Unfold all</button></span></h2>
+    <h2>Queue and results <span class="hint">newest at the top; each server takes them in the order you press Start</span><span class="h2acts"><button class="sm" id="foldAll">Fold all</button><button class="sm" id="unfoldAll">Unfold all</button></span></h2>
     <div class="keys" id="jobKeys" hidden><span class="todo">not done yet</span><span class="fin">done</span><span class="saved">done and downloaded</span></div>
     <div id="jobs"></div>
   </section>
@@ -9273,11 +9318,11 @@ function jobActs(j) {
   const b = (act, label, cls, title) => '<button class="sm ' + (cls || "") + '" data-act="' + act + '" data-id="' + esc(j.id) + '"' + (title ? ' title="' + esc(title) + '"' : "") + ">" + label + "</button>";
   const st = j.state, fin = j.counts.done + j.counts.failed > 0, busy = st === "running" || j.counts.running > 0;
   const ended = (st === "done" || st === "cancelled") && !j.counts.running;    // 1.5.1: Retry and Run again
-  const q = j.queue, cur = ST.jobs.find((x) => x.state === "running" && x.kind !== "check" && x.id !== j.id);     // 1.9.2: one job at a time
-  const turn = cur ? "it waits in the queue, and starts by itself when \u201c" + cur.title + "\u201d has finished" : "";
+  const q = j.queue, cur = ST.jobs.some((x) => x.state === "running" && x.kind !== "check" && x.id !== j.id);     // 1.9.2: the queue
+  const turn = cur && !j.held ? "it waits in the queue: a server starts on it once it has finished its part of the jobs before it" : "";
   return (ended && j.retry ? b("retry", "Retry failed and skipped (" + int(j.retry) + ")", "pri", "Sends its failed and skipped runs again, in this job, to the servers its Tasks name now (change them there first); done runs are never sent again, and each new result replaces the old one") : "")
     + (ended && j.again ? b("again", "Run again", "", "A new job from the same file, as dropping it again makes, with this job's picks; this job and its results stay as they are") : "")
-    + (q ? (q.paused ? b(st === "ready" ? "start" : "resume", "Start now", "pri") : "") + b("unqueue", "Leave the queue") : "")
+    + (q ? (q.now ? b(st === "ready" ? "start" : "resume", "Start now", "pri") : "") + b("unqueue", "Leave the queue") : "")
     + (st === "ready" && !q ? b("start", "Start", "pri", turn) : "") + (st === "running" ? b("pause", "Pause", "", "the item in flight finishes; the rest waits") : "")
     + (st === "running" && j.cloud && j.cloud.queued && !j.cloud.allowed ? b("allow", "Allow cloud", "pri", "asks first: how many requests go to which provider") : "")
     + (st === "paused" && !q ? b("resume", "Resume", "pri", turn) : "")
@@ -9298,9 +9343,10 @@ function queueHtml(j) {
   // a queued job's place, and what the queue waits for (1.9.2)
   const q = j.queue;
   if (!q) return "";
-  const of = q.of ? "\u201c" + esc(q.of) + "\u201d" : "the job before it";
-  return '<div class="turn">' + (q.paused ? "Number " + int(q.n) + " in the queue, which waits: " + of + " is paused. Resume or Stop that one, or press Start now here."
-    : q.n === 1 ? "Next: it starts by itself as soon as " + of + " has finished." : "Number " + int(q.n) + " in the queue: " + of + " runs now.") + "</div>";
+  const of = q.of ? "\u201c" + esc(q.of) + "\u201d" : "the jobs before it";
+  return '<div class="turn">' + (q.paused ? "Number " + int(q.n) + " in the queue, which waits: " + of + " is paused. Resume or Stop that one" + (q.now ? ", or press Start now here." : ".")
+    : q.n === 1 ? "Next: each server starts on it as soon as its part of " + of + " is done."
+    : "Number " + int(q.n) + " in the queue: each server starts on it as soon as its part of the jobs before it is done.") + "</div>";
 }
 const CHECKS = [["greeting", "Greeting"], ["json", "JSON answer"], ["reasoning", "Reasoning"], ["long", "Longer answer"], ["vision", "Image"], ["decision", "Decision"]];
 const MARK = { pass: "\u2713", fail: "\u2717", wait: "\u2026", run: "\u21bb", na: "\u2014" };

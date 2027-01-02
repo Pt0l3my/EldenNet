@@ -1,4 +1,4 @@
-# LLM Jobrunner 1.12.1
+# LLM Jobrunner 1.13
 
 LLM Jobrunner runs jobpacks of prompts on your llama-servers, and on cloud models at the providers you add, and lets
 you chat with each of them, from a page in your browser. Since 1.5 it also tells a text model from a decision model
@@ -141,9 +141,10 @@ back, so LLM Jobrunner keeps them apart.
 - **Run from one folder:** the tool keeps its settings, port file, logs and update files beside itself. Keep the
   folder in your own user folder (Downloads, Documents...), which other accounts on the PC cannot read.
 
-## Moving from 1.12, 1.11, 1.10, 1.9.2, 1.9.1, 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
-- **From 1.12, 1.11, 1.10, 1.9.2, 1.9.1 or 1.9:** drop `LLMJobrunner-1.12.1.zip` on the Update pop-up. Everything carries
-  over as it is. A jobpack that is part way comes back paused, with every reply it has: press Resume.
+## Moving from 1.12.1, 1.12, 1.11, 1.10, 1.9.2, 1.9.1, 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
+- **From 1.12.1, 1.12, 1.11, 1.10, 1.9.2, 1.9.1 or 1.9:** drop `LLMJobrunner-1.13.zip` on the Update pop-up. Everything
+  carries over as it is. A jobpack that is part way comes back paused, with every reply it has: press Resume. The queue
+  is empty after the restart: press Start again on the jobs that waited.
 - **From 1.8:** the same zip, on the Update pop-up. Everything carries over as it is; PandorumLLM's
   server list is blank, and read only once PandorumLLM serves it (above).
 - **From 1.7:** the same zip, on the Update pop-up. The settings, keys and job folders carry over, but
@@ -248,13 +249,19 @@ back, so LLM Jobrunner keeps them apart.
 - **Queue:** the newest job is at the top. Start, Pause, Resume, Stop (it asks first) and Remove for each file. Pause
   lets the item in flight finish and holds the rest. Each server takes one request at a time, and a job's servers run
   side by side.
-  - **One job at a time** (1.9.2): Start on a job while another runs puts it in the queue, and it starts by itself the
-    moment the one before it has finished or is stopped. The queue goes in the order you pressed Start; a queued card
-    shows its number and which job runs now, and **Leave the queue** takes it out. Resume, Retry, Run again and a file
-    dropped again wait their turn the same way; Check servers goes at once, beside whatever runs.
-  - A job that waits keeps its turn: paused, or with its server down, its model not loaded or a cloud cap reached. To
-    let another go first, Pause it and press **Start now** on the other, or Stop it.
-  - A restart empties the queue: its jobs come back paused, as the one that ran does.
+  - **The queue** (1.9.2): Start on a job while another runs puts it in the queue, and it starts by itself. The queue
+    goes in the order you pressed Start; a queued card shows its number, and **Leave the queue** takes it out. Resume,
+    Retry, Run again and a file dropped again wait their turn the same way; Check servers goes at once, beside whatever
+    runs.
+  - **Each server goes through the queue on its own** (1.13): as soon as it has finished its part of one job it starts
+    on the next, without waiting for the other servers, so two jobs or more can run at once. It always finishes its part
+    of the earlier job first, and passes over a job that has nothing for it. A cloud provider does the same.
+  - **Pause** on a job that runs holds that job alone: a server goes on with the other jobs that run already, but no new
+    one starts from the queue until you press Resume (the job goes on with its own turn) or Stop. With nothing else
+    running, **Start now** on a queued job goes past the paused one.
+  - A server that is down, used by the game or held by Pause while I play starts no job, and its part of the earlier job
+    stays first. A cloud provider whose part of a job waits at a cap, or for your go-ahead, starts no later one.
+  - A restart empties the queue: its jobs come back paused, as those that ran do.
   - **Retry failed and skipped (N)** (1.5.1), once a job has stopped or finished with failed or skipped runs: exactly
     those runs go back into the same job and start, routed by its Tasks as they are now (change them first: untick a
     server, tick another). Each goes again on its own server if it is still in the plan; else it moves to a server of
@@ -544,6 +551,9 @@ header, the file's name is the jobpack's name and each item names its server.
   following while scrolled up and Jump to newest follows again), a running job's picker, a server switched to Decision
   leaving a running job's `"*"` tasks at once with no ⚠, and a decision server coming up after the page, looked at
   before any run, left out of a `"*"` chat file dropped then.
+- 1.13's queue in Chromium (`tools/e2e/queue.e2e.js`, against stand-in servers): 21 checks that a server done with its
+  part starts on the next job while the others still work on the one before, and of the cards, their lines and buttons,
+  a paused job, Start now, Leave the queue and the border colours.
 - 1.12.1's page in Chromium (`tools/e2e/still.e2e.js`, against stand-in servers): 12 checks that the page and what is
   read in Running now stay in place while a job runs and the log is full, the log in sight, half in sight and out of it.
 - 1.6's drop zone in Chromium (`tools/e2e/drop.e2e.js`, against stand-in servers), with no error in the page: 19
@@ -556,12 +566,12 @@ header, the file's name is the jobpack's name and each item names its server.
   (`jobrunner-kinds.png`), a retried job's card with its Tasks and Running now from the redo run
   (`jobrunner-tasks.png`, `jobrunner-running.png`), and `sample-two-items-results.zip` from the two-item sample
   against fake servers: its replies are placeholders that show the format, not model output.
-- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.12.1.0, asInvoker), but
+- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.13.0.0, asInvoker), but
   it has not been started on Windows here.
 - DPAPI has not run here, off Windows. Its calls are checked against stand-ins, and before it keeps a key it must give
   a random probe back from a blob that does not hold it; otherwise no key is kept. `tests/test_keys.py` tests DPAPI
   itself on Windows.
-- The release zip passes 1.12's own update check, which installs it from its Update pop-up and comes up as 1.12.1.
+- The release zip passes 1.12.1's own update check, which installs it from its Update pop-up and comes up as 1.13.
 - PandorumLLM's server list is read here from a stand-in written to PandorumLLM's answer (format pandorum-fleet/1,
   every value invented): patch60 was not built when 1.9 was, so 1.9 has not read a real one.
 - Not yet run against the real servers or the real providers (NanoGPT, OpenRouter), nor against PandorumLLM's port

@@ -256,6 +256,7 @@ class Guard(Base):
         R = self.start(fp, models=(TEXT, SEER), servers=[(f.url, "writer")])
         a, b, c = (R.add(n + ".json", pack(server=s, n=k, name=n))[0] for n, s, k in (("a", "writer", 3), ("b", "mini", 1),
                                                                                     ("c", "mini", 2)))
+        R.set_play(True)                                        # so that the provider, free all along, starts none yet
         R.act(a["id"], "start")
         with self.assertRaises(jr.Guard):
             R.act(b["id"], "start")
@@ -268,12 +269,34 @@ class Guard(Base):
         R.route(b["id"], "chat", [k for k, s in R.srv.items() if s.get("cloud")])      # one run on each: two now
         self.assertEqual(len(R.cloud_queued(b)), 2)
         self.assertEqual(fp.requests, [])
+        R.set_play(False)
         self.assertTrue(finish(R, c))
         self.assertEqual((b["state"], view(b)["queue"], len(fp.requests)), ("ready", None, 2))     # c's two alone
         self.assertIn("left the queue", read(os.path.join(b["dir"], "run.log")))
         R.act(b["id"], "start", allow=2)
         self.assertTrue(finish(R, b))
         self.assertEqual(len(fp.requests), 4)
+
+    def test_a_provider_done_with_its_part_starts_on_the_next_job_and_one_at_a_cap_does_not(self):
+        """1.13: a provider goes through the queue on its own as a server does, each job's requests let go as it was
+        started. A job whose requests wait at its cap keeps the provider's turn; the other servers go on."""
+        fp, f = self.fake(), Fake(delay=0.03, tokens=["w "] * 10)
+        self.fps.append(f)
+        R = self.start(fp, conc=1, servers=[(f.url, "writer")],
+                       spend={"job_requests": 2, "job_usd": 0, "session_requests": 0, "session_usd": 0})
+        items = lambda s, n, m=0: [{"id": "%s%d" % (s, i), "prompt": "x", "server": s} for i in range(m, n)]
+        make = lambda name, its: R.add(name + ".json", json.dumps({"format": "jobpack/1", "name": name, "items": its}).encode())[0]
+        a = make("a", items("writer", 12) + items("mini", 1))
+        b = make("b", items("mini", 4))
+        c = make("c", items("writer", 1) + items("mini", 1))
+        for j, n in ((a, 1), (b, 4), (c, 1)):
+            R.act(j["id"], "start", allow=n)
+        self.assertTrue(wait(lambda: len(fp.requests) == 3, 10))               # a's one, then two of b's: its cap
+        self.assertEqual((a["state"], b["state"], c["state"]), ("running", "running", "ready"))
+        self.assertTrue(wait(lambda: c["state"] == "running", 20))             # the other server goes on past b
+        self.assertTrue(wait(lambda: R.counts(c)["done"] == 1, 10))
+        time.sleep(0.4)
+        self.assertEqual((R.counts(b)["queued"], b["state"]), (2, "running"))
 
     def test_a_list_without_prices_gives_no_estimate(self):
         fp = self.fake()

@@ -1,7 +1,20 @@
 # Changelog
 
 All notable changes to LLM Jobrunner. The version is `VERSION` in `llm_jobrunner.py`; the launcher's resources carry
-it as 1.12.1.0.
+it as 1.13.0.0.
+
+## 1.13 - 2027-01-02
+
+No server waits for another.
+
+- A server that has finished its part of a jobpack starts on the next one in the queue right away, while the other
+  servers still work on the one before. Two jobpacks or more can show as running at once. Each server still goes in the
+  queue's order: its part of the earlier jobpack is always finished first.
+- A jobpack in the queue that has nothing for a free server is passed over by that server, and keeps its place for the
+  others. A cloud provider goes through the queue the same way, each jobpack under its own caps and your go-ahead.
+- **Pause** holds the jobpack you press it on, and nothing new starts from the queue meanwhile; the other jobpacks that
+  run already go on. **Resume** puts it back where it stood, not at the end of the queue.
+- A queued jobpack's card says what it waits for in the new way. The log says which server started a jobpack.
 
 ## 1.12.1 - 2026-12-26
 
