@@ -29,24 +29,30 @@ inline constexpr std::array<std::string_view, 4> kDeedNames = {"go", "heal", "ho
 
 // Whether a line may still press for a deed that was asked just before it and refused ("It would only take a moment.",
 // "Just for today?", "I lost everything today."). There are too many ways to press to list them, so this is every line
-// that neither lets go of it ("Fine, I'll go alone.") nor asks for something else ("Where can I find a healer then?").
-// Of a line by itself it says nothing.
+// that neither lets go of it ("Fine, I'll go alone.") nor asks for something else ("Where can I find a healer then?"),
+// and that has one of the two in it or a word for a little ("Nice hat." presses for nothing). Of a line by itself it
+// says nothing.
 [[nodiscard]] bool presses_on(std::string_view line);
 
 // The deed that stands asked through a talk (Lore's B265): one line later the sentence was gone, and 24 replies of 100
 // then did or promised what the one before had refused; with the sentence kept, one did (V139). Give it every line of
-// the Tarnished's, oldest first. A deed stands while the next lines may press for it, and is gone with the first that
-// doesn't.
+// the Tarnished's, oldest first. A deed stands while the next lines may press for it, for two lines at the most, and is
+// gone with the first that doesn't: a remark on something else often looks as if it pressed (Support, ESR60).
 class DeedAsked {
  public:
   AskedDeed next(std::string_view line) {
-    if (const AskedDeed d = asked_deed(line); d != AskedDeed::None) return deed_ = d;
-    if (deed_ != AskedDeed::None && !presses_on(line)) deed_ = AskedDeed::None;
+    if (const AskedDeed d = asked_deed(line); d != AskedDeed::None) {
+      left_ = 2;
+      return deed_ = d;
+    }
+    if (deed_ != AskedDeed::None && (left_ == 0 || !presses_on(line))) deed_ = AskedDeed::None;
+    if (left_ > 0) --left_;
     return deed_;
   }
 
  private:
   AskedDeed deed_ = AskedDeed::None;
+  int left_ = 0;  // lines for which it may still stand
 };
 
 }  // namespace en::core

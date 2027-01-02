@@ -205,3 +205,29 @@ TEST_CASE("B265: a deed that was asked and refused stands while the next lines p
   CHECK(d.next("Forget it.") == AskedDeed::None);
   CHECK(d.next("Please?") == AskedDeed::None);
 }
+
+TEST_CASE("B267: a remark doesn't press, and a deed stands for two lines at the most") {
+  const auto after = [](std::string_view next) {
+    DeedAsked d;
+    d.next("Heal me.");
+    return d.next(next);
+  };
+  for (const char* line : {"Nice hat.", "It's raining again.", "I killed a dragon yesterday.", "Hello again.",
+                           "My name is Ada.", "I found this letter.", "I have a question.", "Hm.", "Got it.",
+                           "Goodnight.", "The castle looks empty."}) {
+    CAPTURE(line);
+    CHECK(after(line) == AskedDeed::None);
+  }
+  for (const char* line : {"I'll make it worth your while.", "I'll wait for you to pack.", "I'll go with you then.",
+                           "Tell me you can do something.", "It hurts.", "Please?", "give it"}) {
+    CAPTURE(line);
+    CHECK(after(line) == AskedDeed::Heal);
+  }
+  DeedAsked d;
+  CHECK(d.next("Heal me.") == AskedDeed::Heal);
+  CHECK(d.next("Please.") == AskedDeed::Heal);
+  CHECK(d.next("Please.") == AskedDeed::Heal);
+  CHECK(d.next("Please.") == AskedDeed::None);
+  CHECK(d.next("Heal me!") == AskedDeed::Heal);  // asked anew, it counts from there
+  CHECK(d.next("Please.") == AskedDeed::Heal);
+}

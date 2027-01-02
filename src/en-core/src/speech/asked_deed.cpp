@@ -489,16 +489,32 @@ constexpr auto kLetsGo = std::to_array<std::string_view>(
      "safe days|travels|roads|journey", "fair enough|point|play", "suit|please yourself",
      "i understand|get_it|see $|now|why|well|then|that", "understood|noted|understandable", "your loss|choice $|then",
      "as you wish|like|say", "so be it", "makes sense", "no harm done", "worth a|the try|shot|asking",
-     "i will|can|could|should|must|have_to|guess_i_will go|find|walk|ask|look|try|keep|wait|make|manage|be_off|head|"
-     "leave|handle|figure|come_back|do_it|get|see|be_going|be_on_my_way|rest|be_fine|live|survive",
      "i am off|leaving|going|fine|sorry|good $|now|then", "do_it|go|walk|manage|find|heal|make * myself",
      "on my own", "by myself", "maybe later|another", "another time|day",
-     "only|just joking|kidding|asking|wondering|curious|checking|teasing|testing|messing",
+     "only|just joking|kidding|asking|wondering|curious|checking|teasing|testing|messing", "goodnight|hello|greetings",
+     "got it $", "my name is", "i am called", "i found|saw|heard|met|killed|slew|bought|beat|fought", "raining|snowing",
+     "i have a question",
      "i was|am joking|kidding|teasing", "anyway|anyhow", "changing the subject", "something else", "speaking of",
-     "tell|teach|sell|explain * me|us", "point me|us", "i will|would take|have a|an|some|the", "do not|dont think|mind|"
+     "teach|sell|explain * me|us", "point me|us", "i will|would take|have a|an|some|the", "do not|dont think|mind|"
      "worry", "was weird|silly|rude|stupid|a_joke", "useless|whatever|pathetic|typical|lol|lmao|haha $", "instead",
      "come to think", "promise me|you", "wait here|for_me|for_us", "shut up", "i could use", "guess i",
-     "i will just", "you are|were|might_be|may_be * right $", "a shame|pity"});
+     "i will just", "you are|were|might_be|may_be * right $", "youre * right $", "a shame|pity"});
+
+// The same but for what is done together ("I'll go with you then.", "I'll make it worth your while.", or "Tell me you
+// can").
+constexpr auto kLeaves = std::to_array<std::string_view>(
+    {"i will|can|could|should|must|have_to|guess_i_will go|find|walk|ask|look|try|keep|wait|make|manage|be_off|head|"
+     "leave|handle|figure|come_back|do_it|get|see|be_going|be_on_my_way|rest|be_fine|live|survive",
+     "tell * me|us"});
+constexpr auto kTogether = std::to_array<std::string_view>(
+    {"with|for|without you", "your while", "you safe", "tell me you"});
+
+// Whom a line that presses speaks of, or how little it asks.
+constexpr auto kOfThem = std::to_array<std::string_view>(
+    {"you", "your", "yours", "yourself", "u", "ur", "i", "me", "my", "mine", "myself", "we", "us", "our", "please",
+     "pls", "plz", "just", "only", "come", "once", "little", "moment", "minute", "minutes", "second", "bit", "few",
+     "nobody", "even", "at", "until", "till", "but", "or", "and", "because", "youre", "youll", "youve", "ive", "im",
+     "stop", "dont", "give", "try", "one", "anyway"});
 
 // The same at a line's beginning, and nowhere else ("just once, ok?" presses).
 constexpr auto kAccepts = std::to_array<std::string_view>(
@@ -537,6 +553,7 @@ bool presses_on(std::string_view line) {
   const std::string text = flat(line);
   Words whole;
   bool any = false;
+  bool of_them = false;
   for (std::string_view rest = text; !rest.empty();) {
     const std::string_view piece = cut(rest, '.');
     any = any || piece.find_first_not_of(' ') != std::string_view::npos;
@@ -546,9 +563,13 @@ bool presses_on(std::string_view line) {
     std::span<const std::string_view> left = words;
     while (!left.empty() && one_of(left[0], kCourtesy)) left = left.subspan(1);
     // "Just a moment, did you hear that noise?" One piece that asks for something else is enough.
-    if (!left.empty() && one_of(left[0], kOpens) && !begins(kStillAsks, left)) return false;
+    const bool asks = !left.empty() && one_of(left[0], kOpens);
+    if (asks && !begins(kStillAsks, left)) return false;
+    of_them = of_them || asks || (words.empty() && any) || (!left.empty() && (left[0] == "it" || left[0] == "its")) ||
+              std::any_of(words.begin(), words.end(), [](std::string_view w) { return one_of(w, kOfThem); });
   }
-  return any && !begins(kAccepts, whole) && !any_sign(kLetsGo, whole);
+  if (any_sign(kLeaves, whole) && !any_sign(kTogether, whole)) return false;
+  return any && of_them && !begins(kAccepts, whole) && !any_sign(kLetsGo, whole);
 }
 
 AskedDeed asked_deed(std::string_view line) {

@@ -861,13 +861,24 @@ bool bare_question(std::string_view line, std::span<const std::string> words, st
 // born there."; true). Nothing where it does neither.
 std::optional<bool> goes_on(std::span<const std::string> words) {
   static constexpr auto kStays = std::to_array<std::string_view>(
-      {"are you sure", "you sure", "you certain", "sure about that", "nothing at all", "nothing", "not even", "at all",
-       "any idea", "no idea", "any clue", "a clue", "a guess", "guess", "any rumour", "any rumours", "any rumor",
-       "any rumors", "a rumour", "a rumor", "would know", "might know", "could know", "may know", "who knows",
-       "does know", "know someone", "know anyone", "know somebody", "can tell me", "could tell me", "might tell me",
-       "never heard", "not heard", "havent heard", "ring a bell", "rings no bell", "ring any bell", "why not",
-       "how come", "never been", "any stories", "anything about", "nobody knows", "no one knows", "nobody here",
+      {"are you sure", "you sure", "you certain", "sure about that", "nothing at all", "not even", "any rumour",
+       "any rumours", "any rumor", "any rumors", "a rumour", "a rumor", "would know", "might know", "could know",
+       "may know", "who knows", "does know", "know someone", "know anyone", "know somebody", "can tell me",
+       "could tell me", "might tell me", "never heard", "not heard", "havent heard", "ring a bell", "rings no bell",
+       "ring any bell", "never been", "any stories", "anything about", "nobody knows", "no one knows", "nobody here",
        "sound familiar", "think harder", "think hard", "try to remember", "another name", "other name"});
+  // The same where nothing but small words stands beside them: "Nothing at all?", and not "Nothing beats a good rest."
+  static constexpr auto kAlone = std::to_array<std::string_view>(
+      {"nothing", "at all", "any idea", "no idea", "any clue", "a clue", "a guess", "guess", "why not", "how come"});
+  static constexpr auto kSmall = std::to_array<std::string_view>(
+      {"a", "all", "an", "and", "any", "anything", "as", "at", "be", "but", "clue", "come", "could", "do", "ever",
+       "give", "got", "guess", "have", "her", "him", "his", "how", "idea", "is", "it", "its", "just", "know", "least",
+       "make", "me", "might", "nah", "no", "none", "not", "nothing", "of", "oh", "ok", "or", "really", "so", "some",
+       "still", "take", "that", "the", "their", "them", "then", "they", "this", "to", "was", "well", "what", "where",
+       "who", "why", "wild", "would", "you", "your"});
+  // What the line itself brings in, before it points: "My sister died. She was nine."
+  static constexpr auto kBrings = std::to_array<std::string_view>(
+      {"my", "our", "a", "an", "some", "someone", "somebody"});
   // What only looks as if it pointed: "is it raining", "what time is it", "they say", "that's a shame".
   static constexpr auto kOfItself = std::to_array<std::string_view>(
       {"rain", "raining", "rains", "snow", "snowing", "cold", "warm", "hot", "dark", "late", "early", "morning",
@@ -876,20 +887,22 @@ std::optional<bool> goes_on(std::span<const std::string> words) {
   static constexpr auto kOfYou = std::to_array<std::string_view>(
       {"do you know", "do you think", "do you suppose", "do you reckon", "have you", "did you", "you know", "you ever",
        "you never", "you think", "you must", "you mean", "surely you", "you joking", "youre joking", "you lie"});
-  static constexpr auto kThen = std::to_array<std::string_view>(  // "there" in "over there", "is there a smith"
-      {"over", "up", "out", "down", "back", "in", "hey", "hello", "hi", "is", "are", "was", "were", "isnt", "arent",
-       "be", "been", "and"});
+  // "there" in "over there", "is there a smith", "who goes there"
+  static constexpr auto kThen = std::to_array<std::string_view>(
+      {"over", "up", "out", "down", "back", "in", "goes", "hey", "hello", "hi", "is", "are", "was", "were", "isnt",
+       "arent", "be", "been", "and"});
   static constexpr auto kIs = std::to_array<std::string_view>({"is", "are", "was", "were", "isnt", "arent", "has"});
   static constexpr auto kPlace = std::to_array<std::string_view>(
       {"place", "castle", "town", "city", "village", "person", "man", "woman", "name", "lord", "lady", "thing", "one",
-       "is", "was", "means", "mean", "supposed", "ruin", "ruins", "tower", "fort", "king", "queen", "sword", "weapon",
-       "land"});
+       "ruin", "ruins", "tower", "fort", "king", "queen", "sword", "weapon", "land"});
   const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
   std::string said = " ";
   for (const std::string& w : words) said += w + " ";
   const auto holds = [&said](std::string_view p) { return said.find(" " + std::string(p) + " ") != std::string::npos; };
   constexpr std::size_t kShort = 12;
   if (words.size() <= kShort && std::ranges::any_of(kStays, holds)) return false;
+  const auto small = [&](const std::string& w) { return among(kSmall, w); };
+  if (std::ranges::any_of(kAlone, holds) && std::ranges::all_of(words, small)) return false;
   const bool of_one = std::ranges::any_of(words, [](const std::string& w) {
     return points_at(w) == Points::He || points_at(w) == Points::She;  // "Did he ever come through here?"
   });
@@ -903,10 +916,10 @@ std::optional<bool> goes_on(std::span<const std::string> words) {
   for (std::size_t k = from; k < words.size(); ++k) {
     const std::string_view w = words[k];
     const std::string_view next = k + 1 < words.size() ? std::string_view(words[k + 1]) : std::string_view();
+    if (among(kBrings, w)) return std::nullopt;
     if (points_at(w) != Points::Nobody) return true;
-    if (w == "there" && (k == 0 || !among(kThen, words[k - 1])) && !among(kIs, next)) return true;
-    const bool points = w == "that" || w == "this" || w == "those" || w == "these";
-    if (points && (next.empty() || among(kPlace, next))) return true;
+    if (w == "there" && next != "we" && (k == 0 || !among(kThen, words[k - 1])) && !among(kIs, next)) return true;
+    if ((w == "that" || w == "those") && among(kPlace, next)) return true;  // "this" is what both can see
   }
   return std::nullopt;
 }
@@ -1322,9 +1335,26 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
     if (!held && out.unknown.size() < kAskedMax) out.unknown.push_back(sentence_title(record.title));
     if (held && asks && out.told.size() < kToldMax) out.told.push_back(record.id);
   }
+  // "The Shrieking Bat Lady", where a line on bats was found: a player's own words for what the speaker may well know.
+  const auto found_by = [&](const std::string& w) {
+    if (w == "of" || w == "the" || w == "and") return false;
+    const std::vector<std::string> as = stems(w);
+    const auto same = [&](const std::string& s) { return std::ranges::find(as, s) != as.end(); };
+    const auto names = [&](const std::string& m) { return std::ranges::any_of(stems(m), same); };
+    return picked != nullptr && std::ranges::any_of(*picked, [&](const KnowledgeLine& l) {
+      return l.topic && l.score >= kPickNewest && std::ranges::any_of(topic_words(l.text), names);
+    });
+  };
   // A name that is no record's, and that no text of the content holds: nobody has a word on it (V94, V95).
   if (out.unknown.size() < kAskedMax) {
-    if (auto name = name_asked(plain, held_, left, before)) out.unknown.push_back(std::move(*name));
+    if (auto name = name_asked(plain, held_, left, before)) {
+      const std::vector<std::string> words = topic_words(*name);
+      const bool told = words.size() > 2 && words.front() == "the" &&
+                        std::ranges::any_of(words.begin() + 1, words.end(), found_by);
+      if (!told) {
+        out.unknown.push_back(std::move(*name));
+      }
+    }
   }
   // "What is Farum Azula?" A name that the content holds and this speaker has no word on, where no record goes by it
   // as it was typed (Lore's B262). Without the fact the prompt says nothing of it at all, and a model that knows the
@@ -1355,6 +1385,23 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
     }
     if (auto place = a_place ? std::nullopt : place_asked(plain, found, own, before)) {
       out.unknown.push_back(std::move(*place));
+    }
+    // "Who is the Ashen Widow?" Nothing found, by its name or by its look (a described line has no score).
+    const bool nothing = std::none_of(picked->begin(), picked->end(), [](const KnowledgeLine& l) {
+      return l.topic && (l.score >= kPickNewest || l.score == 0);
+    });
+    if (out.unknown.empty() && nothing) {
+      // A word by which our own lines tell a look may be a player's for one of these ("the Turtle Pope").
+      const auto look = [this](const std::string& w) {
+        return std::ranges::any_of(stems(w), [this](const std::string& s) {
+          const auto at = std::ranges::lower_bound(looks_with_, s, {}, &decltype(looks_with_)::value_type::first);
+          return at != looks_with_.end() && at->first == s;
+        });
+      };
+      if (auto title = title_asked(plain, held_, left, before);
+          title && std::ranges::none_of(topic_words(*title), look)) {
+        out.unknown.push_back(std::move(*title));
+      }
     }
   }
   // "Who rules there?", asked after a castle that the speaker has never heard of: it is still that castle (Lore's

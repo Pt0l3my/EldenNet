@@ -20,6 +20,7 @@ WordsHeld small_world() {
   w.add_text("A merchant sells arrows. Ask at the church, by the old mill or the keep, for Roderika and Marika.");
   w.add_text("tell place know find who where what lord captain king queen saint sword horse friend from ever been");
   w.add_text("blacksmith baker dinner bandage courage magic nearest abandoned old far away happened there heard everyone");
+  w.add_text("anyone come back found note signed someone named hermit spoke");
   w.settle();
   return w;
 }
@@ -50,10 +51,58 @@ TEST_CASE("in small letters it is found only where a name is asked for") {
   CHECK(asked("who is captain merrow?") == "captain merrow");
   CHECK(asked("do you know aldith") == "aldith");
   CHECK(asked("WHERE IS THE GALLOWS MILL?") == "the GALLOWS MILL");
-  CHECK(asked("have you ever been to marrowdale") == "");
+  CHECK(asked("have you ever been to marrowdale") == "marrowdale");  // since B266
   CHECK(asked("where is the bramblewort") == "");    // a thing may stand there: one word is no sign
   CHECK(asked("what is perseverance") == "");
   CHECK(asked("i want a glimmerstone sword") == "");
+}
+
+TEST_CASE("B266: a question is one in the short forms too, and without its mark") {
+  CHECK(asked("Where's Marrowdale?") == "Marrowdale");
+  CHECK(asked("where\xE2\x80\x99s marrowdale") == "marrowdale");
+  CHECK(asked("who's Osbert") == "Osbert");
+  CHECK(asked("what's the Ninefold Key") == "the Ninefold Key");
+  CHECK(asked("have u heard of marrowdale") == "marrowdale");
+  CHECK(asked("what happened at Marrowdale") == "Marrowdale");
+  CHECK(asked("anyone ever come back from Marrowdale") == "Marrowdale");
+  CHECK(asked("any idea what the Marrow Accord says") == "the Marrow Accord");
+  CHECK(asked("where's varre") == "");
+  CHECK(asked("who's the smith") == "");
+  CHECK(asked("I left Marrowdale at dawn") == "");  // nobody asks
+}
+
+TEST_CASE("B266: a name told of in the sentence before counts where the question points back at it") {
+  CHECK(asked("I found a note signed by someone named Fosco. Who is he?") == "Fosco");
+  CHECK(asked("The hermit spoke of Perpetua Glint. Why her?") == "Perpetua Glint");
+  CHECK(asked("Iskander Vell, hero or liar?") == "Iskander Vell");
+  CHECK(asked("Marrowdale, is that north of here?") == "Marrowdale");
+  CHECK(asked("The hermit spoke of Perpetua Glint. Do you sell arrows?") == "");
+  CHECK(asked("Hobart, do you sell arrows?") == "");             // a name for whoever is asked
+  CHECK(asked("I travel with Osric. Can he rest here?") == "");  // the asker's own company
+  CHECK(asked("My horse Bramble is hurt. Can you help him?") == "");
+  CHECK(asked("I am Osric. What is it you sell?") == "");
+}
+
+TEST_CASE("B266: everyday words are a name by their capitals, where nothing else in the line has one") {
+  const WordsHeld w = small_world();
+  const auto title = [&w](const std::string& line, const std::vector<SaidBefore>& before = {},
+                          const std::vector<std::string>& leave = {}) {
+    return title_asked(line, w, leave, before).value_or("");
+  };
+  CHECK(asked("Who is the Saint Baker?") == "");  // it may be a thing of the land, so only title_asked tells it
+  CHECK(title("Who is the Saint Baker?") == "the Saint Baker");
+  CHECK(title("whats the Courage Horse") == "the Courage Horse");
+  CHECK(title("who is the saint baker") == "");
+  CHECK(title("Who Is The Saint Baker") == "");         // every word has one
+  CHECK(title("where is the Abandoned Mill") == "");    // how a place looks
+  CHECK(title("who is the Old Man") == "");
+  CHECK(title("who is the Saint Baker of the keep") == "");
+  CHECK(title("who is the Saint Baker", {}, {"baker"}) == "");
+  // Told of before, in one line; asked for and answered, it is as unknown as it was.
+  CHECK(title("who is the Saint Baker", {{"My sword is called the Saint Baker.", true}}) == "");
+  CHECK(title("who is the Saint Baker", {{"A saint passed here."}, {"The baker is away."}}) == "the Saint Baker");
+  CHECK(title("who is the Saint Baker", {{"Who is the Saint Baker?", true}, {"I know of no Saint Baker."}}) ==
+        "the Saint Baker");
 }
 
 TEST_CASE("a slip in a name the content holds is no new name") {
