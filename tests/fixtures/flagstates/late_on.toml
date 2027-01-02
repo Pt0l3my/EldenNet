@@ -81,6 +81,7 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "weeping_peninsul
 "edgar.released" = true
 "edgar.at_body" = true
 "boss.headland_beast" = true
+"boss.manor_knight" = true
 "boss.ekzykes" = true
 "boss.greyll" = true
 "boss.cliff_wyrm" = true

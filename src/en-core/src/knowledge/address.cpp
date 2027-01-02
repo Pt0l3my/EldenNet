@@ -106,9 +106,10 @@ constexpr auto kBeside = std::to_array<std::string_view>(
     {"ah", "and", "but", "dear", "hm", "no", "now", "oh", "ok", "okay", "please", "so", "then", "there", "yes"});
 constexpr auto kHungOn = std::to_array<std::string_view>(
     {"do you know", "if you would", "will you", "would you", "would you know", "you know"});
-// After a name, what goes on about them: "Kalé is dead", "Kalé the merchant". "Kalé is there a smith" asks him.
-constexpr auto kTells =
-    std::to_array<std::string_view>({"and", "had", "has", "is", "of", "or", "said", "says", "the", "told", "was"});
+// After a name, what goes on about them: "Kalé is dead", "Kalé the merchant", "Kalé doesn't know me any more". "Kalé is
+// there a smith" asks him.
+constexpr auto kTells = std::to_array<std::string_view>({"and", "didnt", "doesnt", "had", "has", "hasnt", "is", "isnt",
+                                                         "of", "or", "said", "says", "the", "told", "was", "wasnt"});
 constexpr auto kAsked = std::to_array<std::string_view>(
     {"anybody", "anyone", "anything", "he", "it", "she", "that", "there", "they", "this", "your"});
 // Before a name, what asks after them or tells of them: "Who is Kalé?", "I'm looking for Kalé".

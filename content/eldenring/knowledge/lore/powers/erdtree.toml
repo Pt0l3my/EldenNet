@@ -80,10 +80,17 @@ id      = "lore.powers.erdtree.light"
 audience = ["all"]
 when    = ["!flag('story.erdtree_burned')"]
 spoiler = 0
-topics  = ["gold over the land", "everything gold", "everything golden"]
+topics  = ["gold over the land", "everything gold", "everything golden", "this bright", "so bright here"]
 src     = ["lore-note:powers.erdtree.light"]
 lexicon = ["Erdtree"]
 content = "base"
 drafted = "assisted"
 review  = "B196-any-news"
 text    = "All that gold comes from the Erdtree, which shines over nearly every part of the land."
+
+  # B253: why gold counts for so much.
+  [[entry.part]]
+  id      = "holy"
+  topics  = ["special about gold", "love gold", "gold so important", "gold holy", "gold mean", "with you and gold", "why gold", "gold matter"]
+  lexicon = ["Erdtree", "Golden", "Order"]
+  text    = "Gold is the colour of the Erdtree's light and of its blessing, and so the faithful of the Golden Order hold it holy."

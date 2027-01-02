@@ -46,6 +46,20 @@ drafted = "assisted"
 review  = "B50-the-wider-world"
 text    = "Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here and a castle there."
 
+# B253: what people do for pleasure, and that there is little of it.
+[[entry]]
+id      = "lore.customs.daily.pastimes"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+by_name = true
+topics  = ["for fun", "make merry", "merriment", "play music", "any music", "for pleasure", "pastime", "entertainment", "to celebrate", "a feast", "amuse yourselves", "sing songs"]
+src     = ["lore-note:customs.daily.pastimes"]
+content = "base"
+drafted = "assisted"
+review  = "B253-what-a-stranger-asks-first"
+text    = "Hardly anyone makes merry since the war. The travelling merchants still play music by their fires, and warriors once fought one another in the great arenas."
+
 # B195: what a stranger asks who is attacked wherever they go, and where one can put up.
 [[entry]]
 id      = "lore.customs.daily.unwelcome"
@@ -64,7 +78,7 @@ id      = "lore.customs.daily.inns"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["tavern", "taverns", "an inn", "inns", "alehouse", "traveller rest", "traveler rest", "stay the night", "spend the night", "place to stay"]
+topics  = ["tavern", "taverns", "an inn", "inns", "alehouse", "traveller rest", "traveler rest", "stay the night", "spend the night", "place to stay", "get drunk", "need a drink"]
 src     = ["lore-note:customs.daily.inns"]
 content = "base"
 drafted = "assisted"

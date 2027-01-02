@@ -466,6 +466,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b215 ? "B215-what-the-books-hold"
                         : b216 ? "B216-what-a-newcomer-asks"
                         : b224 ? "B224-a-players-own-words"
+                        : e.id == "lore.figures.carian.manor_shade" ? "B251-who-is-the-man-with"
+                        : e.id == "lore.powers.ring_and_runes.mending" || e.id == "lore.customs.daily.pastimes"
+                            ? "B253-what-a-stranger-asks-first"
                         : b229 ? "B229-the-names-they-say"
                         : b236 ? "B236-names-nobody-knows"
                         : b240 ? "B240-a-hundred-plain-questions"
@@ -586,6 +589,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.counsel.red_wolf", "lore.customs.counsel.general",
                    "lore.customs.counsel.swamp_commander", "lore.customs.counsel.night_riders",
                    "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
+                   "lore.customs.daily.pastimes",
                    "lore.customs.daily.unwelcome", "lore.customs.daily.inns", "lore.customs.daily.weather",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
@@ -610,7 +614,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.by_name.moongrum", "lore.figures.by_name.miriam",
                    "lore.figures.carian.rennala", "lore.figures.carian.ranni", "lore.figures.carian.iji",
                    "lore.figures.carian.blaidd", "lore.figures.carian.seluvis", "lore.figures.carian.pidia",
-                   "lore.figures.carian.loretta", "lore.figures.carian.made_anew", "lore.figures.dragons.ekzykes", "lore.figures.dragons.greyll",
+                   "lore.figures.carian.loretta", "lore.figures.carian.manor_shade", "lore.figures.carian.made_anew",
+                   "lore.figures.dragons.ekzykes", "lore.figures.dragons.greyll",
                    "lore.figures.dragons.smarag", "lore.figures.dragons.adula", "lore.figures.dragons.makar",
                    "lore.figures.dragons.lansseax", "lore.figures.further_on.rya",
                    "lore.figures.further_on.corhyn_on_the_road", "lore.figures.further_on.corhyn_in_the_capital",
@@ -777,7 +782,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.lessons.blows",
                    "lore.powers.lessons.pest_threads",
                    "lore.powers.moon_and_stars.stars",
-                   "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
+                   "lore.powers.ring_and_runes.ring", "lore.powers.ring_and_runes.mending",
+                   "lore.powers.rot.scarlet_rot",
                    "lore.powers.sorcery.glintstone", "lore.powers.sorcery.teachers",
                    "lore.powers.sorcery.first_masters", "lore.powers.sorcery.cast_out",
                    "lore.powers.spirits.ashes",

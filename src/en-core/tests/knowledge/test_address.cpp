@@ -175,6 +175,7 @@ TEST_CASE("without_address leaves out what is only said to somebody, and nothing
         Line{"I lost an old friend", "i lost an old friend"}, Line{"Kal\xC3\xA9", "kal\xC3\xA9"},
         Line{"Friend?", "friend"}, Line{"", ""}, Line{"...", ""}, Line{"Is it Kal\xC3\xA9?", "is it kal\xC3\xA9"},
         Line{"Are you Kal\xC3\xA9?", "are you kal\xC3\xA9"}, Line{"Kal\xC3\xA9 is dead", "kal\xC3\xA9 is dead"},
+        Line{"Kale doesn't know me any more.", "kale doesn't know me any more."},
         Line{"Kal\xC3\xA9's goods are old", "kal\xC3\xA9's goods are old"},
         Line{"my friend died here", "my friend died here"}, Line{"friend of mine, a knight", "friend of mine a knight"},
         Line{"Do you know who rules here?", "do you know who rules here"},
