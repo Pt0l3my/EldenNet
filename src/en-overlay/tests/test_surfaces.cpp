@@ -1757,6 +1757,41 @@ TEST_CASE("surfaces: what the pointer can click in the box (proposal 0012 §3.8)
   }
 }
 
+// The owner, 2027-01-02: the hints name the right mouse button while it turns the camera.
+TEST_CASE("surfaces: the hints row says that the right mouse button turns the camera, where it does and has room") {
+  const FakeFace ff;
+  const Faces f = ff.faces();
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "Mirel the Weaver";
+  const auto paint = [&](const BoxStyle& style, const Addressing& a, const BoxHands& hands, HitMap& hits) {
+    const BoxRect at = box_rect(kHd, style);
+    Painter p;
+    p.reset(static_cast<std::uint32_t>(at.width), static_cast<std::uint32_t>(at.height), kWhite, 0.5f, 0.5f);
+    float scroll = 0;
+    HistoryView view;
+    (void)paint_box(p, f, kHd, style, box, EditView{}, nullptr, 0, scroll, view, a, &hits, {}, hands);
+    return p.glyphs();
+  };
+  const BoxHands looks{false, BoxHands::Keyboard::Unasked, true};
+  const std::size_t words = std::string("HoldrightmouseTurnthecamera").size();
+  HitMap plain, with;
+  CHECK(paint(BoxStyle{}, {}, looks, with) == paint(BoxStyle{}, {}, {}, plain) + words);
+  CHECK(with.find(HitKind::Hint, 2));
+  CHECK_FALSE(with.find(HitKind::Hint, 3));  // it is no button
+  // Not to hands on the pad, and not where a note stands there, or in a box too narrow for both.
+  HitMap other;
+  const BoxHands pad{true, BoxHands::Keyboard::Unasked, false}, pad_looks{true, BoxHands::Keyboard::Unasked, true};
+  CHECK(paint(BoxStyle{}, {}, pad_looks, other) == paint(BoxStyle{}, {}, pad, other));
+  Addressing note;
+  note.note = "Mirel the Weaver cannot hear you now.";
+  CHECK(paint(BoxStyle{}, note, looks, other) == paint(BoxStyle{}, note, {}, other));
+  BoxStyle narrow;
+  narrow.width_pct = 25;
+  narrow.text = 16;
+  CHECK(paint(narrow, {}, looks, other) == paint(narrow, {}, {}, other));
+}
+
 TEST_CASE("surfaces: the box's size: letters, rows and width together, within the screen (the owner, 2027-01-01)") {
   const BoxStyle home;
   CHECK(at_size(kHd, home).content_scale == doctest::Approx(0.75f));  // what was drawn until then is 133 now

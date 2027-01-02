@@ -1427,6 +1427,15 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     for (const auto& [k, a] : keys) width += key_width(k) + gap + measure(f.ui, px, a) + 16.0f * s;
     float x = right - width + 16.0f * s;
     const float y = hints_top + (kHintsRowPx * u - lh(px)) * 0.5f;
+    // Left of the keys, and no button itself: what the mouse does (the owner, 2027-01-02). The note goes before it.
+    if (hands.looks && !hands.pad && addressing.note.empty()) {
+      static constexpr Row kLook = {U"Hold right mouse", U"Turn the camera"};
+      const float more = measure(f.ui, px, kLook.first) + gap + measure(f.ui, px, kLook.second) + 16.0f * s;
+      if (x - more >= x0) {
+        const float at = p.text(f.ui, px, x - more, y, kLook.first, kHintInk) + gap;
+        p.text(f.ui, px, at, y, kLook.second, kMuted);
+      }
+    }
     for (std::size_t i = 0; i < keys.size(); ++i) {
       const float kx = x;
       if (hands.pad) {

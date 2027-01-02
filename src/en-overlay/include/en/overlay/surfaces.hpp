@@ -500,6 +500,7 @@ struct BoxHands {
   };
   bool pad = false;
   Keyboard keyboard = Keyboard::Unasked;
+  bool looks = false;  // the right mouse button turns the camera meanwhile: the hints row says so, where it has room
 };
 // The `@` list for the line `text`, its caret at `cursor`: with '@' first and the caret past it, each of `names`
 // (their indices, in their order, five at most) one of whose words starts with the letters between the two, case

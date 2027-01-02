@@ -11610,11 +11610,13 @@ def check_beside(r):
     grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
     failures += want_grace(r, 1560, holder=2) + want_grace(r, 2090, holder=2)
     print("who holds: %s" % [(f, grace.get(f, {}).get("holder")) for f in ("1560", "2040", "2090", "2160", "2250")])
-    for frame, e in seen.items():
-        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", "2"),
-             "the screen at %s: %s" % (frame, e), failures)
     # The person walks round the player, so now and then the camera has the screen edge-on or it changes sides, and it
-    # fades: it is there to be read in one of the pictures at least, before the box and through it.
+    # fades: it is there to be read in one of the pictures at least, before the box and through it. GraceUI gives no
+    # pointer to one that can't be seen.
+    for frame, e in seen.items():
+        held = ("2",) if e.get("visible") == "1" else ("2", "0")
+        need((e.get("stands"), e.get("list")) == ("1", "1") and e.get("held") in held,
+             "the screen at %s: %s" % (frame, e), failures)
     for frames in (by_key, through):
         read = [e for e in (seen.get(f, {}) for f in frames) if e.get("visible") == "1" and
                 float(e.get("alpha", 0)) > 0.9 and float(e["right"]) - float(e["left"]) > 60 and

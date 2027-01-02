@@ -2420,22 +2420,26 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       ++history_moves_;
     }
     const auto strip_frame = strip_.frame(now);
+    const bool looks = look_flag() != 0 && holding_ && mouse_ && !hands_.pad;
     const bool changed = opening || !last_box_ || *last_box_ != box || editor_.edits() != box_edits_ ||
                          strip_.moving(now) || !box_.shown || history_moves_ != history_drawn_ ||
-                         address_moves_ != address_drawn_ || hover_moves_ != hover_drawn_;
+                         address_moves_ != address_drawn_ || hover_moves_ != hover_drawn_ || looks != hands_.looks;
     if (changed && (opening || due(box_, now))) {
       box_.painter.reset(box_.desc.width, box_.desc.height, white_, 0.5f, 0.5f);
       const surfaces::EditView edit = box.view == proto::BoxView::Open ? editor_.view() : surfaces::EditView{};
+      surfaces::BoxHands hands = hands_;
+      hands.looks = looks;
       const float strip_alpha = strip_frame.empty() ? 0.0f : strip_frame.back().alpha;
       caret_ = surfaces::paint_box(box_.painter, faces_, surfaces::at_size(display_, made_style_), made_style_, box,
                                    edit, strip_page, strip_alpha, scroll_, history_,
                                    box.view == proto::BoxView::Open ? addressing() : surfaces::Addressing{}, &painted_,
-                                   box.view == proto::BoxView::Open && mouse_ ? hover_ : surfaces::BoxHover{}, hands_);
+                                   box.view == proto::BoxView::Open && mouse_ ? hover_ : surfaces::BoxHover{}, hands);
       history_drawn_ = history_moves_;
       hover_drawn_ = hover_moves_;
       address_drawn_ = address_moves_;
       if (submit(box_, now, opening)) {
         last_box_ = box;
+        hands_.looks = looks;
         hits_ = painted_;  // what the pointer can click is what the player sees
         box_edits_ = editor_.edits();
         if (strip_page != nullptr) {
@@ -2510,8 +2514,8 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     out.emplace_back(proto::UiEvent::Typing{});
   }
 
-  // ---- The hint and its marker (not while the box is open), and while the box or the screen beside somebody has the
-  // mouse, that the right button turns the camera (the owner, 2027-01-02).
+  // ---- The hint and its marker (not while the box is open), and while the screen beside somebody has the mouse, that
+  // the right button turns the camera (the owner, 2027-01-02); an open box says that in its own row of keys.
   surfaces::HintLine line;
   if (model.hint && box.view != proto::BoxView::Open) {
     line.talk = model.hint;
@@ -2522,7 +2526,8 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       line.menu = surfaces::MenuKey{menu_words_, menu_up_};
     }
   }
-  line.looks = look_flag() != 0 && ((holding_ && mouse_) || (beside_wants_ & GRACEUI_WANT_MOUSE) != 0);
+  line.looks = look_flag() != 0 && !holding_ && box.view != proto::BoxView::Open &&
+               (beside_wants_ & GRACEUI_WANT_MOUSE) != 0;
   if (line.talk || line.looks) {
     if ((last_hint_ != line || !hint_.shown) && due(hint_, now)) {
       hint_.painter.reset(hint_.desc.width, hint_.desc.height, white_, 0.5f, 0.5f);

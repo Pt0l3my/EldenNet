@@ -12,7 +12,7 @@ what = "Menu and chat box apart, and you stand before the menu"
 title = "The menu and the chat box, each by its own key"
 where = "Beside Merchant Kale, who sits by the fire in the ruined church, at the grace Church of Elleh. Load the character you made for tests."
 do = "Press B: only the chat box opens. Close it with Esc. Press N: only the floating menu opens. With the menu up, press B, then Esc. Then press N again."
-should = "B never brings the menu, and Esc on the chat box never takes it away. N alone shows it and puts it away. The hint names the right mouse button while the menu or the chat box is up, and holding it turns the camera."
+should = "B never brings the menu, and Esc on the chat box never takes it away: N alone does both. While either is up, the hint names the right mouse button, which turns the camera while you hold it."
 button = "They are apart"
 minutes = 1
 
@@ -28,7 +28,7 @@ minutes = 1
 title = "Sell: what you carry, sooner and without the notes"
 where = "Beside Merchant Kale, at the grace Church of Elleh."
 do = "Press N and click Sell. Count slowly until the pictures are there. Look through the tabs for notes and paintings. Hold the mouse over several things. Put the list away with Esc, open it again the same way."
-should = "Your character does not say 'Sell' aloud, and Kale answers as the one who buys. The list is there within about three seconds the first time and at once the second time. Nothing that he would not take stands in it, and each thing has its price."
+should = "Your character does not say 'Sell' aloud, and Kale answers as the one who buys. The list is there in about three seconds, and at once the second time. It holds only what he would take, each with its price."
 button = "That is what I can sell"
 minutes = 2
 
