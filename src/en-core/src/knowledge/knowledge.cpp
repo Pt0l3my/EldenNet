@@ -118,18 +118,13 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 // Tarnished tells of their own life ("my mother", "back home"): unless it asks something, only the names in it find
 // anything. After a phrase of `own_thing` ("I had a") that holds for the next two words alone. `whole_names` are names
 // made of everyday words ("great rune", "lake of rot"), read whole as the names of places are, whoever is asked.
-// `[[land]]` tells of lands by their look: "the village in the snow" is none of the land at hand. `[[both]]` wants two
-// words near each other, in any order, one of `says` and one of `with` ("is gold sacred", "why does everybody here
-// worship gold"), and none of `unless` in the line ("the Golden Order").
+// `[[land]]` tells of lands by their look: "the village in the snow" is none of the land at hand.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 24, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 4> kBoth = {required(list("says", 1, 24, 0, 32)), required(list("with", 1, 32, 0, 32)),
-                                        list("unless", 0, 32, 0, 32), required(text("topic", 0, 32))};
-constexpr Spec kBothSpec{kBoth};
 constexpr std::array<Field, 3> kToldLand = {required(list("says", 1, 12, 0, 32)), required(regions("regions", 4)),
                                             regions("here", 8)};
 constexpr Spec kToldLandSpec{kToldLand};
-constexpr std::array<Field, 21> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
+constexpr std::array<Field, 20> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
                                           list("here_words", 0, 16, 0, 32), list("here_not", 0, 64, 0, 32),
                                           list("self_words", 0, 128, 0, 32), list("self_not", 0, 128, 0, 32),
                                           list("kin", 0, 16, 0, 32), list("back", 0, 64, 0, 32),
@@ -140,10 +135,17 @@ constexpr std::array<Field, 21> kAliases = {required(integer("schema", 1, 1)), l
                                           list("whole_names", 0, 64, 0, 32),
                                           list("names", 0, 255, 1, 24), list("ordinary", 0, 255, 0, 120),
                                           integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec),
-                                          tables("land", 0, 16, &kToldLandSpec), tables("both", 0, 64, &kBothSpec)};
+                                          tables("land", 0, 16, &kToldLandSpec)};
 constexpr Spec kAliasesSpec{kAliases};
-constexpr std::array<Field, 3> kWords = {required(integer("schema", 1, 1)), list("everyday", 0, 255, 0, 120),
-                                        list("as_typed", 0, 255, 0, 120)};
+// knowledge/words.toml: words by themselves. `everyday` ones are nobody's name, `as_typed` are never read as another.
+// `[[both]]` is a topic that two words tell of together (B254), one of `says` and one of `with` near each other in any
+// order ("is gold sacred", "why does everybody here worship gold"), and none of `unless` in the line ("the Golden
+// Order").
+constexpr std::array<Field, 4> kBoth = {required(list("says", 1, 24, 0, 32)), required(list("with", 1, 32, 0, 32)),
+                                        list("unless", 0, 32, 0, 32), required(text("topic", 0, 32))};
+constexpr Spec kBothSpec{kBoth};
+constexpr std::array<Field, 4> kWords = {required(integer("schema", 1, 1)), list("everyday", 0, 255, 0, 120),
+                                        list("as_typed", 0, 255, 0, 120), tables("both", 0, 64, &kBothSpec)};
 constexpr Spec kWordsSpec{kWords};
 
 // lexicon/public.toml (MEM §7.2): the proper nouns any authored text may use, word by word.
@@ -1187,6 +1189,25 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         for (const std::string& some : strings_at(*t, "as_typed")) {
           for (const std::string& w : topic_words(some)) k.slips_.add_as_typed(w);
         }
+        if (const auto* as = (*t)["both"].as_array()) {
+          for (std::size_t i = 0; i < as->size(); ++i) {
+            const toml::table& at = *as->get(i)->as_table();
+            BothWords both{{}, {}, {}, topic_words(at["topic"].value_or(std::string()))};
+            bool worded = !both.topic.empty();
+            for (auto [key, into] : {std::pair{"says", &both.says}, std::pair{"with", &both.with},
+                                     std::pair{"unless", &both.unless}}) {
+              for (const std::string& phrase : strings_at(at, key)) {
+                into->push_back(topic_words(phrase));
+                worded = worded && !into->back().empty();
+              }
+            }
+            if (worded) {
+              k.both_.push_back(std::move(both));
+            } else {
+              errors.add(f->path, line_of(*as->get(i)), at_index("both", i) + ": each of its phrases holds a word");
+            }
+          }
+        }
       }
     }
   }
@@ -1249,25 +1270,6 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             a.topic_words = topic_words(a.topic);
             for (const std::string& w : a.says) a.says_words.push_back(topic_words(w));
             k.aliases_.push_back(std::move(a));
-          }
-        }
-        if (const auto* as = (*t)["both"].as_array()) {
-          for (std::size_t i = 0; i < as->size(); ++i) {
-            const toml::table& at = *as->get(i)->as_table();
-            BothWords both{{}, {}, {}, topic_words(at["topic"].value_or(std::string()))};
-            bool worded = !both.topic.empty();
-            for (auto [key, into] : {std::pair{"says", &both.says}, std::pair{"with", &both.with},
-                                     std::pair{"unless", &both.unless}}) {
-              for (const std::string& phrase : strings_at(at, key)) {
-                into->push_back(topic_words(phrase));
-                worded = worded && !into->back().empty();
-              }
-            }
-            if (worded) {
-              k.both_.push_back(std::move(both));
-            } else {
-              errors.add(f->path, line_of(*as->get(i)), at_index("both", i) + ": each of its phrases holds a word");
-            }
           }
         }
       }

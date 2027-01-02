@@ -589,8 +589,9 @@ struct ToldLand {
   std::vector<std::string> here;
 };
 
-// The same file's `[[both]]` (Lore's B254): a topic that two words tell of together, in any order. One of `says` and
-// one of `with` stand near each other, and none of `unless` stands in the line. Split by topic_words when it is loaded.
+// The `[[both]]` of knowledge/words.toml (Lore's B254): a topic that two words tell of together, in any order. One of
+// `says` and one of `with` stand near each other, and none of `unless` stands in the line. Split by topic_words when
+// it is loaded.
 struct BothWords {
   std::vector<std::vector<std::string>> says;
   std::vector<std::vector<std::string>> with;

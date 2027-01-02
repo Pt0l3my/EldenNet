@@ -2385,11 +2385,10 @@ TEST_CASE("B245: who rules a place told by its land alone isn't the lord of the 
 }
 
 TEST_CASE("B254: two words near each other tell of a topic, in any order") {
-  // `[[both]]` in aliases.toml: one of `says` and one of `with`, and none of `unless`.
+  // `[[both]]` in words.toml: one of `says` and one of `with`, and none of `unless`.
   const auto world = [](const std::string& more) {
     return units_world_with([&](std::vector<ContentFile>& files) {
       for (ContentFile& f : files) {
-        if (f.path == kAliasesPath) f.text = "schema = 1\n" + more;
         if (f.path != "knowledge/npcs/test_stake.toml") continue;
         f.text += "\n[[segment]]\nid = \"tin_lore\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
                   std::string("link = [\"lore.things.test_quarry.tin\"]\n");
@@ -2400,6 +2399,8 @@ TEST_CASE("B254: two words near each other tell of a topic, in any order") {
                        "drafted = \"assisted\"\nreview = \"test\"\ntopics = [\"worth of tin\", \"tin wares\"]\n"
                        "text = \"Told of it.\"\n",
                        ContentOrigin::Shipped});
+      std::erase_if(files, [](const ContentFile& f) { return f.path == kWordsPath; });
+      files.push_back({std::string(kWordsPath), "schema = 1\n" + more, ContentOrigin::Shipped});
     });
   };
   const auto found = [](const UnitsWorld& w, const std::string& line, const std::string& reply) {
