@@ -5,8 +5,8 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
-- 2027-01-02 `pilot_start` fnv1a64:9365cb295599b859: one limit on a reply's length for everybody, 60 words as shipped, in place
-  of each profile's own number (O289).
+- 2027-01-02 `pilot_start` fnv1a64:9365cb295599b859: one limit on a reply's length for everybody, 60 words as shipped, in
+  place of each profile's own number (O289).
 - 2027-01-02 `pilot_middle` fnv1a64:7ee8bf2d9984a60f: the same.
 - 2027-01-02 `pilot_late` fnv1a64:7c932c94e4762800: the same.
 - 2027-01-02 `first_meeting` fnv1a64:51aa0bceeb6d3b50: the same.
