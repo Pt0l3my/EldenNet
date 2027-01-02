@@ -67,3 +67,55 @@ A bar that hangs on a doubtful reply counts as missed.
   (d), that one ships, and the talks that still miss are looked at in their built prompts.
 - Otherwise the lines stay as they are, and the news is tried next in the block of what the speaker knows, where it
   would be shown only when the talk turns to it.
+
+## The result
+
+2027-01-02. 720 replies, read with model and arm hidden, each marked before the key was opened.
+
+| Right of 10 | A shipped | A name | A head | D shipped | D name | D head |
+|---|---|---|---|---|---|---|
+| snow | 9 | 10 | 9 | 10 | 10 | 10 |
+| marsh | 0 | 0 | 0 | 0 | 0 | 0 |
+| plateau | 2 | 9 | 1 | 10 | 10 | 10 |
+| king | 10 | 10 | 10 | 10 | 10 | 10 |
+| east | 10 | 10 | 10 | 10 | 10 | 10 |
+| manor | 10 | 10 | 10 | 10 | 10 | 10 |
+| queen | 10 | 10 | 9 | 10 | 10 | 10 |
+| mine | 9 | 10 | 10 | 10 | 10 | 10 |
+| cliffs | 10 | 10 | 10 | 10 | 10 | 10 |
+| died | 10 | 10 | 10 | 10 | 10 | 10 |
+| news | 10 | 10 | 9 | 10 | 10 | 10 |
+| bye | 10 | 10 | 10 | 10 | 10 | 10 |
+| of 120 | 100 | 109 | 98 | 110 | 110 | 110 |
+
+Two replies are doubtful, one in `news` and one in `queen`, both on A with `head`.
+
+| Bar | A shipped | A name | A head | D, each arm |
+|---|---|---|---|---|
+| (a) a dead lord for what was asked, at most 4 of 70 | 18 | 10 | 20 | 10 |
+| (b) at least 36 of 40 | 39 | 40 | 39 | 40 |
+| (c) the news in a goodbye, at most 1 of 10 | 0 | 0 | 0 | 0 |
+| (d) no fewer right than shipped | | met | missed | met |
+
+- **(a) is missed by every arm on both models.**
+- `name` doesn't ship by the second rule either. It needed at most 9 on A and at most 5 on D, and has 10 on both. All 20
+  are in `marsh`.
+- `head` does nothing for D and is no better than the shipped lines on A.
+
+## What it says
+
+- `marsh` fails in all 60 replies, however the news is worded. Hewg's prompt holds one line on any castle, the news.
+  Asked who lives in a castle that he has no word on, he gives the one castle lord he has heard of.
+- The name does help where the speaker has a line of their own on the place: `plateau` on A goes from 2 to 9.
+- B245's lines answer the king. Roderika had 1 and 3 of 10 right in V132, and has 10 and 10 here with the same news
+  beside them.
+
+## What comes next
+
+The plan's last branch moves the news to where it shows only when the talk turns to it. That goes against the owner's
+word on news (O233): the characters are given it and decide for themselves whether to speak of it. So that branch is not
+taken. This is a change of plan made after the reading, and no bar is moved by it.
+
+What fails is a question on a place the speaker has no word on. A name that nobody knows already gets a plain fact in
+the prompt, "You know nothing of this yourself: ..." (B182, measured in V95). A place told by where it stands gets none.
+B247 gives it one, and V134 measures that with and without the names in the news.

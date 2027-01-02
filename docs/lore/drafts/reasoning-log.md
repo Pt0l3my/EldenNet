@@ -36,3 +36,11 @@ a night in the snow. Who rules this land?"), so the look counts only in the sent
 a house elsewhere means that house: fifteen of 23 questions put to such a speaker brought the lines on another house of
 the same kind, which happens to stand near. The speaker's own standing line tells which is meant, when it holds the
 place's name. Over 13,450 other questions nothing changes.
+
+**2027-01-02 · FACT · A speaker with one line on a subject gives it as the answer to any question on that subject.**
+`#lore #prompt` refs: V133, B247, B182, V95, V94
+
+Asked who lives in a castle he has no word on, a speaker who had heard of one castle's dead lord gave that lord in 60 of
+60 replies of two models. Naming the lord, or calling the line news, changed nothing. Where the speaker had a line of
+their own on the place, the name did help: 2 of 10 became 9 on the smaller model. So the wording of the line isn't the
+fault. The prompt has to say that the thing asked about is unknown, as it already does for a name nobody knows.
