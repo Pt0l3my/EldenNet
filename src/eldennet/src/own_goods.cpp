@@ -117,20 +117,25 @@ void OwnList::over(Note n, std::uint64_t now_ms) {
 void OwnGoods::open(std::uint64_t now_ms) {
   if (open_) return;
   open_ = true;
-  since_ms_ = now_ms;
+  since_ms_ = opened_ms_ = now_ms;
 }
 
+// What a thing is stays known. One that couldn't be read may be the next time.
 void OwnGoods::close() {
-  const std::uint32_t ref = ref_;
-  const Wares::Kinds valued = valued_;
-  *this = {};
-  ref_ = ref;  // what is still under way answers nobody
-  valued_ = valued;
+  OwnGoods next;
+  next.ref_ = ref_;  // what is still under way answers nobody
+  next.valued_ = valued_;
+  next.judged_ = judged_;
+  next.waited_ = waited_;
+  if (known_.size() <= kThingsKept) next.known_ = std::move(known_);
+  std::erase_if(next.known_, [](const Known& k) { return !k.read; });
+  *this = std::move(next);
 }
 
-void OwnGoods::valued(const Wares::Kinds& kinds, std::uint64_t now_ms) {
-  if (kinds == valued_) return;
+void OwnGoods::valued(const Wares::Kinds& kinds, const Wares::Kinds& judged, std::uint64_t now_ms) {
+  if (kinds == valued_ && judged == judged_) return;
   valued_ = kinds;
+  judged_ = judged;
   if (listed_) make_news(now_ms);
 }
 
@@ -210,6 +215,10 @@ void OwnGoods::told(const WaresTold& told, std::uint64_t now_ms) {
 
 void OwnGoods::tick(std::uint64_t now_ms) {
   if (!open_) return;
+  if (!waited_ && now_ms - opened_ms_ >= kOwnWaitMs) {
+    waited_ = true;
+    if (listed_ && std::ranges::count(judged_, false) != 0) make_news(now_ms);
+  }
   const bool late = asked_ && now_ms >= asked_ms_ + kWaresLateMs;  // nobody answered
   if (!late && (again_ms_ == 0 || now_ms < again_ms_)) return;
   again_ms_ = 0;
@@ -231,7 +240,15 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       ++open;
       continue;
     }
-    const std::int32_t* const sell = valued_[static_cast<std::size_t>(c.ware.kind)] && k->sell ? &*k->sell : nullptr;
+    const auto kind = static_cast<std::size_t>(c.ware.kind);
+    const std::int32_t* const sell = valued_[kind] && k->sell ? &*k->sell : nullptr;
+    if (k->read && !judged_[kind]) {
+      if (!waited_) {
+        ++open;
+        continue;
+      }
+      ++n.unjudged;
+    }
     if (!k->read) {
       ++n.unread;
     } else if (k->good.name.empty()) {

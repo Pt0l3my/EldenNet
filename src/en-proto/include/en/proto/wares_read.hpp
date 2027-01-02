@@ -75,6 +75,7 @@ struct OwnThing {
 struct WaresAsk {
   // Rows: the bytes of a kind's own rows, for a probe build that finds out what stands where (eldennet's wares_census).
   // Things: what `how_many` of `some` are, wherever they are: no shop has to have them. Own: what the player carries.
+  // Words: of `thing` and `number`, or, where `how_many` isn't 0, of each of `some`.
   enum class Kind : std::uint8_t { Goods, Words, Rows, Things, Own };
   std::uint32_t ref = 0;
   Kind kind = Kind::Goods;
@@ -88,7 +89,8 @@ struct WaresAsk {
 };
 
 // The answer: to Goods one for each row that the table has, in its order, and then End; to Words the short text, the
-// long one, and then End. A text that the game doesn't have isn't told. To Rows one for each place, and End. To Things a
+// long one, and then End. A text that the game doesn't have isn't told; of several things `row` is the one's place in
+// the ask, from 0. To Rows one for each place, and End. To Things a
 // Good for each of them in the ask's order, and End: `row` is its place in the ask, from 0, and nothing of a shop's is told.
 // To Own many of them at a time in the list's order (own_thing), and End: `row` is how many they were, and `number`, where
 // it couldn't be read, which check it failed (OwnMiss).

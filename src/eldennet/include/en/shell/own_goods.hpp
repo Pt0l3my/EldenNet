@@ -3,11 +3,13 @@
 // the game to goods as the grid shows a merchant's (wares.hpp).
 //
 // - **The list has numbers alone.** What each is, its name and its picture's number, is asked of the game's tables, each
-//   thing once however many of it there are, and kept until the goods are put away.
+//   thing once however many of it there are, and once in a start of the game (the owner, 2027-01-02): the next time it
+//   stands there at once.
 // - **Told as it comes in**, many at a time: what is read already stands there, and the rest follows.
 // - **What can't be known isn't there**: a thing with no name, and one that the tables can't be read for. What can't be
-//   sold isn't either. One whose sum isn't known stands there without one; and whether a sum is one is known of its kind
-//   only once the game's tables were looked through for it (WaresOrder::valued).
+//   sold isn't either. One whose sum isn't known stands there without one; and whether a sum is one is known of its
+//   kind only once the game's tables were looked through for it (WaresOrder::valued). Until that is over for its kind a
+//   thing waits, kOwnWaitMs at most, for it may be one that nobody takes.
 // - **Not everything there is sold for the player** (by_hand): no trader gives a thing back. What is worn, or may be, what
 //   was made stronger, what has no known sum, or sells for nothing, so that no rune would say that it was sold, and what
 //   the game's page can't tell from another of theirs is left to their own hand.
@@ -28,6 +30,8 @@ inline constexpr std::uint32_t kOwnRefs = 0x2000'0000;  // its questions' number
 inline constexpr std::uint32_t kListRefs = 0x1000'0000;  // and those for the list itself this one
 // Things of the player's taken from a list: as many as the grid's tabs hold however they fall on its kinds.
 inline constexpr std::size_t kCarriedMost = 2'800;
+inline constexpr std::size_t kThingsKept = 4'096;  // whose names stay in memory when the goods are put away
+inline constexpr std::uint64_t kOwnWaitMs = 12'000;  // for a kind's sums, from when the goods are wanted
 
 using Carried = proto::OwnThing;
 
@@ -99,6 +103,7 @@ class OwnGoods {
     std::uint32_t twice = 0;                 // left out, for its own number was another's too
     std::uint32_t worn = 0, may_be_worn = 0, stronger = 0;  // of those to be seen
     std::uint32_t by_hand = 0;               // likewise, and not sold for the player
+    std::uint32_t unjudged = 0;              // there or left out before it is known whether their kind has sums
     std::uint32_t asked = 0;                 // things asked of the tables since it was opened
     std::uint32_t ms = 0;                    // since it was opened, or for a later list since that came
   };
@@ -110,7 +115,8 @@ class OwnGoods {
   // All that the player has, each time that it is read: what it said before no longer holds.
   void carried(std::vector<Carried> all, std::uint64_t now_ms);
   // The kinds whose things have their sum where it is looked for; of the others nothing is said about selling.
-  void valued(const Wares::Kinds& kinds, std::uint64_t now_ms);
+  // `judged`: those of which it is known by now whether they are such.
+  void valued(const Wares::Kinds& kinds, const Wares::Kinds& judged, std::uint64_t now_ms);
   // One question at a time for the game's thread, each given out once.
   [[nodiscard]] std::optional<proto::WaresAsk> ask() { return std::exchange(ask_, std::nullopt); }
   void told(const proto::WaresTold& told, std::uint64_t now_ms);
@@ -135,7 +141,9 @@ class OwnGoods {
   std::uint64_t since_ms_ = 0;
   std::vector<Carried> all_;
   std::vector<Known> known_;  // in the order of their wares
-  Wares::Kinds valued_{};
+  Wares::Kinds valued_{}, judged_{};
+  std::uint64_t opened_ms_ = 0;
+  bool waited_ = false;  // for the kinds that aren't judged, long enough
   std::uint32_t ref_ = kOwnRefs;
   std::optional<proto::WaresAsk> ask_, asked_;
   std::uint64_t asked_ms_ = 0;
