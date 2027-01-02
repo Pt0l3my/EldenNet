@@ -87,7 +87,8 @@ class Wares {
     std::uint32_t set = 1;             // how many come at once
     std::optional<std::uint32_t> icon;
     std::optional<std::uint32_t> order;  // the game's number that LIKELY puts it among others of its kind, the lower first
-    // Of the player's own goods (own_goods.hpp), whose `row` is the thing's own number and whose price is what it sells for.
+    // Of the player's own goods (own_goods.hpp), whose `row` is the handle that their list has for the thing, `number` its
+    // own, and whose price is what it sells for.
     std::uint32_t at = 0;              // its place in the list that they were read from
     std::uint32_t many = 0;            // how many the player has; 0: a merchant's good
     std::uint32_t level = 0;           // how often it was made stronger
