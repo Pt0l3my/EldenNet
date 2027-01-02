@@ -410,6 +410,32 @@ class PlayTest(unittest.TestCase):
                       "began 1, the game offered none with them 1, broken off: a fight, a menu, the switch 1; the slowest "
                       "after 640 ms.", a)
 
+    def test_every_way_a_press_of_buy_or_sell_ends_has_its_words(self):
+        source = (HERE.parents[1] / "src/eldennet/src/goods_pick.cpp").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r'case GoodsEnd::\w+: return "([a-z_]+)"', source)), set(play.GOODS_ENDED))
+
+    def test_goods_bought_and_things_sold_in_one_go(self):
+        self.assertNotIn("in one go", answer(PLAYED))
+        rows = ["buy what=short end=none ms=0", "buy what=asked end=none ms=5200",
+                "own_goods what=begun sells=0 known=1 trusted=0",
+                "own_goods what=over sells=0 how=shown taps=8 cells=21 chose=0 ms=2100 why=none",
+                "buy what=over end=shown ms=7300", "buy what=asked end=none ms=4100",
+                "own_goods what=over sells=0 how=bought taps=4 cells=21 chose=1 ms=1900 why=none",
+                "buy what=over end=bought ms=6000", "sell what=asked end=none ms=4000",
+                "own_goods what=over sells=1 how=player taps=2 cells=40 chose=0 ms=700 why=no_press",
+                "sell what=over end=player ms=4700"]
+        told = lambda some: answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(some)))
+        a = told(rows)
+        self.assertIn("Goods bought for the player in one go: pressed 3 times; no key for 1 of them (the runes don't reach "
+                      "1); how the others ended: bought 1, only shown, as the first of each start is 1; 1900 ms in the "
+                      "middle and 1900 at most; the light moved 12 times.", a)
+        self.assertIn("Things sold for the player in one go: pressed once; how the others ended: the player took over, or "
+                      "there was danger 1; the light moved 2 times.", a)
+        self.assertIn("What GraceUI said to the last press of those that came to nothing: no press 1.", a)
+        self.assertNotIn("to be looked at before anything else", a)
+        rows[-2] = "own_goods what=over sells=1 how=wrong taps=2 cells=40 chose=1 ms=2700 why=none"
+        self.assertIn("wasn't what was asked for, or not for its price", told(rows))
+
     def test_the_way_into_a_page_of_the_games_own_and_the_screen_beside_somebody(self):
         rows = ["way what=asked ms=0", "way what=opened ms=640", "way what=chosen ms=5210", "way what=far ms=0",
                 "way what=asked ms=0", "way what=by_hand ms=6000",

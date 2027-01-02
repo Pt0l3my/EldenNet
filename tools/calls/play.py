@@ -40,7 +40,7 @@ TOLD = {
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
     "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
     "answer_held", "own_list", "wares", "said_again", "game_question", "own_answer", "talk_key",
-    "way", "turn", "beside", "hand",
+    "way", "turn", "beside", "hand", "buy", "sell", "own_goods",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -587,6 +587,48 @@ def windows(run):
     return said
 
 
+# How a good bought or a thing sold on the game's own page for the player ended (the shell's GoodsEnd).
+GOODS_ENDED = {
+    "bought": "bought", "sold": "sold", "shown": "only shown, as the first of each start is",
+    "gone": "the page went, or never came", "changed": "the page or the runes changed meanwhile",
+    "lost": "the light didn't go where it was sent", "far": "it stands too far along",
+    "unsure": "the page couldn't be told for sure", "differs": "the game's number there was another than ours",
+    "player": "the player took over, or there was danger", "refused": "GraceUI took no press",
+    "late": "out of time", "asks": "the game asked something, the player's to answer",
+    "nothing": "chosen, and the runes stayed the same", "untold": "chosen, and nobody can tell what came of it",
+    "wrong": "something else was bought or sold", "short": "sold for less than it should bring",
+}
+# What a press of "Buy" or "Sell" ended in before any key was pressed (en-core's BuyNote).
+NOT_ASKED = {"short": "the runes don't reach", "left": "not for sale any more", "by_hand": "left to the player on the page"}
+
+
+def traded(run, counts):
+    """Goods bought and things sold in one go from our screen (O286's note of 2027-01-01), in counts: never which."""
+    said = []
+    for kind, word, flag in (("buy", "Goods bought", "0"), ("sell", "Things sold", "1")):
+        presses = [f for k, f, _ in run if k == kind and f.get("what") != "over"]
+        over = [f for k, f, _ in run if k == "own_goods" and f.get("what") == "over" and f.get("sells") == flag]
+        if not presses and not over:
+            continue
+        before = [f for f in presses if f.get("what") in NOT_ASKED]
+        s = f"{word} for the player in one go: pressed {len(presses)} times" if len(presses) != 1 else \
+            f"{word} for the player in one go: pressed once"
+        s += f"; no key for {len(before)} of them ({counts(before, 'what', NOT_ASKED)})" if before else ""
+        if over:
+            ms = sorted(number(f, "ms") for f in over if f.get("how") in ("bought", "sold"))
+            s += f"; how the others ended: {counts(over, 'how', GOODS_ENDED)}"
+            s += f"; {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most" if ms else ""
+            s += f"; the light moved {sum(number(f, 'taps') for f in over)} times"
+        said.append(s + ".")
+        why = [f for f in over if f.get("why", "none") != "none" and f.get("how") not in ("bought", "sold", "shown")]
+        if why:
+            said.append(f"What GraceUI said to the last press of those that came to nothing: {counts(why, 'why', {})}.")
+        if any(f.get("how") in ("wrong", "short") for f in over):
+            said.append("What was bought or sold wasn't what was asked for, or not for its price: to be looked at before "
+                        "anything else. No more was pressed for it until the next start.")
+    return said
+
+
 def led(run):
     """The pages of the game's own asked for from our screen or in words (way_in.hpp), the screen beside somebody and how
     far it was seen from, and who was turned to the player (O261), in counts."""
@@ -607,6 +649,8 @@ def led(run):
              (counts(over, "what", WAYS_ENDED) or "nothing was told"))
         s += f"; from the asking to the choice {ms[len(ms) // 2]} ms in the middle and {ms[-1]} at most" if ms else ""
         said.append(s + ".")
+
+    said += traded(run, counts)
 
     screens = [f for k, f, _ in run if k == "beside"]
     shown = [f for f in screens if f.get("state") == "shown"]
