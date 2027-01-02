@@ -149,9 +149,10 @@ class Shop {
       }
       case 9: {
         const std::uint32_t which = in.byte();
-        // Any of those asked for, in its turn or out of it, and some a second time.
+        // Any of those asked for, in its turn or out of it, and one that has come already.
         Wares::PictureAsk of{which, 0};
         if (which < 128 && !drawing_.empty()) of = drawing_[which / 4 % drawing_.size()];
+        if (which >= 192) of = drawn_;
         std::optional<WarePicture> p;
         if (which % 4 != 0) {
           p.emplace();
@@ -160,7 +161,8 @@ class Shop {
           p->rgba.assign(std::size_t{4} * p->width * p->height + (which % 4 == 3 ? 1 : 0), shade(of.icon));
         }
         w_.drawn(of.ref, std::move(p), now_);
-        if (which % 32 != 9) std::erase_if(drawing_, [&](const auto& d) { return d.ref == of.ref; });
+        std::erase_if(drawing_, [&](const auto& d) { return d.ref == of.ref; });
+        drawn_ = of;
         break;
       }
       case 10: w_.held(in.byte() % 3 == 0 ? std::nullopt : std::optional(in.two() * 997)); break;
@@ -390,6 +392,9 @@ class Shop {
     if (const auto a = l_.ask()) {
       if (!own_ || a->kind != WaresAsk::Kind::Own || (a->ref & kListRefs) == 0) fail("a question that isn't the list's");
       listed_ = a;
+      listed_ms_ = now_;
+    } else if (listed_ && now_ - listed_ms_ >= kWaresLateMs) {
+      listed_.reset();  // given up: an answer now is nobody's
     }
     if (const auto n = l_.note(); n && n->read && (n->lost != 0 || n->miss != proto::OwnMiss::None)) fail("a list read with a part lost");
     o_.tick(now_);
@@ -529,6 +534,7 @@ class Shop {
   OwnGoods o_;
   OwnList l_;
   std::optional<WaresAsk> listed_;   // its question
+  std::uint64_t listed_ms_ = 0;      // and when it came
   std::vector<Carried> has_;         // what the player carries, while their own goods are open
   std::uint32_t long_lists_ = 0;
   std::optional<WaresAsk> things_;   // the question for some of them
@@ -537,6 +543,7 @@ class Shop {
   std::uint64_t now_ = 1'000;
   std::uint32_t row_ = 0;
   std::vector<Wares::PictureAsk> drawing_;  // pictures asked for and not answered
+  Wares::PictureAsk drawn_{};               // the one answered last
   std::uint64_t wanted_ms_ = 0;             // the player's own goods, since when
   bool waited_ = false;                     // for the kinds that aren't judged, long enough
   std::size_t cells_ = 0, told_n_ = 0;
