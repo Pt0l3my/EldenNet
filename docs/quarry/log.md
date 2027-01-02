@@ -3910,3 +3910,9 @@ changed in between, the place was the old list's and the number the new one's. `
   way of asking it is a case. So it can be asked of every function that reads what a player typed.
 - **A trap in it:** the first count with names was wrong, as the trial called each person by another's name. The number
   was high, and looked like the fault that was looked for.
+- *Later, the same day:* a fifth reader had it, and worst of all: the search for memories (`test/address` 6dc589ad3). Of
+  the 150 lines of `tests/recall`, 132 bring the right memory among eight. With "Good to see you again. " before them it
+  was 112, with "Good morning. " 120, with "Thank you. " 123 and with the speaker's name 126, for a greeting lies near
+  all that ever happened of a meeting. The 33 idle lines, which should bring nothing, brought 147 memories, and with "Good
+  morning. " 248. With what is only said to somebody left out, all are as the line alone or one below it. "That night, who
+  came by?" keeps its night.
