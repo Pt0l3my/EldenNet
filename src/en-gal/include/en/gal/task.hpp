@@ -128,7 +128,6 @@ struct TaskStatus {
   std::array<std::atomic<std::uint64_t>, kJointLooks> joint_looks{};  // ErBackend::joint_looks
   std::array<std::atomic<std::int32_t>, kJointSeen.size()> joint_seen{};  // ErBackend::joint_seen
   std::array<std::atomic<std::uint64_t>, kFigureLooks> figure_looks{};    // ErBackend::figure_looks
-  std::array<std::atomic<float>, 2> view_ends{};                          // ErBackend::view_ends
   std::atomic<std::uint64_t> looks{0};        // the camera's, between the runs
   std::atomic<std::uint64_t> looks_torn{0};   // the camera changed while it was read: looked at again
   Histogram task_us;   // every invocation, µs

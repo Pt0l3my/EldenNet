@@ -331,7 +331,6 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   for (std::size_t i = 0; i < kFigureLooks; ++i) {
     status_.figure_looks[i].store(backend_.figure_looks()[i], std::memory_order_relaxed);
   }
-  for (std::size_t i = 0; i < 2; ++i) status_.view_ends[i].store(backend_.view_ends()[i], std::memory_order_relaxed);
   status_.unconfirmed_faults.store(backend_.steady().unconfirmed, std::memory_order_relaxed);
   snap->seq = seq_;
   snap->mono_ms = frame.qpc_now_us / 1000;

@@ -3,7 +3,6 @@
 // a 100 ms tick, C16), sends its game commands on C4, and keeps the status block, the log and the recording.
 // Nothing here runs on the game thread but Io's TaskIo calls, which never wait and never allocate (R6).
 #include <algorithm>
-#include <cstdio>
 #include <deque>
 
 #include "dll.hpp"
@@ -301,15 +300,6 @@ bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
     looks += n;
   }
   if (looks != 0) log(figure);
-  // The camera's two leads, as they are: GraceUI's own work on near and far has to know them (its G60).
-  const float one = st.view_ends[0].load(std::memory_order_relaxed),
-              two = st.view_ends[1].load(std::memory_order_relaxed);
-  if (one != 0.0f || two != 0.0f) {
-    char words[2][48];
-    std::snprintf(words[0], sizeof words[0], "%.4f", static_cast<double>(one));
-    std::snprintf(words[1], sizeof words[1], "%.4f", static_cast<double>(two));
-    log(Line("view_ends").word("one", words[0]).word("two", words[1]));
-  }
   return true;
 }
 

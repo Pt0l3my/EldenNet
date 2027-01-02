@@ -983,7 +983,7 @@ status = "lead"
 view = { off = 0x8, ty = "ptr", group = "camera", status = "confirmed" }
 
 [class.view]
-copy_size = 0x60
+copy_size = 0x58
 status = "lead"
 [class.view.fields]
 matrix = { off = 0x10, ty = "mat4f", group = "camera", status = "confirmed" }
@@ -993,10 +993,6 @@ fov = { off = 0x50, ty = "f32", group = "camera", status = "confirmed" }
 # LEAD, from the same tapes against the same marks of who is on the screen: the width to the height. Read as such, 95 in a
 # hundred of those marked on it stood within 0.98 of its edge, and 99 in a hundred of the others beyond 1.07.
 aspect = { off = 0x54, ty = "f32", group = "camera", status = "lead" }
-# LEADS, unread before 2027-01-02: the two numbers behind it. By where they stand they may be how near and how far the
-# camera sees, which a picture of near and far needs to be told in metres. Nothing goes by them: the log alone has them.
-near = { off = 0x58, ty = "f32", group = "camera", status = "lead" }
-far = { off = 0x5C, ty = "f32", group = "camera", status = "lead" }
 
 # The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth to twenty-sixth rounds saw them:
 # modal 0x4 (something over the menus takes the input: a prompt, or with held), main 0x10 (the game's own menu in

@@ -334,7 +334,7 @@ fields = { view = { off = 0x8, ty = "ptr", group = "camera" } }
 [class.view]
 copy_size = 0x50
 status = "confirmed"
-fields = { near = { off = 0x48, ty = "f32", group = "camera", status = "lead" }, far = { off = 0x4C, ty = "f32", group = "camera", status = "lead" }, matrix = { off = 0x0, ty = "mat4f", group = "camera" }, fov = { off = 0x40, ty = "f32", group = "camera" }, aspect = { off = 0x44, ty = "f32", group = "camera" } }
+fields = { matrix = { off = 0x0, ty = "mat4f", group = "camera" }, fov = { off = 0x40, ty = "f32", group = "camera" }, aspect = { off = 0x44, ty = "f32", group = "camera" } }
 
 [class.event_flags]
 rtti = "W::Marks"
@@ -902,8 +902,6 @@ void FakeWorld::build_heap(const WorldOptions& options) {
   for (int i = 0; i < 4; ++i) mem.put<float>(view + 4 * static_cast<std::uint64_t>(i * 5), 1.0f);
   mem.put<float>(view + 0x40, 0.9f);
   mem.put<float>(view + 0x44, 1.75f);
-  mem.put<float>(view + 0x48, 0.25f);
-  mem.put<float>(view + 0x4C, 2'000.0f);
   mem.put<std::uint64_t>(eye + 0x8, view);
   // The save data, the player's sheet and the settings; the game state; the field area.
   const std::uint64_t save = obj("save_data", 0x40, "save");
