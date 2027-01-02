@@ -3916,3 +3916,7 @@ changed in between, the place was the old list's and the number the new one's. `
   all that ever happened of a meeting. The 33 idle lines, which should bring nothing, brought 147 memories, and with "Good
   morning. " 248. With what is only said to somebody left out, all are as the line alone or one below it. "That night, who
   came by?" keeps its night.
+- *Later, the same day:* and the plainest of all was no greeting: "hello kale" (`test/address` 596d91882). Nobody types
+  the accent of Kalé's name or Varré's, and two readers took a name as it is written alone: that of courtesies, so the
+  memories were searched for a greeting and the prompt didn't say that it asks for nothing, and that of the game's own
+  answers ("yes kale", "kale, sell"). The tests of both name people without accents, so none could find it.
