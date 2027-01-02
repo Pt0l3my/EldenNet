@@ -4099,3 +4099,41 @@ note of 2027-01-01); Purchase, GoodsTaps, GraceUI's presses on goods; `test/slow
 - **A random input that never gets there says nothing.** With every row marked on purpose the target still passed for 15,000
   runs: the goods have to be told, shown, pressed, put away and shown again. A seed that does so found it at once, and
   is kept. A new rule in a target deserves one fault put in by hand.
+
+### y1.264 One good left out moves all that stand behind it
+
+`2027-01-02` · FACT (the owner's log of prealpha.27, a picture of 2027-01-01; Lodestar's round 75 for the page) · `#devkit`
+`#wares` · refs: O285; K1531, K1532, K1451.1, Lodestar 94; y1.235; `test/sold-out` (31df6ee25, 4ee5e890b, 2b0819093)
+
+- **The first merchant has 18 goods, and our screen showed 17.** The log had no row with a doubt and none without a name.
+  What is left is the one that is sold out: we dropped it, and the game's own page shows it with a 0. It was written down
+  here as a fact on the day before (y1.235), while the code said the opposite, and nobody held the one against the other.
+- **What one good does:** all behind it stood one place off, so the page's line said that 4 of 16 stood right: the four
+  before it. Such a count says "another order" where there is one thing missing. The line says now what is between the two
+  lists: what we lack, what the page lacks, and how often the rest turns back in our order.
+- **A page for buying opens with all goods** and has its kinds behind that (FACT for the page as it opens, LIKELY for what
+  the kinds' numbers mean). 14 of them were looked at in that round, and each was held against the whole list, so the sum
+  over all kinds said nothing. The first kind is counted by itself now.
+- **A count that is always 0 was read as an answer:** "in order" is never counted where the player sells, and the line had
+  it there. It is left out where it can't be counted.
+- **The ashes** have nothing at the place where the other kinds have the number to sort by (0 in all 81 rows looked at). The
+  search named no other place, and that says little: it asks whether things of one sort stand together, and where an ash
+  has its sort is a lead as well. The player's own ashes go by their own numbers now (LIKELY the game's way where that
+  number is the same), in place of how the game's list of what they carry happens to lie.
+
+### y1.265 Two halves that were each tried against an invented other, and once together
+
+`2027-01-02` · METHOD, with what came of it · `#devkit` `#tests` · refs: O286 (its note of 2027-01-01); y1.257 to y1.262;
+K1531.6; `src/eldennet/tests/test_deal_whole.cpp` (on a test branch, waiting for `wip/b45`)
+
+- **What was missing:** the core's half of buying and selling in one go was walked against an invented shell, and the
+  shell's half against an invented game. Where the two disagree about a clock, neither walk can see it (y1.262 was found by
+  reading).
+- **The whole of it:** the real core, the way to the page, the presses in the list and on the page, over one invented
+  merchant with a list, a page and a box, GraceUI's taps one at a time, and the player's own hand.
+- **What came of it:** 600 walks, some 2,800 presses. No piece was bought twice, none of another thing, and each time the
+  player was told what came of it. It found one thing at once: "Buy" on goods that outlast the talk did nothing once the
+  talk had ended. Engine had found the same in the owner's round (K1531.6), and has the mend.
+- **Most of the faults were the test's own:** its world broke its own rules several times before it held still (a list asked
+  for anew at each wake, a reader that knew the list before the look had it, runes from a kill that came to just one price).
+  A made-up world has to keep the real one's rules, or it accuses the wrong side.
