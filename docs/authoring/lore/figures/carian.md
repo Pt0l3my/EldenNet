@@ -62,6 +62,10 @@ Tarnished is in her service, so that none of them is named to someone who has no
     rode off to find a home for the albinaurics.
 - **Rests on:** the wiki on Loretta, Knight of the Haligtree; read again on 2026-12-27.
 - **Who would know it:** `faction:carian`, `home:liurnia~rumour`, `kind:soldier~rumour`. The sheet is B103.
+- **Later (2027-01-02, B251): `loretta#shade`.** [WIKI, the page on Royal Knight Loretta; primer J] The spirit of a
+  knight on horseback with a polearm stands on the open ground behind Caria Manor. She has to fall before one can go on
+  to the Three Sisters. Gone with `boss.manor_knight`. That she guards Ranni there is only probable on the page, so the
+  line says that she lets no one on to the towers, and not for whom. Known as the whole entry is; level 0, her fall 1.
 
 ### ranni: the lady herself (B229, 2027-01-01)
 - **Held to be so:** Rennala's daughter, a princess of the royal house, and Radahn's sister [W, the page on Ranni;

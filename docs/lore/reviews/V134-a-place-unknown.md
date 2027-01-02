@@ -101,8 +101,9 @@ A's nine misses under (b) are all in talks whose prompts don't hold the fact. Ei
 line on the Shaded Castle, but it doesn't say that it stands on the plateau. The news speaks of a castle that
 somebody "ruled", and A takes that for the answer.
 
-The names help him, and harm Hewg and Boc: with a name in the news, A gives it to a castle they know nothing of in 10
-of 20 replies, though their prompt says that they know nothing of it.
+The names help him, and harm Hewg and Boc, 5 replies of 10 each on A, though their prompts say that they know nothing of
+the castle. Hewg gives the lord whom the news now names. Boc gives no dead lord but the unseen king, out of a line of his
+own on the capital. That line stands in all three arms, and with `positive` he never took it.
 
 ## What follows
 

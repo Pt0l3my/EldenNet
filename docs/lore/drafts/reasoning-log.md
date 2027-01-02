@@ -28,3 +28,26 @@ The phrase "in the sky" first stood for the city in the clouds. Of 13,450 older 
 which looked like a matter of one land. Twelve new questions, written after the rule, had "What is that bird in the
 sky?" among them, and that one lost the birds overhead for seven speakers. The phrase now counts only with a castle or a
 city in front of it.
+
+**2027-01-02 · FACT · One plain sentence on what is not known ends the borrowed and the made-up answer.** `#lore`
+`#prompt` refs: V134, V133, B247, V94
+
+"You know nothing of this yourself: the castle in the marsh." Over seven talks and 70 replies a model, wrong answers
+fell from 36 to 1 on the smaller model and from 28 to 0 on the larger. A name in the news works against it: with the
+dead lord named there, 10 of the smaller model's 70 were wrong again, though the sentence stood in the prompt. Five of
+them gave that lord, and five a king out of another line of the speaker's.
+
+**2027-01-02 · FACT · A line answers a question on a place only when it says where the place stands.** `#lore` refs:
+V134, B250, V120
+
+A question told a castle by its land. The search found the line on the castle's house, which named the castle and not
+the land, and the smaller model took the castle of the news instead in 8 of 10 replies. That another line beside it
+said where the castle stands did not help. V135 measures the line with its land in it.
+
+**2027-01-02 · METHOD · A rule on what follows from a bar may only hang on what the change can move.** `#lore #method`
+refs: V134, V135
+
+V134's plan took the plain sentence out when a second bar was missed. That bar was read on talks whose prompts don't
+hold the sentence at all, so taking it out could not have mended one of their replies. The bar was missed by four
+replies, and the sentence was kept against the plan, said openly as a change after the reading. From now on each bar is
+held against the arms before it is frozen: does the change stand in the prompts that the bar reads?
