@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+#include "en/proto/wares_read.hpp"
 #include "en/shell/goods_pick.hpp"
 
 namespace en::shell::test {
@@ -46,10 +47,38 @@ struct Shop {
   std::vector<std::uint32_t> chosen;  // the goods' numbers, whenever one is chosen on the page
   std::uint32_t bought = 0;
 
+  // The page for selling: a good's number 0 is an empty place, and `many` of each are the player's own.
+  bool sells = false, slips = false;  // and another thing goes than the one that is lit
+  bool counts_things = true;          // the page's count leaves the empty places out
+  bool deaf = false;                  // OK does nothing
+  std::vector<std::uint32_t> many;
+  std::uint32_t sold = 0;
+
   void pay() {
-    runes -= std::min(runes, prices[lit]);
-    ++bought;
-    front = closes ? PageSeen::Kind::Other : PageSeen::Kind::Goods;
+    front = closes ? PageSeen::Kind::Other : page();
+    if (!sells) {
+      runes -= std::min(runes, prices[lit]);
+      ++bought;
+      return;
+    }
+    if (deaf) return;
+    std::uint32_t goes = lit;
+    if (slips) goes = lit == 0 ? 1 : 0;
+    runes += prices[goes];
+    --many[goes];
+    ++sold;
+  }
+  [[nodiscard]] PageSeen::Kind page() const { return sells ? PageSeen::Kind::Own : PageSeen::Kind::Goods; }
+  // What they carry, in an order that has nothing to do with the page's.
+  [[nodiscard]] std::vector<proto::OwnThing> carried() const {
+    std::vector<proto::OwnThing> out;
+    for (std::size_t i = goods.size(); i-- > 0;) {
+      if (i < many.size() && many[i] != 0) {
+        out.push_back({.ware = {proto::ItemKind::Goods, goods[i]},
+                       .one = static_cast<std::uint32_t>(i), .many = many[i], .worn = false});
+      }
+    }
+    return out;
   }
   void press(PageTap t) {
     pressed.push_back(t);
@@ -65,6 +94,7 @@ struct Shop {
     switch (t) {
       case PageTap::Choose:
         chosen.push_back(goods[lit]);
+        if (goods[lit] == 0) break;
         if (box) front = PageSeen::Kind::Pieces;
         else if (question) front = PageSeen::Kind::Question;
         else pay();
@@ -84,10 +114,11 @@ struct Shop {
     seen.kind = front;
     seen.at = now;
     runes_seen = runes_told ? std::optional(runes) : std::nullopt;
-    if (front == PageSeen::Kind::Goods) {
+    if (front == page()) {
       seen.id = id;
       seen.across = across;
       if (counts) seen.count = static_cast<std::uint32_t>(goods.size());
+      if (counts && sells && counts_things) *seen.count -= static_cast<std::uint32_t>(std::ranges::count(goods, 0u));
       seen.place = lit;
       if (lit != late_lit) late_left = late, late_from = late_lit, late_lit = lit;
       if (numbers) seen.number = goods[late_left > 0 ? late_from : torn ? was_lit : lit];
@@ -108,8 +139,28 @@ inline Shop shop_of(std::uint32_t n) {
   return s;
 }
 
+// Things of the player's, each sort beginning a row: `sorts` says how many there are of each.
+inline Shop sack_of(const std::vector<std::uint32_t>& sorts) {
+  Shop s;
+  s.sells = true;
+  s.front = PageSeen::Kind::Own;
+  std::uint32_t number = 100;
+  for (const std::uint32_t n : sorts) {
+    while (s.goods.size() % s.across != 0) s.goods.push_back(0), s.prices.push_back(0), s.many.push_back(0);
+    for (std::uint32_t i = 0; i < n; ++i) {
+      s.goods.push_back(number);
+      s.prices.push_back(20 + number % 7 * 10);
+      s.many.push_back(2 + number % 5);
+      ++number;
+    }
+  }
+  return s;
+}
+
 inline GoodWanted want(const Shop& s, std::uint32_t at) {
-  return {.numbers = s.goods, .place = at, .left_out = {}, .price = s.prices[at], .only_show = false};
+  GoodWanted w{.numbers = s.goods, .place = at, .left_out = {}, .price = s.prices[at], .only_show = false};
+  if (s.sells) w.sells = proto::WareThing{proto::ItemKind::Goods, s.goods[at]};
+  return w;
 }
 
 }  // namespace en::shell::test

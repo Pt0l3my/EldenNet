@@ -64,7 +64,8 @@ void OwnList::tick(std::uint64_t now_ms) {
     asked_ = false;  // nobody answered: a title, a loading
   }
   // Read once, it is looked at again only while it is to be seen.
-  if (now_ms < next_ms_ || (!shown_ && noted_ && noted_->read)) return;
+  if (!again_ && (now_ms < next_ms_ || (!shown_ && noted_ && noted_->read))) return;
+  again_ = false;
   WaresAsk a;
   a.kind = WaresAsk::Kind::Own;
   ref_ = (ref_ + 1) % kListRefs | kListRefs;
@@ -104,7 +105,10 @@ void OwnList::over(Note n, std::uint64_t now_ms) {
   asked_ = false;
   next_ms_ = now_ms + kWaresLookMs;
   never_ = n.miss == proto::OwnMiss::NoLayout;
-  if (n.read) list_ = std::move(coming_);
+  if (n.read) {
+    list_ = std::move(coming_);
+    begun_ms_ = asked_ms_;
+  }
   coming_ = {};
   if (!noted_ || noted_->read != n.read || noted_->miss != n.miss) note_ = n;
   noted_ = n;

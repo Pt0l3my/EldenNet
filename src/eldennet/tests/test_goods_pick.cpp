@@ -447,6 +447,23 @@ TEST_CASE("goods: what is left to the player, and what ends it") {
 
 // Whatever happens, in any order: the key that chooses falls on the wanted good alone, and no more often than once on
 // the page and once in the box.
+TEST_CASE("goods: a sale that nobody gives a word on ends by itself") {
+  for (const bool box : {true, false}) {
+    CAPTURE(box);
+    Table t;
+    t.shop = sack_of({7, 3, 2});
+    GoodWanted w = want(t.shop, 2);
+    w.only_show = true;
+    REQUIRE(t.pick.begin(w, t.shop.runes, t.now));
+    REQUIRE(t.run() == GoodsEnd::Shown);
+    t.shop.pieces_told = false;
+    t.shop.box = box;
+    REQUIRE(t.pick.begin(want(t.shop, 1), t.shop.runes, t.now));
+    CHECK(t.run() == (box ? GoodsEnd::Asks : GoodsEnd::Untold));
+    CHECK(t.shop.chosen.size() == 1);
+  }
+}
+
 TEST_CASE("goods: made-up courses never choose another good, and never press twice") {
   std::mt19937 rng(20270101);
   const auto roll = [&](std::uint32_t n) { return std::uniform_int_distribution<std::uint32_t>(0, n - 1)(rng); };

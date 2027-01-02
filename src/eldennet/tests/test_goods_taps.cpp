@@ -29,11 +29,25 @@ struct Till {
   std::vector<PageTap> asked;
   std::function<void(Till&)> each;  // before every wake
   std::function<std::optional<Tapped>(Till&, PageTap)> says;  // GraceUI's word where it isn't "taken"
+  // The list of what the player carries: read when it is asked for, and here a little later.
+  bool lists = true;
+  std::uint64_t list_ms = 150;
+  std::optional<std::uint64_t> list_begun;
+  std::vector<Carried> list;
+  std::uint32_t lists_read = 0;
 
   std::optional<GoodsTaps::End> wake() {
     if (each) each(*this);
     shop.look(now);
     for (const LineTaps::Over& o : std::exchange(stray, {})) taps.over(o);
+    if (list_begun && now >= *list_begun + list_ms) {
+      taps.list(list, *std::exchange(list_begun, std::nullopt));
+      ++lists_read;
+    }
+    if (lists && !list_begun && taps.wants_list()) {
+      list_begun = now;
+      list = shop.carried();
+    }
     if (shop.under_way != PageTap::None && now >= shop.ends) {
       if (shop.end == Tapped::Given) shop.press(shop.under_way);
       shop.under_way = PageTap::None;
@@ -57,17 +71,19 @@ struct Till {
     }
     return std::nullopt;
   }
-  // The light has gone right once, as each purchase asks; the shop is as it was before.
+  // The light has gone right once, as each purchase and each sale asks; the shop is as it was before.
   Till& shown() {
     GoodWanted w = want(shop, 2);
+    const std::uint32_t runes = shop.runes;
     w.only_show = true;
     REQUIRE(taps.want(w, shop.runes, now));
     const auto end = run();
     REQUIRE(end);
     REQUIRE(end->how == GoodsEnd::Shown);
     CHECK_FALSE(end->chose);
-    REQUIRE(taps.trusted());
+    REQUIRE(taps.trusted(shop.sells));
     REQUIRE(shop.chosen.empty());
+    REQUIRE(shop.runes == runes);
     shop.pressed.clear();
     asked.clear();
     return *this;
@@ -227,4 +243,265 @@ TEST_CASE("goods, tapped: whatever comes, what is bought is the wanted one, once
     REQUIRE_FALSE(t.taps.spoiled());
   }
   CHECK(bought > 700);
+}
+
+namespace {
+
+// Seven tools, three things to throw, and two materials: five in a row, so the places 7 to 9 and 13 and 14 are empty.
+Till sack() {
+  Till t;
+  t.shop = sack_of({7, 3, 2});
+  REQUIRE(t.shop.goods.size() == 17);
+  REQUIRE(t.shop.goods[7] == 0);
+  return t;
+}
+
+std::uint32_t pieces(const Shop& s) {
+  std::uint32_t n = 0;
+  for (const std::uint32_t m : s.many) n += m;
+  return n;
+}
+
+}  // namespace
+
+TEST_CASE("a sale, tapped: one piece of the wanted thing, past the empty places, and the list has the word") {
+  for (const std::uint32_t at : {0u, 6u, 10u, 12u, 16u}) {
+    for (const bool box : {true, false}) {
+      for (const bool things : {true, false}) {
+        CAPTURE(at);
+        CAPTURE(box);
+        CAPTURE(things);
+        Till t = sack();
+        t.shop.counts_things = things;
+        t.shown();
+        t.shop.box = box;
+        const std::uint32_t had = t.shop.many[at], all = pieces(t.shop), runes = t.shop.runes;
+        REQUIRE(t.taps.want(want(t.shop, at), t.shop.runes, t.now));
+        const auto end = t.run();
+        REQUIRE(end);
+        CHECK(end->how == GoodsEnd::Sold);
+        CHECK(end->chose);
+        CHECK(t.shop.chosen == std::vector<std::uint32_t>{t.shop.goods[at]});
+        CHECK(t.shop.many[at] == had - 1);
+        CHECK(pieces(t.shop) == all - 1);
+        CHECK(t.shop.runes == runes + t.shop.prices[at]);
+        CHECK(t.shop.pressed.back() == PageTap::Back);
+        CHECK(t.lists_read >= 2);  // one with the page up, and one since the choice
+        CHECK_FALSE(t.taps.wants_list());
+      }
+    }
+  }
+}
+
+TEST_CASE("a sale, tapped: what is never begun") {
+  Till t = sack();
+  GoodWanted w = want(t.shop, 2);
+  CHECK_FALSE(t.taps.want(w, t.shop.runes, t.now));  // the light wasn't shown to go right on this page
+  t.shown();
+  SUBCASE("nothing stands there") { w.place = 8; }
+  SUBCASE("something of the page isn't known to us") { w.left_out = {999}; }
+  SUBCASE("it brings nothing") { w.price = 0; }
+  SUBCASE("its number stands there twice") { w.numbers[3] = w.numbers[2]; }
+  CHECK_FALSE(t.taps.want(w, t.shop.runes, t.now));
+  CHECK_FALSE(t.taps.wants_list());
+}
+
+TEST_CASE("a sale, tapped: on the wrong one of the two pages nothing is pressed") {
+  for (const bool sells : {true, false}) {
+    CAPTURE(sells);
+    Till t = sells ? sack() : Till{};
+    t.shown();
+    const GoodWanted w = want(t.shop, 2);
+    t.shop = sells ? shop_of(18) : sack_of({7, 3, 2});
+    REQUIRE(t.taps.want(w, t.shop.runes, t.now));
+    const auto end = t.run();
+    REQUIRE(end);
+    CHECK(end->how == GoodsEnd::Unsure);
+    CHECK(t.shop.pressed.empty());
+  }
+}
+
+TEST_CASE("a sale, tapped: with no runes at all, and with some that come from elsewhere on the way") {
+  Till t = sack();
+  t.shop.runes = 0;
+  t.shown();
+  t.each = [](Till& x) { x.shop.runes += x.shop.pressed.size() == 2 && x.shop.under_way == PageTap::None ? 3 : 0; };
+  REQUIRE(t.taps.want(want(t.shop, 12), t.shop.runes, t.now));
+  const auto end = t.run();
+  REQUIRE(end);
+  CHECK(end->how == GoodsEnd::Sold);
+  CHECK(t.shop.runes > t.shop.prices[12]);
+  CHECK(t.shop.sold == 1);
+}
+
+TEST_CASE("a sale, tapped: its time runs from the press that sells, and the list isn't read past the proof") {
+  Till t = sack();
+  t.shown();
+  t.list_ms = 400;
+  std::uint64_t since = 0;
+  t.says = [&](Till& x, PageTap tap) -> std::optional<Tapped> {
+    if (tap == PageTap::Back) CHECK_FALSE(x.taps.wants_list());
+    if (x.shop.chosen.empty() || tap == PageTap::Back) return std::nullopt;
+    if (since == 0) since = x.now;
+    return x.now < since + 1'500 ? std::optional{Tapped::Later} : std::nullopt;  // the OK has to wait
+  };
+  REQUIRE(t.taps.want(want(t.shop, 1), t.shop.runes, t.now));
+  const auto end = t.run();
+  REQUIRE(end);
+  CHECK(end->how == GoodsEnd::Sold);
+  CHECK(t.shop.sold == 1);
+}
+
+TEST_CASE("a sale, tapped: a page in another order is found out on the way, and shuts that page alone") {
+  Till t;
+  t.shown();
+  t.shop = sack_of({7, 3, 2});
+  CHECK_FALSE(t.taps.trusted(true));  // shown on the page for buying, which says nothing of this one
+  t.shown();
+  const GoodWanted w = want(t.shop, 11);
+  std::swap(t.shop.goods[1], t.shop.goods[7]);  // an empty place where we have a thing
+  std::swap(t.shop.goods[5], t.shop.goods[8]);
+  REQUIRE(t.taps.want(w, t.shop.runes, t.now));
+  const auto end = t.run();
+  REQUIRE(end);
+  CHECK(end->how == GoodsEnd::Differs);
+  CHECK(t.shop.chosen.empty());
+  CHECK(t.taps.spoiled(true));
+  CHECK_FALSE(t.taps.spoiled(false));
+  CHECK(t.taps.trusted(false));
+  GoodWanted again = want(sack_of({7, 3, 2}), 1);
+  CHECK_FALSE(t.taps.want(again, t.shop.runes, t.now));
+  again.only_show = true;
+  CHECK_FALSE(t.taps.want(again, t.shop.runes, t.now));
+  CHECK(t.taps.want(want(shop_of(18), 1), t.shop.runes, t.now));
+}
+
+TEST_CASE("a sale, tapped: without the player's list, read with the page up, nothing is chosen") {
+  Till t = sack();
+  t.shown();
+  t.lists = false;
+  REQUIRE(t.taps.want(want(t.shop, 1), t.shop.runes, t.now));
+  SUBCASE("none comes") {}
+  SUBCASE("one comes from before") { t.taps.list(t.shop.carried(), t.now - 1); }
+  const auto end = t.run();
+  REQUIRE(end);
+  CHECK(end->how == GoodsEnd::Late);
+  CHECK(t.shop.chosen.empty());
+}
+
+TEST_CASE("a sale, tapped: the last piece stays") {
+  Till t = sack();
+  t.shown();
+  t.shop.many[1] = 1;
+  REQUIRE(t.taps.want(want(t.shop, 1), t.shop.runes, t.now));
+  const auto end = t.run();
+  REQUIRE(end);
+  CHECK(end->how == GoodsEnd::Changed);
+  CHECK_FALSE(end->chose);
+  CHECK(t.shop.chosen.empty());
+  CHECK_FALSE(t.taps.spoiled(true));
+}
+
+TEST_CASE("a sale, tapped: what else can come of it") {
+  Till t = sack();
+  t.shown();
+  GoodsEnd how = GoodsEnd::Sold;
+  bool shut = false;
+  SUBCASE("the wrong thing went") { t.shop.slips = true, how = GoodsEnd::Wrong, shut = true; }
+  SUBCASE("it brought less") { t.shop.prices[1] -= 5, how = GoodsEnd::Short, shut = true; }
+  SUBCASE("nothing was sold, though runes came from elsewhere") {
+    t.shop.deaf = true;
+    t.each = [](Till& x) { x.shop.runes += x.shop.chosen.empty() ? 0 : 50; };
+    how = GoodsEnd::Nothing;
+  }
+  SUBCASE("sold, and runes came from elsewhere as well") {
+    t.each = [](Till& x) { x.shop.runes += x.shop.sold; };
+  }
+  SUBCASE("the box says more than one") { t.shop.box_says = 3, how = GoodsEnd::Asks; }
+  SUBCASE("the box doesn't say how many") { t.shop.pieces_told = false, how = GoodsEnd::Asks; }
+  SUBCASE("the player has a hand in it, and nothing was sold") {
+    t.shop.box_stays = true;
+    t.each = [](Till& x) { x.hand.turns = !x.shop.chosen.empty(); };
+    how = GoodsEnd::Player;
+  }
+  SUBCASE("the player has a hand in it, and it was sold all the same") {
+    t.shop.box = false;
+    t.each = [](Till& x) { x.hand.turns = !x.shop.chosen.empty(); };
+  }
+  SUBCASE("one list lacks something else, and the next has it") {
+    bool once = false;
+    t.each = [once](Till& x) mutable {
+      if (x.list_begun && !x.shop.chosen.empty() && !once) once = true, x.list.pop_back();
+    };
+  }
+  SUBCASE("a question comes") { t.shop.question = true, how = GoodsEnd::Asks; }
+  SUBCASE("the box stays") { t.shop.box_stays = true, how = GoodsEnd::Nothing; }
+  SUBCASE("the list can't be read any more") {
+    t.each = [](Till& x) { x.lists = x.shop.chosen.empty(); };
+    how = GoodsEnd::Untold;
+  }
+  GoodWanted w = want(t.shop, 1);
+  if (how == GoodsEnd::Short) w.price += 5;
+  REQUIRE(t.taps.want(w, t.shop.runes, t.now));
+  const auto end = t.run();
+  REQUIRE(end);
+  CHECK(to_string(end->how) == to_string(how));
+  CHECK(end->chose);
+  CHECK(t.shop.chosen.size() == 1);
+  CHECK(t.shop.sold <= 1);
+  CHECK(t.taps.spoiled(true) == shut);
+  CHECK(t.taps.spoiled(false) == shut);
+}
+
+// As with a purchase: pages of any shape, and a player, a game and a GraceUI in any mood.
+TEST_CASE("a sale, tapped: whatever comes, one piece of the wanted thing at most") {
+  std::mt19937 dice(20270102);
+  const auto one_in = [&](std::uint32_t n) { return dice() % n == 0; };
+  std::uint32_t sold = 0;
+  for (int round = 0; round < 1'500; ++round) {
+    CAPTURE(round);
+    Till t = sack();
+    t.shown();
+    std::vector<std::uint32_t> sorts(1 + dice() % 5);
+    for (std::uint32_t& n : sorts) n = 1 + dice() % 8;
+    t.shop = sack_of(sorts);
+    const auto n = static_cast<std::uint32_t>(t.shop.goods.size());
+    std::uint32_t at = dice() % n;
+    while (t.shop.goods[at] == 0) at = dice() % n;
+    t.shop.lit = dice() % n;  // on an empty place too
+    t.shop.late_lit = t.shop.was_lit = t.shop.lit;
+    t.shop.torn = one_in(3);
+    t.shop.box = !one_in(4);
+    t.shop.box_says = one_in(10) ? 2 : 1;
+    t.shop.counts_things = one_in(2);
+    t.list_ms = 20 + dice() % 400;
+    const std::uint32_t mood = dice() % 4;
+    t.says = [&, mood](Till&, PageTap) -> std::optional<Tapped> {
+      if (mood == 0) return std::nullopt;
+      if (one_in(3)) return Tapped::Later;
+      if (mood == 2 && one_in(25)) return Tapped::Refused;
+      return std::nullopt;
+    };
+    t.each = [&, mood](Till& x) {
+      x.shop.end = mood == 3 && one_in(60) ? Tapped::Unread : Tapped::Given;
+      x.hand.turns = mood == 1 && one_in(300);
+      if (mood == 1 && one_in(500)) x.stands = false;
+      if (!x.shop.chosen.empty() && one_in(40)) x.shop.runes += 11;
+    };
+    const std::uint32_t had = t.shop.many[at], all = pieces(t.shop);
+    REQUIRE(t.taps.want(want(t.shop, at), t.shop.runes, t.now));
+    const auto end = t.run(40'000);
+    REQUIRE(end);
+    REQUIRE(t.shop.sold <= 1);
+    REQUIRE(t.shop.many[at] + t.shop.sold == had);
+    REQUIRE(pieces(t.shop) + t.shop.sold == all);
+    REQUIRE(t.shop.chosen.size() <= 1);
+    if (end->how == GoodsEnd::Sold) {
+      REQUIRE(t.shop.sold == 1);
+      ++sold;
+    }
+    if (t.shop.sold == 1) REQUIRE(end->chose);
+    REQUIRE_FALSE(t.taps.spoiled(true));
+  }
+  CHECK(sold > 600);
 }

@@ -8,15 +8,20 @@
 // - **Once the good is chosen it is followed to its end**, whatever becomes of our screen: nothing more is pressed then,
 //   and only the runes are looked at, so that the player is told what became of them.
 //
+// - **A sale is proven by the list of what the player carries** (sale.hpp). The good is chosen only once that list was read
+//   anew with the page already up, and the list is asked for again from then on, as often as it comes.
+//
 // Pure: the DLL brings the looks and asks GraceUI. Called by nothing yet: a page of goods takes no tap of ours until the
 // player has allowed it by a switch of its own (GraceUI's G58), and until the game's number of the lit good is known.
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <span>
 #include <vector>
 
 #include "en/shell/goods_pick.hpp"
 #include "en/shell/line_taps.hpp"
+#include "en/shell/sale.hpp"
 
 namespace en::shell {
 
@@ -38,6 +43,10 @@ class GoodsTaps {
   bool want(const GoodWanted& wanted, std::uint32_t runes, std::uint64_t now);
   // A tap is over, as GraceUI told it.
   void over(const LineTaps::Over& o) { news_.push_back(o); }
+  // To sell: whether the player's list is to be read once more (OwnList::again), and each that came, with the time at
+  // which its reading began.
+  [[nodiscard]] bool wants_list() const noexcept;
+  void list(std::span<const Carried> all, std::uint64_t begun_ms);
   // Each wake, with the newest look. `stands`: our screen that it was asked on is still there, and the player at peace.
   [[nodiscard]] std::optional<End> step(const Look& look, LineTaps::Hand hand, bool stands, std::uint64_t now,
                                         const Ask& ask);
@@ -45,16 +54,30 @@ class GoodsTaps {
   void stop() noexcept;
 
   [[nodiscard]] bool busy() const noexcept { return pick_.busy(); }
-  [[nodiscard]] bool spoiled() const noexcept { return pick_.spoiled(); }
-  [[nodiscard]] bool trusted() const noexcept { return pick_.trusted(); }
+  [[nodiscard]] bool spoiled(bool sells = false) const noexcept { return pick_.spoiled(sells); }
+  [[nodiscard]] bool trusted(bool sells = false) const noexcept { return pick_.trusted(sells); }
 
  private:
+  bool prove();
+  void clear() noexcept;
+
   GoodsPick pick_;
   std::uint64_t since_ = 0;
   std::uint64_t ticket_ = 0;  // the tap under way; 0: none
   bool later_ = false;        // the last ask was put off
   bool chose_ = false;        // the good's tap was taken
   std::vector<LineTaps::Over> news_;
+
+  // A sale's: what is sold and for how much; since when its page is up, at least as long as it is asked for; the newest list; and what the player had before
+  // the choice, by which the proof goes.
+  std::optional<proto::WareThing> ware_;
+  std::uint32_t sum_ = 0;
+  std::optional<std::uint64_t> page_ms_;
+  std::vector<Carried> list_, before_;
+  std::uint64_t begun_ms_ = 0;
+  bool fresh_ = false;  // it came since the last wake
+  std::uint32_t runes_ = 0;
+  SaleProof proof_;
 };
 
 }  // namespace en::shell
