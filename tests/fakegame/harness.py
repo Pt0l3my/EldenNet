@@ -21243,7 +21243,10 @@ def job_box(result, d, foes, pictured, folder):
     need(made == [("1", "1", "1")], "the log: made %s" % made, failures)
     read = {name: [s[7] & 0xFFFFFFFF for s in rows if s[5] == 3] for name, rows in stands.items()}
     fields = {"menus.box": [0, 1, 0, 1, 0, 1, 0, 1, 0], "menus.npc_menu": [0, 1, 2], "amount.number": [1, 2, 3, 1, 4, 2, 3, 1],
-              "amount.most": [14] * 4, "amount.least": [1] * 4, "amount.step": [10] * 4}  # (told anew at each of the four openings)
+              "amount.most": [14] * 4, "amount.least": [1] * 4, "amount.step": [10] * 4,  # (told anew at each of the four openings)
+              "goods_cells.count": [18, 18, 8]}  # (and the cells at each opening of the page: 18 to buy, 8 to sell)
+    # (As the box closes, the stand-in empties its number before it takes the box away: one look may fall between the two.)
+    read["amount.number"] = [v for v in read["amount.number"] if v != 0]
     wrong = {k: (read.get(k), v) for k, v in fields.items() if read.get(k) != v}
     need(not wrong, "the box's fields: %s" % wrong, failures)
     need({0, 1} == set(read["kinds_row.lit"]), "the kinds: %s" % read["kinds_row.lit"], failures)
@@ -21278,7 +21281,7 @@ def with_shop_page(job):
             body = body.replace(a, b, 1)
         classes = (
             ("window_goods", "0x18", (("cells", "0x10", "ptr"),)),
-            ("goods_cells", "0x28", (("lit", "0x18", "i32"), ("columns", "0x1C", "i32"), ("rows", "0x20", "i32"))),
+            ("goods_cells", "0x28", (("lit", "0x18", "i32"), ("columns", "0x1C", "i32"), ("rows", "0x20", "i32"), ("count", "0x24", "i32"))),
             ("window_kinds", "0x10", (("row", "0x8", "ptr"),)),
             ("kinds_row", "0x10", (("lit", "0x4", "i32"), ("count", "0x8", "i32"))),
             ("amount_desk", "0x18", (("box", "0x10", "ptr"),)), ("amount_box", "0x8", (("amount", "0x0", "ptr"),)),

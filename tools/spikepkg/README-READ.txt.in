@@ -1,7 +1,7 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-THE BOX THAT ASKS HOW MANY. One job, about 6 minutes. It only reads, and nothing changes for your character: you buy
+THE BOX THAT ASKS HOW MANY. One job, about 7 minutes. It only reads, and nothing changes for your character: you buy
 nothing and sell nothing. Delete the older packages' folders.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
@@ -28,9 +28,9 @@ Which character
 The job
 -------
 
-  about 6 minutes    1-box.cmd       Kale's shop: the box for the arrows, with 1, 2, 3 and 1 in it; the box for the
-                                     throwing daggers; the shop closed and opened, and the box again; then the box on
-                                     the page where you sell
+  about 7 minutes    1-box.cmd       Kale's shop: once through its kinds of things; the box for the arrows, with 1, 2, 3
+                                     and 1 in it; the box for the throwing daggers; the shop closed and opened, and the
+                                     box again; then the box on the page where you sell
 
 
 Before you start
@@ -160,7 +160,8 @@ What the job is after
   a box is up. The program begins there, copies what they lead to at each of the four presses, keeps the numbers that
   read 1, 2, 3 and 1, and follows them: through the box closed and opened anew with another good, the shop closed and
   opened, and the page where you sell. In package 78 such a number was found by a way that held for one visit alone.
-  A SIDE QUESTION: how the page goes to the next kind and back, which is the first row with the shop open.
+  A SIDE QUESTION: which kinds of things the page for buying has, and how many of his goods stand under each. That is
+  the walk through the row of small pictures, and EldenNet needs it to find a good there.
 
 
 What it reads, and what goes into the files

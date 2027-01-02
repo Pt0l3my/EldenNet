@@ -13,7 +13,7 @@ what = "the number in the box that asks how many"
 
 [seek]
 fields = ["menus.open_kinds", "menus.npc_menu", "menus.box", "window.kind", "goods_cells.lit", "kinds_row.lit",
-          "amount.number", "amount.most", "amount.least", "amount.step"]
+          "amount.number", "amount.most", "amount.least", "amount.step", "goods_cells.count"]
 
 [[seek.marker]]
 from = 3
@@ -27,13 +27,14 @@ span = 0x1000
 
 [[step]]
 do = "Travel to the Church of Elleh, to Merchant Kale"
-detail = "ABOUT 6 MINUTES, no fight, and nothing is bought or sold. Any character with 200 RUNES OR MORE and THREE OR MORE of some cheap thing. WHERE: the grace Church of Elleh, in Limgrave, by the MAP. WHO: Merchant Kale, by his fire with his donkey beside him. Go to where the game offers to talk, and don't talk yet. FROM NOW ON DON'T TOUCH THE MOUSE: use the keys. Then press Pause."
+detail = "ABOUT 7 MINUTES, no fight, and nothing is bought or sold. Any character with 200 RUNES OR MORE and THREE OR MORE of some cheap thing. WHERE: the grace Church of Elleh, in Limgrave, by the MAP. WHO: Merchant Kale, by his fire with his donkey beside him. Go to where the game offers to talk, and don't talk yet. FROM NOW ON DON'T TOUCH THE MOUSE: use the keys. Then press Pause."
 button = "I stand before Kale"
 expect = ["looks"]
 
 [[step]]
-do = "Open his shop, and go one KIND on and back"
-detail = "Talk to him, and choose the line for buying. At the top of the page stands a row of small pictures, with a key shown at each end. Press the one at the RIGHT end once, count to three, then the one at the LEFT end once, and count to three. Choose nothing. Hands off, and press Pause."
+# (Quarry's question: which kinds the page for buying has, and how many cells with each. Rounds 73 and 75 saw the first alone.)
+do = "Open his shop, and go through all its KINDS"
+detail = "Talk to him, and choose the line for buying. At the top of the page stands a row of small pictures, with a key shown at each end. Press the one at the RIGHT end again and again, and count to two after each press, until the first picture is lit again. If it stops at the last one, go back with the other key. Choose nothing. Hands off, and press Pause."
 button = "The first kind is shown again"
 expect = ["field:6"]
 
