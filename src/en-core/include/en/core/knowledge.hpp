@@ -40,6 +40,7 @@
 #include <utility>
 #include <vector>
 
+#include "en/core/address.hpp"
 #include "en/core/content.hpp"
 #include "en/core/name_asked.hpp"
 #include "en/core/spelling.hpp"
@@ -334,6 +335,7 @@ struct KnowledgePersona {
     }
     bool dead = false;  // inherited: `state = "senseless"`, so nobody meets it any more (Lore's B167)
   };
+  CalledBy called;  // its names (Persona::names), for what is said to it
   std::vector<StageInfo> stages;
   std::vector<std::string> home;
   struct TieInfo {
@@ -867,6 +869,8 @@ class Knowledge {
   // The names of knowledge/aliases.toml and the words that are none (spelling.hpp), for a line typed in a hurry.
   [[nodiscard]] const NameSpelling& spelling() const noexcept { return spelling_; }
   [[nodiscard]] const WordsHeld& words_held() const noexcept { return held_; }
+  // A line said to `subject`, without what is only said to them (address.hpp): "Kalé, what do you sell, friend?".
+  [[nodiscard]] std::string said_to(std::size_t subject, std::string_view line) const;
   // `leave`: the words that are never read as another, those of the names of everybody near and of the player.
   [[nodiscard]] LineRead line_read(std::string_view line, std::span<const std::string> leave = {}) const;
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
