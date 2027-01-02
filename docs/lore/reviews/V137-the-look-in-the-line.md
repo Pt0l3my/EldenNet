@@ -65,3 +65,51 @@ The other eight:
 - **(d) missed:** the line that is turned into something wrong is worded anew or taken out.
 - **`before` as good as `positive` within 4 replies on both models in the second eight:** then the lines change little
   there, and no more rows of two words are written for matters of that kind.
+
+## Result (2027-01-02)
+
+640 replies, on A and D. The marks were written before the key was opened.
+
+| | A, `before` | A, as built | D, `before` | D, as built | Bar |
+|---|---|---|---|---|---|
+| **(a)** people, right, of 80 | 36 | **80** | 43 | **79** | 72, met on both |
+| **(b)** people, wrong, of 80 | 0 | **0** | 5 | **0** | 4, met on both |
+| **(c)** the other eight, right, of 80 | 12 | **71** | 13 | **70** | 60, met on both |
+| **(d)** the other eight, wrong, of 80 | 0 | **0** | 1 | **0** | 4, met on both |
+
+Doubtful: as built one on each model, both in the other eight. No bar hangs on them.
+
+Right, of ten:
+
+| Talk | A, `before` | A, as built | D, `before` | D, as built |
+|---|---|---|---|---|
+| donkey | 0 | 10 | 10 | 10 |
+| beast | 0 | 10 | 0 | 10 |
+| book | 0 | 10 | 0 | 10 |
+| reader | 10 | 10 | 3 | 10 |
+| hand | 0 | 10 | 0 | 10 |
+| missing | 10 | 10 | 10 | 10 |
+| hat | 6 | 10 | 10 | 10 |
+| sword | 10 | 10 | 10 | 9 |
+| gold | 2 | 10 | 3 | 10 |
+| ring | 9 | 9 | 10 | 10 |
+| whole | 0 | 10 | 0 | 10 |
+| fun | 0 | 10 | 0 | 10 |
+| empty | 0 | **3** | 0 | 10 |
+| young | 1 | 10 | 0 | 9 |
+| hate | 0 | 9 | 0 | **2** |
+| peace | 0 | 10 | 0 | 9 |
+
+- **The look has to stand in the line.** The pastor, who never knew the giant with the book in V136, names the smith
+  20 times of 20 now.
+- **Two words near each other are worth having.** In the other eight the lines they find are told, and not turned into
+  something else. So the rule against more such rows doesn't hold, and B257's rows stay.
+- Two talks fall short, each on one model. Asked why nobody lives in all these houses, A tells in seven of ten of the
+  noble houses that keep only a name and a claim, for "houses" finds those too. And D's finger guide mostly teases and
+  tells no reason, which is his way.
+- On D the scholar took "that huge fellow reading a book" twice for himself before, and the noble claimed the donkey
+  three times for his own house. Neither happens now.
+- Counted after the reading, and no bar: of the 80 replies on the swordsman, 27 shorten "hunts Tarnished who kill their
+  own kind" to "hunts his own kind". The person is right, the deed is turned round. V138 tries another wording.
+
+Nothing has to follow by the plan. B258 puts the look into ten more lines on the strength of this.
