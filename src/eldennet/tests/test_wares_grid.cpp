@@ -511,6 +511,42 @@ TEST_CASE("wares: in a tab the goods go by the game's number, where their kind c
   }
 }
 
+TEST_CASE("wares: the player's own things of a kind with no number to sort by go by their own numbers, tab after tab") {
+  std::vector<Wares::Good> goods;
+  const auto have = [&goods](ItemKind kind, WareTab tab, std::uint32_t number, std::uint32_t order = 0) {
+    Wares::Good g;
+    g.at = static_cast<std::uint32_t>(goods.size());  // as the game's list of what they carry has them
+    g.row = 0x9000'0000 + g.at;
+    g.thing = kind;
+    g.tab = tab;
+    g.number = number;
+    if (order != 0) g.order = order;
+    g.many = 1;
+    goods.push_back(g);
+  };
+  have(ItemKind::Ash, WareTab::WarAshes, 30'200);
+  have(ItemKind::Goods, WareTab::Tools, 900, 7);
+  have(ItemKind::Ash, WareTab::WarAshes, 10'100);
+  have(ItemKind::Goods, WareTab::Tools, 901, 3);
+  have(ItemKind::Ash, WareTab::WarAshes, 30'200);  // the same once more
+  have(ItemKind::Goods, WareTab::Tools, 20);       // one with no number, where the others have one
+  have(ItemKind::Ash, WareTab::WarAshes, 20'000);
+  Wares::Kinds ordered{};
+  const auto now = [&] {
+    Wares::put_in_order(goods, ordered);
+    std::vector<std::uint32_t> out;
+    for (const Wares::Good& g : goods) out.push_back(g.at);
+    return out;
+  };
+  using Ats = std::vector<std::uint32_t>;
+  CHECK(now() == Ats{5, 1, 3, 2, 6, 0, 4});
+  ordered[static_cast<std::size_t>(ItemKind::Goods)] = true;
+  CHECK(now() == Ats{3, 1, 5, 2, 6, 0, 4});
+  // A merchant's stand as the shop has them.
+  for (Wares::Good& g : goods) g.many = 0;
+  CHECK(now() == Ats{3, 1, 5, 0, 2, 4, 6});
+}
+
 TEST_CASE("wares: what can't be known isn't told: no flag, no count, no name") {
   Stall s;
   s.answers = false;

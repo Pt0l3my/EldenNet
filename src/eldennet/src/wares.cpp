@@ -369,13 +369,14 @@ void Wares::ordered(const Kinds& kinds) {
 // Kind after kind, whatever shelf each stands on: in the order of the inventory's own tabs (kTabs), which a merchant's page
 // of the game goes by too, arrows before shields and notes last (the first merchant's, seen in play on 2027-01-01). What
 // has no kind stands at the end. In a kind by the game's number, where that can be told to be one to sort by; what has
-// none then stands behind, and all the rest by the shop's rows, or as the player's own were told, whatever order they
-// stood in before.
+// none then stands behind, and all the rest by the shop's rows. Of the player's own things those stand by their own
+// numbers, LIKELY as the game has them: the ashes have 0 in all 81 rows looked at where the others have that number
+// (2027-01-02), and how the game's list of what they carry happens to lie is no order.
 void Wares::put_in_order(std::vector<Good>& goods, const Kinds& ordered) {
   std::ranges::sort(goods, {}, [&](const Good& g) {
     const bool by = g.thing && g.order && ordered[static_cast<std::size_t>(*g.thing)];
     return std::tuple(g.tab ? static_cast<std::size_t>(*g.tab) : kTabs.size(),
-                      by ? *g.order : std::numeric_limits<std::uint32_t>::max(), g.at);
+                      by ? *g.order : std::numeric_limits<std::uint32_t>::max(), g.many != 0 ? g.number : 0u, g.at);
   });
 }
 

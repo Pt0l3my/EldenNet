@@ -110,6 +110,7 @@ void PageCheck::over() {
   now_.count_ours = static_cast<std::uint32_t>(std::popcount(count_ours_));
   now_.orders = static_cast<std::uint32_t>(std::popcount(orders_));
   now_.orders_ours = static_cast<std::uint32_t>(std::popcount(orders_ours_));
+  now_.other = orders_ & ~orders_ours_;
   now_.kinds = static_cast<std::uint32_t>(std::popcount(kinds_));
   now_.kinds_ours = static_cast<std::uint32_t>(std::popcount(kinds_ours_));
   for (const Apart& a : std::exchange(apart_, {})) {

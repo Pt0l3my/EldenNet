@@ -69,6 +69,7 @@ class PageCheck {
     // Of the pages in `orders`: things there that we haven't got, ours that it hasn't got, and how often one of the rest
     // stands behind another that comes after it in our order.
     std::uint32_t lacks = 0, extra = 0, turned = 0;
+    std::uint32_t other = 0;       // which of them weren't ours: a bit for each tab
     std::uint32_t kinds = 0;       // a merchant's other kinds whose whole list was told
     std::uint32_t kinds_ours = 0;  // and of them those with just our goods of the tab before that number, in our order
 

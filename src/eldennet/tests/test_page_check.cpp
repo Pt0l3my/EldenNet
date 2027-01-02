@@ -355,6 +355,7 @@ TEST_CASE("page check: where a page isn't ours the line says what is between the
     const Note n = p.closed().value_or(Note{});
     CHECK(n.orders == 1);
     CHECK((n.orders_ours == 1) == (Apart{n.lacks, n.extra, n.turned} == Apart{0, 0, 0}));
+    CHECK(n.other == (n.orders_ours == 1 ? 0u : 1u));
     return Apart{n.lacks, n.extra, n.turned};
   };
   look({500, 501, 502, 503, 504, 505});

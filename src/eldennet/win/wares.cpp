@@ -81,7 +81,7 @@ void write(const en::shell::PageCheck::Note& n) {
       .num("looks", n.looks).num("untold", n.untold).num("cells", n.cells).num("things", n.things)
       .num("counted", n.counted).num("count_ours", n.count_ours).num("orders", n.orders)
       .num("orders_ours", n.orders_ours);
-  if (n.orders != n.orders_ours) l.num("lacks", n.lacks).num("extra", n.extra).num("turned", n.turned);
+  if (n.other != 0) l.num("lacks", n.lacks).num("extra", n.extra).num("turned", n.turned).num("other", n.other);
   l.num("lit", n.lit).num("ours", n.ours);
   // Only a merchant's are held against their places one by one: a 0 for the player's own said that none was right.
   if (n.side == Side::Buy) l.num("in_order", n.in_order).num("kinds", n.kinds).num("kinds_ours", n.kinds_ours);

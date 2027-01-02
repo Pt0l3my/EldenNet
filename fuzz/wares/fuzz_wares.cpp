@@ -358,10 +358,10 @@ class Shop {
   static char shade(std::uint32_t icon) { return static_cast<char>(icon * 31 % 251 + 1); }
 
   // Where a good stands: its tab, its number where its kind goes by that, and its row.
-  [[nodiscard]] std::array<std::uint32_t, 3> place(const Wares::Good& g) const {
+  [[nodiscard]] std::array<std::uint32_t, 4> place(const Wares::Good& g) const {
     const bool by = g.thing && g.order && ordered_[static_cast<std::size_t>(*g.thing)];
     return {static_cast<std::uint32_t>(g.tab ? static_cast<std::size_t>(*g.tab) : proto::kWareTabs.size()),
-            by ? *g.order : ~0u, g.at};
+            by ? *g.order : ~0u, g.many != 0 ? g.number : 0u, g.at};
   }
   std::uint32_t ref(In& in) { return in.byte() % 8 == 0 ? in.byte() : asked_ ? asked_->ref : 0; }
 
