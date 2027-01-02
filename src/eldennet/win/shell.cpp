@@ -851,7 +851,10 @@ DWORD core_loop(void* param) noexcept {
       const bool camera_up = cs.snapshots > 0 && latest->health.of(en::proto::Group::Camera).state ==
                                                      en::proto::GroupState::Ok;
       for (int round = 0; round < 4; ++round) {
-        for (en::proto::UiEvent& e : ui_in) step(en::core::CoreInput{std::move(e)}, now);
+        for (en::proto::UiEvent& e : ui_in) {
+          if (const auto* const buy = std::get_if<en::proto::UiEvent::Buy>(&e.event)) wares_pressed(buy->ware);
+          step(en::core::CoreInput{std::move(e)}, now);
+        }
         ui_in = overlay_show(s, ui_model, now, have_render ? render.get() : nullptr, camera_up);
         if (ui_in.empty()) break;
       }

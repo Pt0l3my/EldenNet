@@ -379,6 +379,10 @@ void wares_turn(std::string_view tab) noexcept {
   });
 }
 
+void wares_pressed(std::uint32_t ware) noexcept {
+  if (g_wares != nullptr) g_wares->pressed(ware);
+}
+
 std::optional<en::shell::GoodsDeal::What> ware_of(const en::core::BuyGood& good) noexcept {
   if (g_for_sale == nullptr) return std::nullopt;
   const auto& are = good.selling ? g_for_sale->own_are : g_for_sale->are;

@@ -209,7 +209,7 @@ void Wares::show(bool shown, std::uint64_t now_ms) {
     n.turns = turns_;
     n.ms = static_cast<std::uint32_t>(now_ms - shown_ms_);
     notes_.push_back(n);
-    left_ = Left{own_, first_, tab_, now_ms};
+    left_ = Left{own_, first_, tab_, pressed_ ? pressed_ : marked_, now_ms};
     forget_shown();
     return;
   }
@@ -218,6 +218,8 @@ void Wares::show(bool shown, std::uint64_t now_ms) {
   const auto left = std::exchange(left_, std::nullopt);
   const bool again = left && left->own == own_ && (own_ || left->first == first_) && now_ms - left->ms < kWaresBackMs;
   back_ = again ? left->tab : std::string();
+  marked_ = again ? left->row : std::nullopt;
+  pressed_.reset();
   tab_ = back_.empty() ? std::string(kAll) : back_;
   if (!own_ && !back_.empty()) {  // the last of that kind may have been the one that was bought
     const std::vector<Page> there = pages();
@@ -510,6 +512,7 @@ void Wares::turn(std::string_view tab) {
   if (!there) return;
   tab_ = std::string(tab);
   back_.clear();
+  marked_.reset();
   ++turns_;
   body_new_ = body_now_ = true;
   sheet_wait_ms_ = kWaresSheetMs;
@@ -690,6 +693,7 @@ void Wares::make_body() {
       row["value"] = figure(static_cast<std::uint32_t>(g->price));
       if (!own_ && runes_ && static_cast<std::uint32_t>(g->price) > *runes_) row["dear"] = true;
     }
+    if (marked_ == g->row) row["marked"] = true;
     if (g->many > 1) row["value_note"] = std::to_string(g->many);
     if (g->left) row["value_note"] = std::to_string(*g->left);
     if (g->tab) row["kind"] = kTabs[static_cast<std::size_t>(*g->tab)].one;

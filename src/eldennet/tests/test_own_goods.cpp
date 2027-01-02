@@ -907,8 +907,20 @@ TEST_CASE("own goods: shown again soon, as after a sale, they come back on the s
     s.run(ms);
     s.answers = true;
   };
+  // What is marked, by its words: GraceUI's light waits there.
+  const auto lit = [&s] {
+    std::string out;
+    for (const json& r : s.last().at("rows")) {
+      if (r.contains("marked")) out += r.at("label").get<std::string>() + ";";
+    }
+    return out;
+  };
   s.w.turn(roots);
   s.run(300);
+  CHECK(lit().empty());
+  for (const Wares::Good& g : s.w.goods()) {
+    if (g.name == "Root 39") s.w.pressed(g.row);
+  }
   away(20'000);
   s.all.back().many = 2;
   s.open();
@@ -917,14 +929,22 @@ TEST_CASE("own goods: shown again soon, as after a sale, they come back on the s
   s.run(3'000);
   CHECK(s.last().at("tab") == roots);
   CHECK(s.last().at("rows").size() == 40);
+  CHECK(lit() == "Root 39;");
   // Once more, with no turn between; and then another kind, for the player's own turn counts.
   away(20'000);
   s.open();
   s.run(3'000);
   CHECK(s.last().at("tab") == roots);
+  CHECK(lit() == "Root 39;");
   s.w.turn("weapons_2");
   s.run(300);
   CHECK(s.last().at("tab") == "weapons_2");
+  CHECK(lit().empty());
+  s.w.turn(roots);  // the player has looked elsewhere since
+  s.run(300);
+  CHECK(lit().empty());
+  s.w.turn("weapons_2");
+  s.run(300);
   away(20'000);
   s.open();
   s.run(3'000);

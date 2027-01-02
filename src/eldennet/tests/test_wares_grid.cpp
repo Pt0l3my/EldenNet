@@ -299,15 +299,32 @@ TEST_CASE("wares: shown again soon, as after a purchase, the same shop comes bac
     s.w.show(true, s.now);
     s.step();
   };
+  // What is marked: GraceUI's light waits there.
+  const auto lit = [&s] {
+    std::vector<std::string> out;
+    for (const json& r : s.last().at("rows")) {
+      if (r.contains("marked")) out.push_back(r.at("id"));
+    }
+    return out;
+  };
+  using Ids = std::vector<std::string>;
   s.w.turn("arrows");
   s.step();
+  s.w.pressed(102);
   away(20'000);
   CHECK(s.last().at("tab") == "arrows");
-  CHECK(ids(s.last().at("rows")) == std::vector<std::string>{"g102"});
+  CHECK(ids(s.last().at("rows")) == Ids{"g102"});
+  CHECK(lit() == Ids{"g102"});
   away(20'000);  // and once more, with no turn between
   CHECK(s.last().at("tab") == "arrows");
+  CHECK(lit() == Ids{"g102"});
   away(kWaresBackMs);
   CHECK(s.last().at("tab") == "all");
+  CHECK(lit().empty());
+  // One bought with all goods open; and after the player's own turn nothing is marked any more.
+  s.w.pressed(101);
+  away(20'000);
+  CHECK(lit() == Ids{"g101"});
   // The last of its kind was bought.
   s.w.turn("arrows");
   s.things[1].offered = false;

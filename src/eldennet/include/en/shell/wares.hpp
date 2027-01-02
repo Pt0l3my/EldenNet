@@ -173,6 +173,7 @@ class Wares {
   [[nodiscard]] std::optional<std::string> body() { return std::exchange(body_, std::nullopt); }
   // The good of a row that the player chose.
   [[nodiscard]] const Good* chosen(std::string_view id) const;
+  void pressed(std::uint32_t row) noexcept { pressed_ = row; }  // "Buy" or "Sell" on it
   [[nodiscard]] const std::vector<Good>& goods() const noexcept { return goods_; }
   [[nodiscard]] std::vector<Note> notes() { return std::exchange(notes_, {}); }
 
@@ -228,15 +229,18 @@ class Wares {
   std::optional<std::uint32_t> runes_;
   std::string tab_{kAll};
   std::uint32_t turns_ = 0;       // of the tab, since it is shown
-  // The kind that was open as the goods went, and the one that they come back on until the player turns to another.
+  // The kind that was open as the goods went, and the one that they come back on until the player turns to another. And
+  // the good that was pressed: once they are back it is marked, so that GraceUI's light waits there.
   struct Left {
     bool own = false;
     std::uint32_t first = 0;
     std::string tab;
+    std::optional<std::uint32_t> row;
     std::uint64_t ms = 0;
   };
   std::optional<Left> left_;
   std::string back_;  // empty: none
+  std::optional<std::uint32_t> pressed_, marked_;
 
   std::uint32_t ref_ = 0;
   Asked asked_ = Asked::Nothing;

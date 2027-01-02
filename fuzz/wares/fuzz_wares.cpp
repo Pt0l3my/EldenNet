@@ -261,7 +261,13 @@ class Shop {
         }
         break;
       }
-      default: now_ += in.byte() * 40; break;
+      default: {
+        const std::uint32_t much = in.byte();
+        now_ += much * 40;
+        if (much % 8 != 7 || w_.goods().empty()) break;
+        pressed_ = w_.goods()[much % w_.goods().size()].row;  // "Buy" or "Sell" on one of them
+        w_.pressed(*pressed_);
+      }
     }
   }
 
@@ -516,6 +522,7 @@ class Shop {
     }
     if (std::ranges::find(ids, at.at("tab").get<std::string>()) == ids.end()) fail("a tab that isn't there");
     ids.clear();
+    std::uint32_t marked = 0;
     for (const auto& one : at.at("rows")) {
       id(one);
       text_of(one, "label", 200, true);
@@ -527,6 +534,9 @@ class Shop {
       const Wares::Good* const good = w_.chosen(one.at("id").get<std::string>());
       if (good == nullptr) fail("a row that is no good");
       its_own(one, *good);
+      if (!one.contains("marked")) continue;
+      if (++marked > 1) fail("the light waits on two");
+      if (good->row != pressed_) fail("the light waits on a good that the player didn't press last");
     }
   }
 
@@ -542,6 +552,7 @@ class Shop {
   std::uint32_t first_ = 0, last_ = 0;
   std::uint64_t now_ = 1'000;
   std::uint32_t row_ = 0;
+  std::optional<std::uint32_t> pressed_;
   std::vector<Wares::PictureAsk> drawing_;  // pictures asked for and not answered
   Wares::PictureAsk drawn_{};               // the one answered last
   std::uint64_t wanted_ms_ = 0;             // the player's own goods, since when

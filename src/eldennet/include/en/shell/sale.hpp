@@ -14,7 +14,7 @@
 // - **On the page each sort begins a row of its own** (round 74), and the places left empty at a row's end are places for
 //   the light all the same.
 //
-// Pure: nothing here reads the game or presses a key. Called by nothing yet.
+// Pure: nothing here reads the game or presses a key. goods_deal.hpp goes by it.
 #include <cstdint>
 #include <optional>
 #include <span>
