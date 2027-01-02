@@ -79,7 +79,11 @@ struct BuyNote {  // for the log, in fixed words
 
 class Purchase {
  public:
-  static constexpr Mono kMostMs = 30'000;  // from the press on: GraceUI takes the presses for it as long
+  static constexpr Mono kMostMs = 30'000;  // from the press until the page is being opened: GraceUI takes the presses
+                                           // for it as long
+  // For the shell's answer, from when it is asked: its own bounds are 17.5 s together (goods_pick.hpp). Whatever the
+  // way in took, somebody's greeting for one, is no part of it, or a purchase that is being proved would be given up.
+  static constexpr Mono kAnswerMs = 25'000;
 
   explicit Purchase(bool selling = false) noexcept : selling_(selling) {}
 
@@ -108,7 +112,7 @@ class Purchase {
     BuyGood good;
     Mono since = 0;
     bool in = false;     // the shop's page is being opened
-    bool asked = false;  // the shell was asked
+    std::optional<Mono> asked = {};  // when the shell was
   };
   void note(BuyNote::What what, Mono since, Mono now, std::optional<BuyEnd> end = {});
   void ended(BuyEnd end, Mono now);

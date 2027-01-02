@@ -71,6 +71,11 @@ class WayIn {
 
   // The player wants it. While another is on its way, that one stays.
   void want(Wish wish, Mono now);
+  // Whether one to another entry is under way already, which `want` leaves as it is: what is asked for now isn't what
+  // stands at its end.
+  [[nodiscard]] bool elsewhere(proto::ChrHandle body, std::int64_t entry) const noexcept {
+    return at_ && at_->asked && (at_->wish.body != body || at_->wish.entry != entry);
+  }
   void opened(proto::ChrHandle body, TalkEnd end);
   // What the question's box made of it: the line is being chosen, or their list hasn't got it.
   void met(bool chosen, Mono now);

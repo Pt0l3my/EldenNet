@@ -2077,8 +2077,13 @@ bool Core::way_asked(const proto::UiEvent& e, Mono now) {
     if (at && rows_->rows[*at].leads == TalkRow::Leads::Other) row = &rows_->rows[*at];
   }
   if (row == nullptr) return buy != nullptr;
+  // One way at a time. A purchase belongs to its own: at the end of another it would be made on another page.
+  if (way_.elsewhere(rows_->body, row->entry)) return true;
   const bool sell = row->leads == TalkRow::Leads::Sell;
-  if (buy != nullptr && (sell || row->leads == TalkRow::Leads::Shop) && behaviour_.features.buy_here) {
+  if (buy == nullptr) {  // the wish takes the place of one that still waits for the offer
+    purchase_.led(false);
+    sale_.led(false);
+  } else if ((sell || row->leads == TalkRow::Leads::Shop) && behaviour_.features.buy_here) {
     const std::uint32_t runes = last_ && last_->player ? last_->player->runes_held : 0;
     // One thing at a time, whichever of the two it is.
     if ((sell ? purchase_ : sale_).busy() || !(sell ? sale_ : purchase_).want(rows_->body, buy->ware, runes, now)) {
