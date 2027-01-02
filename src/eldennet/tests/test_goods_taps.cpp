@@ -453,7 +453,6 @@ TEST_CASE("a sale, tapped: what else can come of it") {
   CHECK(t.taps.spoiled(false) == shut);
 }
 
-// As with a purchase: pages of any shape, and a player, a game and a GraceUI in any mood.
 TEST_CASE("a sale, tapped: from an empty place the number comes late as well, and that is no other order") {
   // Three of one sort, two empty places, then six of another: across to an empty place, and down to the thing.
   for (const std::uint32_t late : {0u, 1u, 3u, 9u}) {  // a look each 100 ms
@@ -488,6 +487,7 @@ TEST_CASE("a sale, tapped: the wrong thing went, and the player's hand came afte
   CHECK(t.taps.spoiled(true));
 }
 
+// As with a purchase: pages of any shape, and a player, a game and a GraceUI in any mood.
 TEST_CASE("a sale, tapped: whatever comes, one piece of the wanted thing at most") {
   std::mt19937 dice(20270102);
   const auto one_in = [&](std::uint32_t n) { return dice() % n == 0; };
