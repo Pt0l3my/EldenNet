@@ -49,6 +49,7 @@ enum class BuyEnd : std::uint8_t {
   Bought,   // the runes have fallen by its price; or sold: the player has one piece fewer of it, and its sum more
   Shown,    // the first of a start: the light went to it and back, and nothing was chosen
   Gone,     // the page closed before the choice
+  Slow,     // their talk took too long, and the shell was never asked
   Unsure,   // the right thing wasn't surely lit: nothing was chosen
   Differs,  // the game's number for what is lit isn't ours: nothing was chosen
   Player,   // the player pressed something
@@ -79,8 +80,9 @@ struct BuyNote {  // for the log, in fixed words
 
 class Purchase {
  public:
-  static constexpr Mono kMostMs = 30'000;  // from the press until the page is being opened: GraceUI takes the presses
-                                           // for it as long
+  // From the press until the page is being opened. GraceUI takes presses on goods for thirty seconds after the player's
+  // own, and what is pressed there takes some of them: begun later it would stop halfway, with the game's box open.
+  static constexpr Mono kMostMs = 20'000;
   // For the shell's answer, from when it is asked: its own bounds are 17.5 s together (goods_pick.hpp). Whatever the
   // way in took, somebody's greeting for one, is no part of it, or a purchase that is being proved would be given up.
   static constexpr Mono kAnswerMs = 25'000;

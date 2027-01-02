@@ -15,8 +15,9 @@ using Note = BuyNote::What;
 namespace {
 
 constexpr proto::ChrHandle kSmith{0x77};
-constexpr std::array kEnds{BuyEnd::Bought, BuyEnd::Shown,   BuyEnd::Gone,   BuyEnd::Unsure, BuyEnd::Differs, BuyEnd::Player,
-                           BuyEnd::Refused, BuyEnd::Asks, BuyEnd::Nothing, BuyEnd::Untold, BuyEnd::Wrong};
+constexpr std::array kEnds{BuyEnd::Bought,  BuyEnd::Shown,  BuyEnd::Gone,    BuyEnd::Slow, BuyEnd::Unsure,
+                           BuyEnd::Differs, BuyEnd::Player, BuyEnd::Refused, BuyEnd::Asks, BuyEnd::Nothing,
+                           BuyEnd::Untold,  BuyEnd::Wrong};
 
 struct Counter {
   Purchase p;
@@ -112,7 +113,11 @@ TEST_CASE("a purchase: no answer is never taken for a no") {
   CHECK(c.want(7));
   c.step(Purchase::kMostMs);
   REQUIRE(c.said.size() == 2);
-  CHECK(c.said[1].find("before anything was bought") != std::string::npos);
+  CHECK(c.said[1].find("their talk took too long") != std::string::npos);
+  CHECK_FALSE(c.p.busy());
+  c.p.led(true);  // the shop opens after all: it is the player's own then
+  c.step();
+  CHECK(c.asked.size() == 1);
 }
 
 TEST_CASE("a sale: what isn't told is the player's to sell, and the runes held are no matter") {
@@ -166,6 +171,7 @@ TEST_CASE("a purchase or a sale: every end has its words, and two of them shut i
     // "Nothing was bought" is said only where nothing was chosen, or where the runes, or the things, say so.
     const bool nothing = c.said[0].find(selling ? "othing was sold" : "othing was bought") != std::string::npos;
     CHECK(c.said[0].find(selling ? "bought" : "sold") == std::string::npos);
-    CHECK(nothing == (end == BuyEnd::Unsure || end == BuyEnd::Differs || end == BuyEnd::Refused || end == BuyEnd::Nothing));
+    CHECK(nothing == (end == BuyEnd::Slow || end == BuyEnd::Unsure || end == BuyEnd::Differs || end == BuyEnd::Refused ||
+                      end == BuyEnd::Nothing));
   }
 }
