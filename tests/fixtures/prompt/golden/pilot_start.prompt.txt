@@ -53,4 +53,4 @@ Just said to you:
 The Tarnished: "Good evening. What do you sell here?"
 
 Your turn:
-First write one line: "Recall:" and the few words above that answer this, or "Recall: nothing". Then, on a new line, give only the spoken words. Answer as Kalé, in his own voice, in at most 35 words. Begin with the matter itself.
+First write one line: "Recall:" and the few words above that answer this, or "Recall: nothing". Then, on a new line, give only the spoken words. Answer as Kalé, in his own voice, in at most 60 words. Begin with the matter itself.

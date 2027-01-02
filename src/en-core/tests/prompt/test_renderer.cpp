@@ -113,7 +113,7 @@ TEST_CASE("the blocks render who the persona is first, merged by role, a breakpo
   // The owner, 2026-12-25: the prompt opens with who the persona is, by name; the frame everyone shares comes after.
   CHECK(sys.parts[0].text ==
         "You are Ysolde of the Weir.\n\nWants: dry boots; a quiet ferry\n\nRegister colloquial.\n\n"
-        "An invented frame.\n\nAt most 30 words.");
+        "An invented frame.\n\nAt most 60 words.");
   CHECK(sys.parts[0].cache_break);
   CHECK(sys.parts[1].text == "\n\nRoad: Mending the weir's nets.");
   CHECK(sys.parts[1].cache_break);
@@ -455,7 +455,7 @@ TEST_CASE("the data: every name present, the record's types checked, defaults, n
   CHECK((*d)["persona"]["seeks"] == json::array({"dry boots", "a quiet ferry"}));
   CHECK((*d)["stage"]["mood"] == "watchful");  // a phrase loses its full stop
   CHECK((*d)["possessive"] == "her");
-  CHECK((*d)["words_max"] == 30);
+  CHECK((*d)["words_max"] == 60);  // as shipped, where nobody says it (O289); the record's own number isn't read
   CHECK((*d)["reminder"] == "");
   CHECK((*d)["scene"]["nearby"] == json::array());
 

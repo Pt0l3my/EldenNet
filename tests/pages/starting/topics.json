@@ -160,7 +160,7 @@
       },
       {
         "about": "A profile for somebody you have met",
-        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they learn later · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also",
+        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they learn later · What they like to talk about · A limit of their own, and longest reply · Then talk with them · What often goes wrong · Good manners · See also",
         "id": "writing-character",
         "title": "Writing your own character"
       },
@@ -1076,7 +1076,7 @@
             "value": "Read"
           },
           {
-            "label": "All 110",
+            "label": "All 111",
             "value": "As shipped"
           }
         ],

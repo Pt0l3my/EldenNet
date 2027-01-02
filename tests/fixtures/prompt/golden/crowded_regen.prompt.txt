@@ -67,4 +67,4 @@ The Tarnished: "Are you hurt?"
 The Tarnished: "Let me see that arm."
 
 Your turn:
-First write one line: "Recall:" and the few words above that answer this, or "Recall: nothing". Then, on a new line, give only the spoken words. Answer as Ysolde of the Weir, in her own voice, in at most 35 words. "tide waits for no one" has had its turn; say the rest in other words. Your part is talk alone; speak of what you think and feel.
+First write one line: "Recall:" and the few words above that answer this, or "Recall: nothing". Then, on a new line, give only the spoken words. Answer as Ysolde of the Weir, in her own voice, in at most 60 words. "tide waits for no one" has had its turn; say the rest in other words. Your part is talk alone; speak of what you think and feel.

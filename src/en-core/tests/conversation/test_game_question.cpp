@@ -505,7 +505,9 @@ TEST_CASE("the game's question: Escape leaves the window to the player; a box th
   f.run(3 * kSilence);
   CHECK(f.opened == 1);
   CHECK(f.tasks.empty());
-  f.box.known(list());  // the next one opens again
+  GameQuestion next = ford();
+  next.id = 8;
+  f.box.known(next);  // the next one opens again
   f.step();
   CHECK(f.opened == 2);
   f.closes(proto::CloseReason::Refused);

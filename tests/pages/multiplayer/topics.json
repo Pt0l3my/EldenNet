@@ -277,7 +277,7 @@
       },
       {
         "about": "A profile for somebody you have met",
-        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they learn later · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also",
+        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they learn later · What they like to talk about · A limit of their own, and longest reply · Then talk with them · What often goes wrong · Good manners · See also",
         "id": "writing-character",
         "title": "Writing your own character"
       },
@@ -1803,14 +1803,22 @@
         ]
       },
       {
-        "help": "The most words a reply of theirs may have. Left unset, 40.",
+        "help": "Off, their longest reply is everybody's, now 60 words (Behaviour › Conversation). On, it is the number below.",
+        "id": "own_limit",
+        "kind": "switch",
+        "label": "A limit of their own",
+        "value": false
+      },
+      {
+        "help": "The most words a reply of theirs may have. It counts only with the switch above on.",
         "id": "reply_words_max",
         "kind": "number",
         "label": "Longest reply, in words",
-        "max": 60,
+        "max": 80,
         "min": 10,
-        "nullable": true,
-        "value": null
+        "reference": "60 words",
+        "reference_label": "Everybody's",
+        "value": 60
       }
     ],
     "rev": 2,
@@ -1972,14 +1980,22 @@
         "value": null
       },
       {
-        "help": "The most words a reply of theirs may have. Left unset, 40.",
+        "help": "Off, their longest reply is everybody's, now 60 words (Behaviour › Conversation). On, it is the number below.",
+        "id": "own_limit",
+        "kind": "switch",
+        "label": "A limit of their own",
+        "value": false
+      },
+      {
+        "help": "The most words a reply of theirs may have. It counts only with the switch above on.",
         "id": "reply_words_max",
         "kind": "number",
         "label": "Longest reply, in words",
-        "max": 60,
+        "max": 80,
         "min": 10,
-        "nullable": true,
-        "value": null
+        "reference": "60 words",
+        "reference_label": "Everybody's",
+        "value": 60
       }
     ],
     "rev": 0,
@@ -2054,16 +2070,22 @@
         "value": null
       },
       {
-        "help": "The most words a reply of theirs may have.",
+        "help": "Off, their longest reply is everybody's, now 60 words (Behaviour › Conversation). On, it is the number below.",
+        "id": "own_limit",
+        "kind": "switch",
+        "label": "A limit of their own",
+        "value": false
+      },
+      {
+        "help": "The most words a reply of theirs may have. It counts only with the switch above on.",
         "id": "reply_words_max",
         "kind": "number",
         "label": "Longest reply, in words",
-        "max": 60,
+        "max": 80,
         "min": 10,
-        "nullable": true,
-        "reference": "30",
-        "reference_label": "As shipped",
-        "value": null
+        "reference": "60 words",
+        "reference_label": "Everybody's",
+        "value": 60
       }
     ],
     "rev": 0,
@@ -2136,16 +2158,22 @@
         "value": null
       },
       {
-        "help": "The most words a reply of theirs may have.",
+        "help": "Off, their longest reply is everybody's, now 60 words (Behaviour › Conversation). On, it is the number below.",
+        "id": "own_limit",
+        "kind": "switch",
+        "label": "A limit of their own",
+        "value": false
+      },
+      {
+        "help": "The most words a reply of theirs may have. It counts only with the switch above on.",
         "id": "reply_words_max",
         "kind": "number",
         "label": "Longest reply, in words",
-        "max": 60,
+        "max": 80,
         "min": 10,
-        "nullable": true,
-        "reference": "35",
-        "reference_label": "As shipped",
-        "value": null
+        "reference": "60 words",
+        "reference_label": "Everybody's",
+        "value": 60
       }
     ],
     "rev": 0,
@@ -2222,16 +2250,22 @@
         "value": null
       },
       {
-        "help": "The most words a reply of theirs may have.",
+        "help": "Off, their longest reply is everybody's, now 60 words (Behaviour › Conversation). On, it is the number below.",
+        "id": "own_limit",
+        "kind": "switch",
+        "label": "A limit of their own",
+        "value": false
+      },
+      {
+        "help": "The most words a reply of theirs may have. It counts only with the switch above on.",
         "id": "reply_words_max",
         "kind": "number",
         "label": "Longest reply, in words",
-        "max": 60,
+        "max": 80,
         "min": 10,
-        "nullable": true,
-        "reference": "40",
-        "reference_label": "As shipped",
-        "value": null
+        "reference": "60 words",
+        "reference_label": "Everybody's",
+        "value": 60
       }
     ],
     "rev": 3,
@@ -2462,7 +2496,7 @@
             "value": "memory.search_model = \"bigger\""
           },
           {
-            "label": "The other 109",
+            "label": "The other 110",
             "value": "As shipped"
           }
         ],

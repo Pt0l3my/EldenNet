@@ -97,8 +97,9 @@ TEST_CASE("the caps: words to the cap, the crossing sentence within the cap + 10
   CHECK(p->push(sentence(words(20))) == Take::Kept);  // the total may equal the cap
   CHECK(p->push(sentence(words(1))) == Take::Full);
 
-  p = pager.open(PageContext{0});  // 0: the schema's default of 40
-  CHECK(p->push(sentence(words(45))) == Take::Full);
+  p = pager.open(PageContext{0});  // 0: everybody's limit as shipped (O289)
+  CHECK(p->push(sentence(words(60))) == Take::Kept);
+  CHECK(p->push(sentence(words(5))) == Take::Full);
 }
 
 TEST_CASE("the first sentence past the cap + 10 is cut at its last ';', dash or ',' within it, else at the word") {
