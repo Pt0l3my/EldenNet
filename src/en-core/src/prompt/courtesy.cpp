@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "en/core/spelling.hpp"  // plain_letters
+
 namespace en::core {
 
 namespace {
@@ -93,9 +95,10 @@ bool only_courtesy(std::string_view line, std::string_view name) {
        "thanks",    "thank",     "thx",         "ty",       "tysm",     "cheers"});
   // A question asks for something, but "Hello?" doesn't.
   static constexpr auto kCalls = std::to_array<std::string_view>({"hello", "hi", "hey", "hiya", "heya", "yo", "sup"});
+  // Without accents, as players type a name: "hello kale" greets Kalé.
   const auto words_of = [](std::string_view s) {
     std::vector<std::string> out(1);
-    for (const char c : s) {
+    for (const char c : plain_letters(s)) {
       if ((c >= 'a' && c <= 'z') || static_cast<unsigned char>(c) >= 0x80) {
         out.back() += c;
       } else if (c >= 'A' && c <= 'Z') {
