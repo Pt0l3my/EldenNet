@@ -135,6 +135,11 @@ says    = ["by the lake", "on the lake", "in the lake", "near the lake", "in the
 regions = ["liurnia"]
 here    = ["limgrave", "stormhill", "raya_lucaria", "caelid", "mountaintops", "underground", "depths"]
 
+[[land]]
+says    = ["in the clouds", "above the clouds"]
+regions = ["farum_azula"]
+here    = ["underground", "depths"]
+
 # "The tree" is the great golden one, which stands in sight of nearly every road; a wood is trees (B112).
 [[alias]]
 says  = ["the tree", "that tree", "gold tree"]
@@ -1081,6 +1086,11 @@ topic = "great lift"
 [[alias]]
 says  = ["castle in the snow", "castle up in the snow", "fort in the snow"]
 topic = "castle sol"
+
+[[alias]]
+says  = ["castle in the red land", "castle in the red country", "castle in the red wastes",
+         "castle in the rotten land", "castle in the rotting land", "castle under the red sky"]
+topic = "redmane castle"
 
 [[alias]]
 says  = ["bowl on the mountain", "bowl of fire", "fire that never goes out", "fire never goes out", "flame of ruin"]

@@ -208,10 +208,29 @@ bool one_said(const TopicAlias& a, bool stopped, const Held& held) {
   return false;
 }
 
+// Whether what follows "the king" at `after` says that another one is meant than the land's own: "the king of the
+// giants", and not "the king of these lands" (Lore's B248).
+bool of_others(std::span<const std::string> words, std::size_t after) {
+  static constexpr auto kOfWhat = std::to_array<std::string_view>(
+      {"all", "capital", "golden", "kings", "land", "lands", "leyndell", "realm", "world"});
+  static constexpr auto kSmall =
+      std::to_array<std::string_view>({"my", "our", "the", "these", "this", "those", "your"});
+  if (after + 1 >= words.size() || words[after] != "of") return false;
+  std::size_t of = after + 1;
+  while (of + 1 < words.size() && std::find(kSmall.begin(), kSmall.end(), words[of]) != kSmall.end()) ++of;
+  return std::find(kOfWhat.begin(), kOfWhat.end(), words[of]) == kOfWhat.end();
+}
+
 // Whether one of an alias's own words stands in `words`. A phrase with a full stop never does: it wants the end of a
-// sentence, which words alone don't show (Spoken::ends_in).
+// sentence, which words alone don't show (Spoken::ends_in). One that ends in "king" means the land's own.
 bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
-  return one_said(a, false, [&](const std::vector<std::string>& says) { return phrase_in(says, words); });
+  return one_said(a, false, [&](const std::vector<std::string>& says) {
+    if (says.empty() || says.back() != "king") return phrase_in(says, words);
+    for (std::size_t at = 0; at + says.size() <= words.size(); ++at) {
+      if (same_phrase(says, words.subspan(at, says.size())) && !of_others(words, at + says.size())) return true;
+    }
+    return false;
+  });
 }
 
 // How many words at the end of what is said may follow a question and leave it what it was: "Any news today?", "any
@@ -1757,8 +1776,15 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   static constexpr auto kInSight =
       std::to_array<std::string_view>({"ahead", "distance", "here", "nearby", "see", "there", "yonder"});
   bool in_sight = false;  // the line is on what both can see: "that manor up there"
+  // "Is there food?", "there's a village in the snow" and "is the manor still there?" show nothing (B248).
+  static constexpr auto kIsThere =
+      std::to_array<std::string_view>({"are", "arent", "is", "isnt", "still", "was", "wasnt", "were", "werent"});
+  static constexpr auto kThereIs = std::to_array<std::string_view>({"a", "an", "are", "is", "no", "was", "were"});
   for (std::size_t k = 0; k < newest.words.size() && !in_sight; ++k) {
-    const bool is_there = k > 0 && (newest.words[k - 1] == "is" || newest.words[k - 1] == "are");  // "is there food?"
+    const bool is_there =
+        (k > 0 && std::find(kIsThere.begin(), kIsThere.end(), newest.words[k - 1]) != kIsThere.end()) ||
+        (newest.words[k] == "there" && k + 1 < newest.words.size() &&
+         std::find(kThereIs.begin(), kThereIs.end(), newest.words[k + 1]) != kThereIs.end());
     in_sight = !is_there && std::find(kInSight.begin(), kInSight.end(), newest.words[k]) != kInSight.end();
   }
   // "The village in the snow" and "any caves on the plateau" are of the land that looks so, and of none at hand (Lore's
@@ -1964,6 +1990,18 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       for (const std::string& t : u.at_hand) by_land = std::max(by_land, land_term(t).score);
       if (by_land == kPickOlder) of_before += by_land;
       return said(u.topics, none_out) + by_land;
+    }
+    // Where a land is told by its look, a bare word finds nothing of another land's: "the fort in the red land" is no
+    // fort of Limgrave's (B249). What other words stand for it may be its name: "Stormveil", for the castle.
+    if (!told_lands.empty()) {
+      const auto by_name = [](const Spoken& line, const Term& t) {
+        return std::any_of(line.stands.begin(), line.stands.end(),
+                           [&t](const std::vector<std::string>& s) { return same_phrase(s, t.words); });
+      };
+      return said(u.topics, [&](const Term& t) {
+        return t.words.size() == 1 && !spelling_.is_name(t.words.front()) && !by_name(newest, t) &&
+               std::none_of(before.begin(), before.end(), [&](const Spoken& line) { return by_name(line, t); });
+      });
     }
     if (!on_ground) return said(u.topics, none_out);
     if (!in_land(u.subjects)) {
