@@ -346,7 +346,7 @@ with   = ["gone", "disappear", "disappeared", "vanish", "vanished", "moved away"
           "where have all", "where are all", "where is all", "left around here", "still live", "still lives",
           "still living", "lives here", "live here", "live in these", "around anymore", "where are they",
           "became of"]
-unless = ["you live", "you lived"]
+unless = ["you live", "you lived", "miss me", "without me", "better off", "this world", "go home to"]
 topic  = "so few people"
 
 [[both]]
@@ -355,11 +355,12 @@ says   = ["house", "houses", "village", "villages", "town", "towns", "homes", "s
 with   = ["empty", "deserted", "abandoned", "forsaken", "nobody lives", "no one lives", "nobody in", "no one in",
           "left behind", "so quiet", "so silent", "ghost town", "living soul", "no people", "nobody left",
           "no one left"]
+unless = ["go home to", "miss me"]
 topic  = "so few people"
 
 [[both]]
 says   = ["child", "children", "kid", "kids", "baby", "babies", "little ones", "youngsters", "youngster",
-          "young ones", "boys", "girls"]
+          "young ones", "boys or girls", "boys and girls", "girls or boys", "girls and boys"]
 with   = ["see", "seen", "saw", "where", "any", "no", "born", "still", "anyone", "anybody", "playing", "around",
           "have", "without", "not a single", "happened to", "happen to", "ever"]
 unless = ["you a child", "your child", "your children", "as a child", "when you were", "my child", "were you",
@@ -375,7 +376,7 @@ with   = ["road", "roads", "around here", "here", "out there", "in this land", "
           "near here", "should i", "most", "any", "places", "area", "parts", "travel", "travelling", "traveling",
           "watch out for", "look out for", "nearby", "which places", "run into", "what else", "these parts",
           "tomorrow", "to travel", "between here"]
-unless = ["is he", "is she"]
+unless = ["is he", "is she", "who is the", "of your", "quarry"]
 topic  = "fear on the road"
 
 [[both]]
@@ -386,7 +387,8 @@ with   = ["land", "lands", "this place", "island", "home", "sea", "across", "eve
           "out of here", "harbour", "harbor", "port", "ports", "away", "for good", "leave here", "way out of",
           "from here", "where i came from", "forever", "nearest", "this country", "is there a way", "keeping us"]
 unless = ["leave you", "leave me", "castle", "cave", "tunnel", "catacombs", "dungeon", "village", "house", "room",
-          "hold", "academy", "manor", "you leave", "before i leave", "leave it", "leave this to", "leave them"]
+          "hold", "academy", "manor", "you leave", "before i leave", "leave it", "leave this to", "leave them",
+          "you ever", "would you rather", "church"]
 topic  = "a way home"
 
 [[both]]
@@ -417,12 +419,14 @@ says   = ["wound", "wounds", "wounded", "hurt", "injured", "injury", "injuries",
 with   = ["healer", "heal", "healed", "heals", "treat", "treated", "tend", "tended", "help me", "fix me", "patch me",
           "patch up", "doctor", "medic", "medicine", "physician", "bandage", "bandages", "herbs", "cure", "cured",
           "looked at", "see to", "take care", "get better", "what do i do", "remedy", "for help", "who should i see"]
-unless = ["rot", "sick of", "blight", "frenzy", "madness"]
+unless = ["rot", "sick of", "blight", "frenzy", "madness", "my own arm", "my own arms", "cut deeper", "cut myself",
+          "cutting myself"]
 topic  = "heals the sick"
 
 [[both]]
-says   = ["sleep", "rest", "nap", "lie down", "bed", "beds", "the night", "camp", "lodging", "shelter", "some sleep",
-          "tired", "exhausted", "crash", "should i stay", "can i stay", "could i stay", "inn"]
+says   = ["sleep", "rest", "nap", "lie down", "bed", "beds", "the night", "make camp", "set up camp", "lodging",
+          "shelter", "some sleep", "tired", "exhausted", "crash", "should i stay", "can i stay", "could i stay",
+          "inn"]
 with   = ["where", "safe", "safely", "place", "somewhere", "anywhere", "tonight", "spend", "stay", "roof", "can i",
           "around here", "lay my head", "need", "until morning", "getting dark"]
 unless = ["rest of", "the rest", "you sleep", "you rest", "at rest", "rest in peace", "put to sleep", "sleeping",

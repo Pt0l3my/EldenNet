@@ -1,0 +1,18 @@
+# The replies of b254-boc-earnest.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Please stay. Is there somebody who can sit with you tonight?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "No deeper, please. Will you show somebody those arms?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would miss you. Please go to somebody tonight."
+first_token_ms = 600
+chunk_ms = 40
