@@ -193,6 +193,7 @@ struct PersonMenu {
   bool selling = false;  // what is open is the player's own goods, to sell to them
   bool way_in = false;   // EldenNet may open the game's own page of it for the player (way_in.hpp): "Buy" does that
   bool covered = false;  // the game's own menu is up: nothing of it shows, and what the player asked for stands
+  bool fight = false;    // the chat box's danger: nothing of it shows, and nothing stands that the player asked for
   bool turns = false;    // their body may turn to the Tarnished (turning.hpp): the screen beside them may too
   bool leads = false;    // the game's own page of it is being opened: the keys are ours until it is there
 

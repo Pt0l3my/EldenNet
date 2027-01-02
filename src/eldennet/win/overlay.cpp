@@ -145,7 +145,6 @@ static_assert(en::shell::kFloatingSize.lo == en::overlay::floating::kSizeMin &&
               en::shell::kFloatingHeight.lo == en::overlay::floating::kHeightMin &&
               en::shell::kFloatingHeight.hi == en::overlay::floating::kHeightMax);
 static_assert(en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Near)] == "near" &&
-              en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Talk)] == "talk" &&
               en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Key)] == "key" &&
               en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Never)] == "never");
 
@@ -372,7 +371,8 @@ struct SpaceState {
   en::shell::ChatBoxSettings chat;  // the chat box's settings: settings.toml's at the start, the pages' since
   en::shell::FloatingSettings floating;  // Floating Text's, likewise
   std::uint8_t offers_screen = 1;  // when the screen beside somebody shows, likewise (kOffersScreen's index)
-  std::uint32_t offers_size = 100;  // and how large it is
+  std::uint32_t offers_size = 100;  // how large it is
+  bool offers_faces_me = false;     // and whether it always turns to the Tarnished
   en::shell::Settings file;  // settings.toml as last read (the defaults if it was refused), for what changes by hand
   bool file_read = false;    // whether it was ever read without a problem: a refused edit then keeps what it held
 };
@@ -402,6 +402,7 @@ SpaceState& space_state(const Shell& s) {
     g_space->floating = s.settings.floating;
     g_space->offers_screen = s.settings.offers_screen;
     g_space->offers_size = s.settings.offers_size;
+    g_space->offers_faces_me = s.settings.offers_faces_me;
   }
   return *g_space;
 }
@@ -798,6 +799,15 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
       return false;
     }
     st.offers_size = static_cast<std::uint32_t>(e.number);
+    said("now");
+    return true;
+  }
+  if (e.key == en::shell::kOffersFacesKey) {  // ...and whether it turns to the Tarnished wherever they stand
+    if (e.is_text || e.is_number) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    st.offers_faces_me = e.flag;
     said("now");
     return true;
   }
@@ -1270,7 +1280,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       sf->floating(floating_style(space != nullptr ? space->floating : s.settings.floating));  // and Floating Text's
       sf->beside(
           static_cast<en::overlay::beside::When>(space != nullptr ? space->offers_screen : s.settings.offers_screen),
-          space != nullptr ? space->offers_size : s.settings.offers_size);
+          space != nullptr ? space->offers_size : s.settings.offers_size,
+          space != nullptr ? space->offers_faces_me : s.settings.offers_faces_me);
     }
     en::overlay::Overlay::Step step =
         pages ? o.step(view, &space->space, &facts, now) : o.step(view, nullptr, nullptr, now);

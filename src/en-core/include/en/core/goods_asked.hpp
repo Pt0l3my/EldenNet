@@ -24,6 +24,7 @@ enum class GoodsAsked : std::uint8_t { None, Goods, Lessons, Selling };
 // the one that leads to their own goods. None when the line asks for nothing of the kind or nothing is on offer.
 // `plain`: the line without the name of the one it is said to (Knowledge::said_to), read for what it asks; empty, the
 // line itself.
-[[nodiscard]] const TalkRow* goods_row(std::string_view line, std::span<const TalkRow> rows, std::string_view plain = {});
+[[nodiscard]] const TalkRow* goods_row(std::string_view line, std::span<const TalkRow> rows,
+                                       std::string_view plain = {});
 
 }  // namespace en::core

@@ -112,7 +112,8 @@ std::size_t longest_run(std::span<const std::string> sentence, std::span<const s
 
 bool same_line(std::string_view a, std::string_view b, const CalledBy& who) {
   const std::vector<std::string> x = put(without_address(a, who));
-  if (x.size() < kLeastWords || x != put(without_address(b, who)) || asks_for_more(x) || hangs_on_the_last(x)) return false;
+  if (x.size() < kLeastWords || x != put(without_address(b, who))) return false;
+  if (asks_for_more(x) || hangs_on_the_last(x)) return false;
   // "What is that?" may ask of another thing each time; with a word of its own in it, it asks the same.
   const bool points = std::ranges::any_of(x, [](const std::string& w) { return among(kPoints, w); });
   return !points || !stems_of(a).empty();

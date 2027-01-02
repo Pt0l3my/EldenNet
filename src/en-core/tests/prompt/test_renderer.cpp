@@ -869,6 +869,48 @@ TEST_CASE("block 9's last line: what the persona's own list holds, in the game's
         std::string::npos);
 }
 
+// The owner, 2027-01-02: "the merchant still talks about his wares being sold when opening sell menu".
+TEST_CASE("the shipped blocks tell who buys and who sells where goods were opened without a word") {
+  std::map<std::string, std::string> shipped;
+  for (const ContentFile& f : builtin_content()) {
+    if (f.path.rfind("prompts/", 0) == 0) shipped[f.path] = f.text;
+  }
+  const auto prompt = loaded(shipped);
+  const auto text_of = [&](Trade trade, std::vector<std::string> recap, std::vector<Turn> history) {
+    Ctx ctx;
+    ctx.recap = std::move(recap);
+    ctx.history = std::move(history);
+    DialogueContext c = ctx.context();
+    c.trade = trade;
+    const auto report = prompt->report(c);
+    REQUIRE(report);
+    for (const BlockReport& b : report->blocks) CHECK_FALSE((b.block == Block::Recap && b.over_cap));
+    return all_text(report->prompt);
+  };
+  const std::string to_buy = "turns to your wares", to_sell = "turns out their own pack",
+                    recall = "First write one line";
+  const std::string buys = text_of(Trade::Buy, {}, {}), sells = text_of(Trade::Sell, {}, {});
+  CHECK(buys.find(to_buy) != std::string::npos);
+  CHECK(buys.find(to_sell) == std::string::npos);
+  CHECK(sells.find(to_sell) != std::string::npos);
+  CHECK(sells.find("you are the one who looks, and who pays") != std::string::npos);
+  CHECK(sells.find(to_buy) == std::string::npos);
+  for (const std::string& t : {buys, sells}) {
+    CHECK(t.find("Just said to you") == std::string::npos);
+    CHECK(t.find(recall) == std::string::npos);  // no word was said that something above could answer
+  }
+  const std::string both = text_of(Trade::Buy, {"Good morning to you. What is new on the road?"}, {});
+  CHECK(both.find("Just said to you") < both.find(to_buy));
+  CHECK(both.find(recall) != std::string::npos);
+  CHECK(text_of(Trade::None, {"What is new?"}, {}).find("Without a word") == std::string::npos);
+  // And in the turns before: as what they did, never as words of theirs.
+  const std::string after = text_of(
+      Trade::None, {"What is new?"},
+      {Turn{Turn::Who::Tarnished, std::string(kToOwnGoods), Trade::Sell}, Turn{Turn::Who::Persona, "Show me, then."}});
+  CHECK(after.find("The Tarnished turned out their own pack, to sell to you.") != std::string::npos);
+  CHECK(after.find(std::string(kToOwnGoods)) == std::string::npos);
+}
+
 TEST_CASE("the shipped task: a line that asks for a deed adds one sentence before the ask, any other line nothing") {
   std::map<std::string, std::string> shipped;
   for (const ContentFile& f : builtin_content()) {

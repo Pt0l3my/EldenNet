@@ -701,6 +701,8 @@ struct WaresNew {
 // hand as the core last had them for the screens, or none.
 [[nodiscard]] WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en::proto::PersonMenu* person,
                                   std::uint64_t now) noexcept;
+// How long T6 may wait for its next step: 100 ms, and 10 while pictures of theirs are on their way to the screen.
+[[nodiscard]] unsigned long wares_wait() noexcept;
 // And that given to the screen (overlay.cpp), before the model that shows it.
 void overlay_goods(Shell& s, WaresNew news) noexcept;
 

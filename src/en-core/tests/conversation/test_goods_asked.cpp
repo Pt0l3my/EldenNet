@@ -299,11 +299,12 @@ TEST_CASE("goods asked: what is only said to somebody changes nothing") {
     const char* line;
     GoodsAsked asked;
   };
-  for (const Meant m : {Meant{"sell", GoodsAsked::Selling}, Meant{"What do you buy?", GoodsAsked::Selling},
-                        Meant{"Buy my sword", GoodsAsked::Selling}, Meant{"Your wares, please.", GoodsAsked::Goods},
-                        Meant{"Trade?", GoodsAsked::Goods}, Meant{"Don't you sell arrows?", GoodsAsked::Goods},
-                        Meant{"Are you a merchant?", GoodsAsked::Goods}, Meant{"Teach me.", GoodsAsked::Lessons},
-                        Meant{"Where can I sell these?", GoodsAsked::None}, Meant{"Who rules here?", GoodsAsked::None}}) {
+  for (const Meant m :
+       {Meant{"sell", GoodsAsked::Selling}, Meant{"What do you buy?", GoodsAsked::Selling},
+        Meant{"Buy my sword", GoodsAsked::Selling}, Meant{"Your wares, please.", GoodsAsked::Goods},
+        Meant{"Trade?", GoodsAsked::Goods}, Meant{"Don't you sell arrows?", GoodsAsked::Goods},
+        Meant{"Are you a merchant?", GoodsAsked::Goods}, Meant{"Teach me.", GoodsAsked::Lessons},
+        Meant{"Where can I sell these?", GoodsAsked::None}, Meant{"Who rules here?", GoodsAsked::None}}) {
     const std::string line = m.line;
     REQUIRE(goods_asked(line) == m.asked);
     const std::string mark = line.ends_with('?') || line.ends_with('.') ? std::string(1, line.back()) : std::string();
@@ -312,7 +313,8 @@ TEST_CASE("goods asked: what is only said to somebody changes nothing") {
                                "Say, ", "By the way, ", "Thank you, friend. ", "Hey there, friend! "}) {
       CHECK_MESSAGE(goods_asked(before + line) == m.asked, std::string(before), line);
     }
-    for (const char* after : {", friend", " friend", ", my lord", " then", " as well", ", would you", " please", " now"}) {
+    for (const char* after :
+         {", friend", " friend", ", my lord", " then", " as well", ", would you", " please", " now"}) {
       CHECK_MESSAGE(goods_asked(body + after + mark) == m.asked, body, std::string(after));
     }
   }

@@ -1,11 +1,11 @@
-// en_fuzz_turns: what a turn of a talk takes from the knowledge files (Knowledge::knowledge_lines, turn_keys, turn_asked
-// and line_read), over the shipped content: a talk of up to four lines of the Tarnished's, with whoever the input names,
-// at one of the fixtures' states and in any land. The input is the talk, and a byte pair from 0x80 on is one of the
-// content's own phrases, so that a few bytes make "I had a dog and a horse. Any caves in the snow?". A finding, besides
-// an exception and any sanitizer report: a line that isn't open to the speaker, or not with that text; one given twice;
-// more lines than the turn holds, or more titles than the prompt takes; a key given twice, or one the talk is about that
-// isn't among the turn's; a line that loses all its words, or gains one, when what is only said to somebody is left out;
-// or an answer that differs from one time to the next.
+// en_fuzz_turns: what a turn of a talk takes from the knowledge files (Knowledge::knowledge_lines, turn_keys,
+// turn_asked and line_read), over the shipped content: a talk of up to four lines of the Tarnished's, with whoever the
+// input names, at one of the fixtures' states and in any land. The input is the talk, and a byte pair from 0x80 on is
+// one of the content's own phrases, so that a few bytes make "I had a dog and a horse. Any caves in the snow?". A
+// finding, besides an exception and any sanitizer report: a line that isn't open to the speaker, or not with that text;
+// one given twice; more lines than the turn holds, or more titles than the prompt takes; a key given twice, or one the
+// talk is about that isn't among the turn's; a line that loses all its words, or gains one, when what is only said to
+// somebody is left out; or an answer that differs from one time to the next.
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -206,7 +206,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
       if (at++ >= had.size()) fail("a word that the line hasn't, or out of its order");
     }
     const TurnAsked asked = k.turn_asked(who, state.flags, state.view, player.back(), {}, {}, leave);
-    if (again && asked != k.turn_asked(who, state.flags, state.view, player.back(), {}, {}, leave)) fail("asked for other things");
+    if (again && asked != k.turn_asked(who, state.flags, state.view, player.back(), {}, {}, leave))
+      fail("asked for other things");
     if (asked.unknown.size() > kAskedMax || asked.told.size() > kToldMax) fail("more titles than the prompt takes");
     shown = std::move(ids);  // the talk's view of the last turn's ends here
   }

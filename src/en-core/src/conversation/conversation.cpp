@@ -273,7 +273,11 @@ struct Active {
   std::vector<std::string> shown_lines;
   // The entries of the partner's own list that this talk has shown (O285), and those that the Tarnished has chosen: the
   // game's words, which no file of ours takes (kFromTheList stands in the store, the requests' notes name them).
-  std::vector<std::string> titles;
+  struct Title {
+    std::string words;
+    TalkRow::Leads leads = TalkRow::Leads::Unknown;
+  };
+  std::vector<Title> titles;
   std::vector<std::string> titles_said;
   GearSeen gear;  // what the Tarnished had on them, as the partner last saw it
   // Block 7's knowledge units shown in this conversation (proposal 0006 §5: by id, never by text): id, version and
@@ -342,7 +346,7 @@ struct Conversation::Impl {
   std::optional<Mono> quiet_until;
   Toasts toasts;
   std::vector<KeptDraft> drafts;
-  std::vector<std::string> past_titles;  // the last talk's Active::titles
+  std::vector<Active::Title> past_titles;       // the last talk's Active::titles
   std::map<std::string, DeflectionRing> rings;  // each persona's deflections, least recently used first (§8.4)
   std::optional<std::pair<std::string, Mono>> shut_for;  // the persona a Close{Shut} after an end belongs to
 
@@ -844,7 +848,8 @@ struct Conversation::Impl {
     std::string npc_last;
     for (const Turn& turn : conv->turns) {
       if (turn.who == Turn::Who::Tarnished) {
-        player.push_back(turn.text);
+        // To sell to somebody is no question about what they have.
+        player.push_back(turn.trade == Trade::Sell ? std::string() : turn.text);
       } else {
         npc_last = turn.text;
       }
@@ -1133,29 +1138,55 @@ struct Conversation::Impl {
 
   // An entry's words, said as they stand there. They are the game's, and known as such before the line is taken: a talk
   // that begins with them has shown no list yet, and no file of ours takes them (Active::titles).
-  void say_entry(const std::string& words) {
+  void say_entry(const std::string& words, bool leaves) {
     shows_entry(clean_line(words));
-    on_submit({words, conv->persona_id, true});
+    on_submit({words, conv->persona_id, leaves});
   }
 
   // The entries of the partner's list, as a line of them would come in; and whether a line is one, of this talk's or of
   // the last one's: it may come, or go on, as the box moves. Such a line may wait for its turn, but it never becomes a
   // draft: joined with what the player types it would be known no more, and nothing of the player's own goes with it.
   void shows_entry(std::string line) {
-    if (std::find(conv->titles.begin(), conv->titles.end(), line) == conv->titles.end()) {
-      conv->titles.push_back(std::move(line));
+    TalkRow::Leads leads = TalkRow::Leads::Unknown;
+    if (const TalkRows* rows = in->world.rows; rows != nullptr && rows->body == conv->handle) {
+      for (const TalkRow& row : rows->rows) {
+        if (clean_line(row.words) == line) leads = row.leads;
+      }
+    }
+    const auto at = std::ranges::find(conv->titles, line, &Active::Title::words);
+    if (at == conv->titles.end()) {
+      conv->titles.push_back({std::move(line), leads});
+    } else if (leads != TalkRow::Leads::Unknown) {
+      at->leads = leads;
     }
   }
-  [[nodiscard]] bool is_entry(const std::string& line) const {
-    const auto among = [&line](const std::vector<std::string>& of) {
-      return std::find(of.begin(), of.end(), line) != of.end();
+  [[nodiscard]] const Active::Title* entry(const std::string& line) const {
+    const auto among = [&line](const std::vector<Active::Title>& of) {
+      const auto at = std::ranges::find(of, line, &Active::Title::words);
+      return at != of.end() ? &*at : nullptr;
     };
-    return (conv && among(conv->titles)) || among(past_titles);
+    const Active::Title* t = conv ? among(conv->titles) : nullptr;
+    return t != nullptr ? t : among(past_titles);
+  }
+  [[nodiscard]] bool is_entry(const std::string& line) const { return entry(line) != nullptr; }
+
+  // An entry that opens goods, or another menu of the game's, is no talk: the player's voice says none of it (the
+  // owner, 2027-01-02), and who has goods to show is told what the Tarnished does, not the entry's one word. "Sell"
+  // alone had the merchant praise his own wares.
+  [[nodiscard]] bool unspoken(const std::string& line) const {
+    const Active::Title* t = entry(line);
+    return t != nullptr && (trade_of(line) != Trade::None || t->leads == TalkRow::Leads::Other);
+  }
+  [[nodiscard]] Trade trade_of(const std::string& line) const {
+    const Active::Title* t = entry(line);
+    if (t == nullptr) return Trade::None;
+    return t->leads == TalkRow::Leads::Shop ? Trade::Buy : t->leads == TalkRow::Leads::Sell ? Trade::Sell : Trade::None;
   }
 
-  // An entry pressed on the screen beside somebody: a line of the Tarnished's to them, as the box's own button says it.
-  // Where no box is open one opens for it and goes with it, so that none is seen; what had been typed waits for the
-  // next. A press for somebody else than the one talked with came too late, and is nobody's.
+  // An entry pressed on the screen beside somebody: a line of the Tarnished's to them. The box and that screen have
+  // nothing to do with each other (the owner, 2027-01-02): one that is open stays, with what is typed in it, and where
+  // none is, one opens for the line and goes with it, so that none is seen; what had been typed waits for the next.
+  // A press for somebody else than the one talked with came too late, and is nobody's.
   void on_ask(const proto::UiEvent::Ask& e) {
     if (snap() == nullptr || cast() == nullptr || !in->world.chat) return note_key("not_active");
     if (!in->world.chat_held.empty()) {
@@ -1163,7 +1194,7 @@ struct Conversation::Impl {
       return note_key("held");
     }
     if (conv && (conv->handle != e.body || conv->ending)) return note_key(conv->ending ? "ending" : "another");
-    if (conv && conv->box_open) return say_entry(e.words);
+    if (conv && conv->box_open) return say_entry(e.words, false);
     shut_free();
     if (conv) {
       open_again();
@@ -1173,7 +1204,7 @@ struct Conversation::Impl {
     }
     if (!conv || !conv->box_open) return;  // the game's talk, danger, or nobody who would answer
     unshown(conv->persona_id);
-    say_entry(e.words);
+    say_entry(e.words, true);
   }
 
   // Rule 0's line, while its speaker is a candidate the key would open on (NPC §5.2, §5.9).
@@ -1803,7 +1834,9 @@ struct Conversation::Impl {
     std::size_t split = conv->turns.size();
     while (split > 0 && conv->turns[split - 1].who == Turn::Who::Tarnished) --split;
     std::vector<std::string> recap;
-    for (std::size_t i = split; i < conv->turns.size(); ++i) recap.push_back(conv->turns[i].text);
+    for (std::size_t i = split; i < conv->turns.size(); ++i) {
+      if (conv->turns[i].trade == Trade::None) recap.push_back(conv->turns[i].text);
+    }
     if (recap.size() > 3) recap.erase(recap.begin(), recap.end() - 3);
     std::vector<Turn> earlier;
     // Memory (MEM §4): block 8 from the persona's facts and journal, and block 6 (a) from the file's tail of the last
@@ -1900,6 +1933,7 @@ struct Conversation::Impl {
       conv->gear = {s->player->gear.chest, weapon_shown(s->player->gear)};
     }
     ctx.recap = recap;
+    ctx.trade = conv->turns.empty() ? Trade::None : conv->turns.back().trade;
     heed_said(r, ctx);
     ctx.passage = r.passage ? &*r.passage : nullptr;
     ctx.reminder = r.reminder;
@@ -2011,7 +2045,7 @@ struct Conversation::Impl {
   // NPC §9.2 (O97): a line sent with no one named, which two or more may answer, waits for the addressee decision;
   // any other goes to the header's target at once. `aloud`: the player's voice has it already.
   void dispatch(std::string line, bool addressed, std::optional<proto::Clock> time = {}, bool aloud = false) {
-    if (!aloud) say_mine(line);
+    if (!aloud && !unspoken(line)) say_mine(line);
     if (addressed) {
       if (chosen.how.empty()) chosen = {"named", 0};  // else picked already, and moved here
     } else if (pick(line)) {
@@ -2192,7 +2226,10 @@ struct Conversation::Impl {
     c.kind = Commit::Kind::PlayerSaid;
     c.persona = conv->persona_id;
     c.text = line;
-    if (is_entry(line)) {
+    const Trade trade = trade_of(line);
+    if (trade != Trade::None) {
+      c.text = trade == Trade::Buy ? kToTheirWares : kToOwnGoods;
+    } else if (is_entry(line)) {
       c.text = kFromTheList;
       if (std::find(conv->titles_said.begin(), conv->titles_said.end(), line) == conv->titles_said.end()) {
         conv->titles_said.push_back(line);
@@ -2203,11 +2240,12 @@ struct Conversation::Impl {
     chosen = {};
     const PersonaRow* row = cast() != nullptr ? cast()->pack().row(conv->persona_id) : nullptr;
     c.own = row != nullptr && row->own;
+    std::string turn = trade != Trade::None ? c.text : line;
     commit(std::move(c));
     ++conv->player_lines;
     ++conv->committed;
     said(proto::HistoryLine::Who::Tarnished, conv->name, conv->persona_id, line, conv->id, 0, time);
-    conv->turns.push_back(Turn{Turn::Who::Tarnished, std::move(line)});
+    conv->turns.push_back(Turn{Turn::Who::Tarnished, std::move(turn), trade});
     conv->idle_from = now;
     if (!in->world.speech || in->world.dormant) {  // C4: nothing goes out while gated
       failure(ToastClass::Provider, proto::ToastLevel::Error, kNoModel);
@@ -2747,8 +2785,9 @@ struct Conversation::Impl {
     c.player_lines = conv->player_lines;
     c.committed = conv->committed;
     // Where the persona spoke first, "Thanks." may be the answer to something.
+    // And to have looked at goods is nothing to remember: the memories were of "an item from their list".
     const auto matter = [&](const Turn& t) {
-      return t.who == Turn::Who::Tarnished && !only_courtesy(t.text, conv->name);
+      return t.who == Turn::Who::Tarnished && t.trade == Trade::None && !only_courtesy(t.text, conv->name);
     };
     c.told = (!conv->turns.empty() && conv->turns.front().who != Turn::Who::Tarnished) ||
              std::ranges::any_of(conv->turns, matter);

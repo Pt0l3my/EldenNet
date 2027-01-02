@@ -1759,6 +1759,22 @@ def of_version(data, change):
     return data[:at] + now.encode("utf-16-le") + data[end:], now
 
 
+def take_hand(paths, writer=False):
+    """EldenNet's DLL with EN_HAND in the game's folder, and the file that writes beside it. Both are programs of their own,
+    which a build of a few targets leaves as they were: with an older label the DLL refuses the writer ("why=release"), or a
+    case passes that says nothing of this head. The label is all that is looked at; two builds of one label look alike."""
+    def version(path):
+        with open(path, "rb") as f:
+            return of_version(f.read(), lambda was: was)[1]
+
+    newest = version(paths["eldennet_probe"])
+    for name, to in (("eldennet_hand", paths["eldennetdll"]),
+                     ("hand_writer", os.path.join(paths["endir"], "eldennet-hand.dll")))[:2 if writer else 1]:
+        was = version(paths[name])
+        assert was == newest, "%s is of %s, and the build beside it of %s: build that target too" % (name, was, newest)
+        shutil.copy2(paths[name], to)
+
+
 class FakeReleases:
     """GitHub's list of releases stood in for on this PC, with what it was asked. `slow`: it takes the question and
     answers nothing for longer than the launcher waits, or answers after that many seconds."""
@@ -6320,7 +6336,7 @@ def window_classes(paths):
 def install_talk_answer(allowed):
     def then(paths):
         install_talk_question(paths)
-        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
+        take_hand(paths)
         # Which kind a window is, by where its first word leads in the image.
         layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
         with open(layout) as f:
@@ -6443,8 +6459,7 @@ def install_talk_hidden(sounds):
             f.write(LINE_SHEET)
         with open(paths["lines"], "w", encoding="utf-8") as f:
             json.dump({"roads": [{"after": [], "ends": True, "lines": [{"id": i, "text": t} for i, t in HIDDEN_LINES]}]}, f)
-        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
-        shutil.copy2(paths["hand_writer"], os.path.join(paths["endir"], "eldennet-hand.dll"))
+        take_hand(paths, writer=True)
         (silent_game if sounds else no_silent_game)(paths)
         if not sounds:
             shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
@@ -6577,9 +6592,7 @@ TURN_ON = "schema = 2\n[features]\nturns = true\n"
 
 def install_turn(writer):
     def then(paths):
-        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
-        if writer:
-            shutil.copy2(paths["hand_writer"], os.path.join(paths["endir"], "eldennet-hand.dll"))
+        take_hand(paths, writer=writer)
     return then
 
 
@@ -6957,9 +6970,11 @@ def check_wares_beside(r, said=False, own=False):
              "what there was to see: %s" % shown, failures)
     seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
     print("the screen: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in seen.values()))
-    for frame, held in (("1900", "1"), ("2000", "1"), ("2100", "0")):
+    for frame in ("1900", "2000"):
         e = seen.get(frame, {})
-        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", held), "the screen at %s: %s" % (frame, e), failures)
+        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", "1"), "the screen at %s: %s" % (frame, e), failures)
+    # Opened from the chat box: no screen with what they can be asked stood there before, and none comes back.
+    need("2100" not in seen, "a screen after the goods: %s" % seen.get("2100"), failures)
     # The player's own are all of one kind here, so there is no tab to turn to.
     need(shown and shown[0].get("turns") == ("0" if own else "1"), "the tabs turned to by E: %s" % shown, failures)
     closes = [e.get("reason") for e in r.events("ELDENNET", "chat") if e.get("what") == "close"]
@@ -6984,7 +6999,7 @@ case("launcher-eldennet-graceui-wares-beside", LGAME + ["--dll", "{eldennetdll}"
 # And what the player has to sell, where an entry of theirs leads to that (the owner's word of 2027-01-01).
 case("launcher-eldennet-graceui-wares-sell", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--wide-sheet", "--sack", "600",
-          "--swap-size", "1920x1080", "--press-keys", "1500:b,1840:e,2040:escape",
+          "--swap-size", "1920x1080", "--press-keys", "1500:b,1840:e,2040:n",
           "--cursor-once", "--pointer", "1600:hit:ask:0,1640:down,1644:up", "--hits-file", "{hits}",
           "--grace-report", "1440,1530,1700,1800,1900,2000,2100", "--shot-at", "1590,1700,1800,1900,2000,2100",
           "--shot-dir", "{shotdir}", frames=2160),
@@ -6994,7 +7009,8 @@ case("launcher-eldennet-graceui-wares-sell", LGAME + ["--dll", "{eldennetdll}", 
      prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_sell),
      check=lambda r: check_wares_beside(r, own=True),
      what="What the player has to sell, as they come to it: the merchant's entry for that pressed in the chat box, then "
-          "their own goods on the screen beside the merchant, with their pictures and with the input, until Escape")
+          "their own goods on the screen beside the merchant, with their pictures and with the input, until the screen's "
+          "own key")
 # And asked for in the player's own words (proposal 0024 §5): the same screen, the same way out.
 case("launcher-eldennet-graceui-wares-said", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--swap-size", "1920x1080",
@@ -11558,7 +11574,7 @@ def check_asks(r):
     need("The Tarnished can ask of you here:" in texts["requests.log"], "requests.log lost more than the entries", failures)
     saves = glob.glob(os.path.join(r.paths["appdata"], "EldenNet", "saves", "*", "pt-*.sqlite"))
     kept = store_query(saves[0], "SELECT text FROM events WHERE kind = 'PlayerSaid'") if len(saves) == 1 else saves
-    need([t for t, in kept] == ["(asked for something on their list)"], "what the journey keeps: %s" % kept, failures)
+    need([t for t, in kept] == ["(asked what they had to tell)"], "what the journey keeps: %s" % kept, failures)
     return failures + en_log_is_clean(r)
 
 
@@ -11570,13 +11586,15 @@ case("launcher-eldennet-graceui-chatbox-asks", LGAME + ["--dll", "{eldennetdll}"
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_asks,
      what="What a person's own list holds (O285): its entries in the prompt and as buttons in the chat box, a click that "
           "says one, and the game's words in no log and not in what is kept")
-# The same entries on a screen beside the person in the world (proposal 0024 §4), through GraceUI's test build: in a
-# talk the list stands beside them without a key, turned to the player, while the box has the keyboard and the screen the
-# pointer alone (held 2); closed, it goes with the talk. Then N shows it and N puts it away (the owner, 1 Jan 2027); while a menu of the game's own is up it is
-# gone, and it stands again once that is closed.
-BESIDE_KEYS = "1500:b,1660:escape,1760:n,2060:n"
+# The same entries on a screen beside the person in the world (proposal 0024 §4), through GraceUI's test build. The box
+# and the screen open and close each by its own key (the owner, 2 Jan 2027): B opens the box and no screen comes, and it
+# closes. Then N shows the screen; while a menu of the game's own is up it is gone, and it stands again once that is
+# closed. B opens the box beside it and Escape closes the box, and the screen stands through both (held 2: the pointer
+# alone), until N puts it away.
+BESIDE_KEYS = "1500:b,1660:escape,1760:n,2060:b,2130:escape,2210:n"
 BESIDE_MENU = "1900,1960"
-BESIDE_REPORTS = "1480,1560,1580,1600,1620,1720,1740,1820,1840,1860,1880,1930,1950,2000,2020,2040,2110"
+BESIDE_REPORTS = ("1480,1560,1580,1600,1620,1720,1740,1820,1840,1860,1880,1930,1950,2000,2020,2040,2090,2110,2160,"
+                  "2180,2250")
 
 
 def check_beside(r):
@@ -11586,21 +11604,31 @@ def check_beside(r):
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}))(r)
     failures += any_line(r, "ELDENNET", "own_list", what="known", held=4)
     seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
-    talk, by_key = ("1560", "1580", "1600", "1620"), ("1820", "1840", "1860", "1880", "2000", "2020", "2040")
-    need(sorted(seen, key=int) == list(talk + by_key), "a screen beside them at frames %s" % sorted(seen, key=int),
+    print("the screen: %s" % "; ".join(" ".join("%s=%s" % (k, e.get(k)) for k in (
+        "frame", "visible", "alpha", "angle", "left", "right", "held")) for e in seen.values()))
+    by_key = ("1820", "1840", "1860", "1880", "2000", "2020", "2040")
+    through = ("2090", "2110", "2160", "2180")  # the box open, and closed again
+    need(sorted(seen, key=int) == list(by_key + through), "a screen beside them at frames %s" % sorted(seen, key=int),
          failures)
+    grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
+    failures += want_grace(r, 1560, holder=2) + want_grace(r, 2090, holder=2)
+    print("who holds: %s" % [(f, grace.get(f, {}).get("holder")) for f in ("1560", "2040", "2090", "2160", "2250")])
+    # The person walks round the player at first, so the camera may have the screen edge-on or it changes sides, and it
+    # fades; they stop in the thirty-first second, before the box. It is there to be read in one of the pictures at least,
+    # before the box and through it. GraceUI gives no pointer to one that can't be seen.
     for frame, e in seen.items():
-        need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", "2"),
+        held = ("2",) if e.get("visible") == "1" else ("2", "0")
+        need((e.get("stands"), e.get("list")) == ("1", "1") and e.get("held") in held,
              "the screen at %s: %s" % (frame, e), failures)
-    # The person walks round the player, so now and then the camera has the screen edge-on or it changes sides, and it
-    # fades: by the key and in the talk it is there to be read in one of the pictures at least.
-    for frames in (talk, by_key):
+    for frames in (by_key, through):
         read = [e for e in (seen.get(f, {}) for f in frames) if e.get("visible") == "1" and
                 float(e.get("alpha", 0)) > 0.9 and float(e["right"]) - float(e["left"]) > 60 and
                 float(e["bottom"]) - float(e["top"]) > 60]
         need(read, "not to be read in any of %s" % (frames,), failures)
     states = [(e.get("state"), e.get("talking")) for e in r.events("ELDENNET", "beside")]
-    need([s for s, _ in states] == ["shown", "gone"] * 3, "shown and gone: %s" % states, failures)
+    need([s for s, _ in states] == ["shown", "gone"] * 2, "shown and gone: %s" % states, failures)
+    closes = [e.get("reason") for e in r.events("ELDENNET", "chat") if e.get("what") == "close"]
+    need(closes == ["escape", "escape"], "the box closed for %s, wanted Esc alone, twice" % closes, failures)
     last = r.events("ELDENNET", "beside")[-1:] or [{}]
     need(int(last[0].get("placed", 0)) > 120 and last[0].get("refused") == "0",  # one a feed, thirty a second
          "its places: %s" % last, failures)
@@ -11612,14 +11640,16 @@ def check_beside(r):
 
 
 case("launcher-eldennet-graceui-chatbox-beside", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--press-keys", BESIDE_KEYS, "--own-menu", BESIDE_MENU,
+     game("--d3d12", "--calm", "--near-ring", "--ring-stops", "31", "--camera-follow", "--press-keys", BESIDE_KEYS,
+          "--own-menu", BESIDE_MENU,
           "--cursor-once", "--hits-file", "{hits}",
-          "--grace-report", BESIDE_REPORTS, frames=2160),
+          "--grace-report", BESIDE_REPORTS, frames=2300),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_beside,
-     what="What a person can be asked, on a screen beside them in the world: in a talk, and by a key that shows it and "
-          "puts it away, drawn by GraceUI where each of the reader's feeds puts it, and gone under the game's own menu")
+     what="What a person can be asked, on a screen beside them in the world: shown and put away by its own key, whatever "
+          "the chat box does, drawn by GraceUI where each of the reader's feeds puts it, and gone under the game's own "
+          "menu")
 # The mouse on that screen (the owner, 2027-01-01), through GraceUI's test build and the mouse that Windows moves: N shows
 # the screen, an entry on it is clicked with no chat box open, and it is said; then B opens the box, and the other entry is
 # clicked with the box up. The pointer is the player's all the while the screen is up, and W is the game's without the box.
@@ -11653,7 +11683,8 @@ def check_beside_mouse(r):
         need((e.get("stands"), e.get("list"), e.get("held")) == ("1", "1", "2"), "the screen at %s: %s" % (frame, e), failures)
     saves = glob.glob(os.path.join(r.paths["appdata"], "EldenNet", "saves", "*", "pt-*.sqlite"))
     kept = store_query(saves[0], "SELECT text FROM events WHERE kind = 'PlayerSaid'") if len(saves) == 1 else saves
-    need([t for t, in kept] == ["(asked for something on their list)"] * 2, "what the journey keeps: %s" % kept, failures)
+    need([t for t, in kept] == ["(asked what they had to tell)", "(turned to their wares, to buy)"],
+         "what the journey keeps: %s" % kept, failures)
     return failures + en_log_is_clean(r)
 
 

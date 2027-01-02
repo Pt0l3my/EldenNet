@@ -69,9 +69,9 @@ constexpr auto kShort = std::to_array<std::pair<std::string_view, std::string_vi
 
 // Taken off a sentence's front.
 constexpr auto kLeadIns = std::to_array<std::string_view>(
-    {"alright", "also",   "and",  "but", "friend", "hello",  "hey",    "hi",     "listen", "merchant",
-     "no",      "now",    "oh",   "ok",  "okay",   "please", "right",  "sir",    "so",     "sorry",
-     "say",     "then",   "trader", "well", "yes", "yeah", "anyway", "master", "teacher"});
+    {"alright", "also", "and",    "but",  "friend", "hello",  "hey",    "hi",     "listen", "merchant",
+     "no",      "now",  "oh",     "ok",   "okay",   "please", "right",  "sir",    "so",     "sorry",
+     "say",     "then", "trader", "well", "yes",    "yeah",   "anyway", "master", "teacher"});
 
 // And these end it and change nothing: "What do you sell then, friend?"
 constexpr auto kLeadOuts = std::to_array<std::string_view>(
@@ -380,7 +380,8 @@ Words words_of(std::string_view sentence) {
 std::size_t led_out(std::span<const std::string_view> words) {
   if (words.size() < 2) return 0;
   const std::string_view before = words[words.size() - 2], last = words.back();
-  if (words.size() > 2 && ((before == "as" && last == "well") || (last == "you" && (before == "would" || before == "will")))) {
+  if (words.size() > 2 &&
+      ((before == "as" && last == "well") || (last == "you" && (before == "would" || before == "will")))) {
     return 2;
   }
   return among(last, kLeadOuts) && before != "a" && before != "the" && before != "any" ? 1 : 0;

@@ -22,13 +22,13 @@ namespace en::overlay::beside {
 
 // offers.screen (Settings › Interface).
 enum class When : std::uint8_t {
-  Near,  // whenever the game itself offers to talk with them, and in a talk
-  Talk,  // in a talk with them
+  Near,  // whenever the game itself offers to talk with them
   Key,   // with its key alone
   Never,
 };
 // `asked`: what the key said last beside this person, whatever the setting says by itself: shown, or put away (a press
-// each: the owner, 2027-01-01). None before the first press. Nothing of it stands over the game's own menu.
+// each: the owner, 2027-01-01). None before the first press. Nothing of it stands over the game's own menu. The chat
+// box has no part in it: each opens and closes by itself (the owner, 2027-01-02).
 [[nodiscard]] bool shows(When when, const proto::PersonMenu& m, std::optional<bool> asked) noexcept;
 
 // What the key says, for as long as they are at hand: another person starts anew, and so does one who was gone for a
@@ -40,7 +40,7 @@ class Asked {
   void look(const std::optional<proto::PersonMenu>& m, std::uint64_t now) noexcept;
   // The key went down, while the screen was `shown` or not. Nothing with nobody there.
   void press(bool shown) noexcept;
-  void forget() noexcept { asked_.reset(); }
+  void forget() noexcept { asked_.reset(); }  // a fight: with its key alone it shows again once the key is pressed
   [[nodiscard]] std::optional<bool> asked() const noexcept { return asked_; }
 
  private:
@@ -67,9 +67,9 @@ struct Who {
   proto::ChrHandle body;
   float tall_m = 0.0f;
   float scale = 1.0f;  // of the screen's own size in the world (offers.size)
-  // It faces the Tarnished wherever they stand: their body turns to them, or the screen is in use. Else no farther
-  // round than a head turns (kHeadTurn), so that beside somebody who sits it stands still as they do (the owner,
-  // 2027-01-01: "a sitting NPC will only have it's range of head movement").
+  // It faces the Tarnished wherever they stand: their body turns to them, or the player wants it so (offers.faces_me).
+  // Else no farther round than a head turns (kHeadTurn), so that beside somebody who sits it stands still as they do
+  // (the owner, 2027-01-01: "a sitting NPC will only have it's range of head movement").
   bool follows = true;
   friend bool operator==(const Who&, const Who&) = default;
 };

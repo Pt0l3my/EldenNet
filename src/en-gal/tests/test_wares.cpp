@@ -288,7 +288,7 @@ TEST_CASE("things that stand in no shop: what each is, in the order asked, and w
   // As many as an ask has room for, whatever it says; and none.
   auto many = things_of(std::vector<proto::WareThing>(proto::kWareThings, {ItemKind::Goods, 300}));
   many.how_many = 5000;
-  got = s.told(many, 6.0);
+  got = s.told(many, 1.1);  // at four readings a second
   REQUIRE(got.size() == proto::kWareThings + 1);
   CHECK(got[proto::kWareThings - 1].row == proto::kWareThings - 1);
   CHECK(got.back().what == What::End);
@@ -320,6 +320,39 @@ TEST_CASE("a thing's words: the short ones, then the long ones, each on one line
   got = s.told(words_of(ItemKind::Ash, 1));
   REQUIRE(got.size() == 1);
   CHECK(got[0].got == Got::Unread);
+  CHECK(s.all_ok());
+}
+
+TEST_CASE("the words of several things with one question: each thing's by its place in it") {
+  Shop s;
+  const std::vector<proto::WareThing> some = {{ItemKind::Goods, 300}, {ItemKind::Ash, 300}, {ItemKind::Goods, 310},
+                                              {static_cast<ItemKind>(200), 1}, {ItemKind::Goods, 999},
+                                              {ItemKind::Weapon, 1001007}, {ItemKind::Goods, 300}};
+  auto ask = things_of(some, 7);
+  ask.kind = WaresAsk::Kind::Words;
+  auto got = s.told(ask);
+  // Alone, each of them is told the same.
+  std::vector<WaresTold> want;
+  for (std::uint32_t i = 0; i < some.size(); ++i) {
+    for (WaresTold t : s.told(words_of(some[i].kind, some[i].number, 7))) {
+      if (t.what == What::End) continue;
+      t.row = i;
+      want.push_back(t);
+    }
+  }
+  REQUIRE(want.size() == 5);  // one's long text is longer than what can be told
+  REQUIRE(got.size() == want.size() + 1);
+  for (std::size_t i = 0; i < want.size(); ++i) CHECK(got[i] == want[i]);
+  CHECK(got.back().what == What::End);
+  CHECK(got.back().got == Got::Read);
+  // As many as an ask has room for, whatever it says.
+  ask = things_of(std::vector<proto::WareThing>(proto::kWareThings, {ItemKind::Goods, 300}));
+  ask.kind = WaresAsk::Kind::Words;
+  ask.how_many = 5000;
+  got = s.told(ask, 2.1);  // sixty-five answers, twelve a reading
+  REQUIRE(got.size() == 2 * proto::kWareThings + 1);
+  CHECK(got[2 * proto::kWareThings - 1].row == proto::kWareThings - 1);
+  CHECK(got.back().what == What::End);
   CHECK(s.all_ok());
 }
 

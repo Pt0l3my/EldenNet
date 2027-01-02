@@ -136,8 +136,9 @@ with what a character says, once you gave its address. It is sent under the char
 `Tarnished.wav`, never under your file's own name. No log, report or packed file holds a recording, a file's name, a
 spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete its file.
 Your server may have a copy of its own, under the character's name.
-With a voice of your own, your lines are spoken too, and so is an entry you choose from a character's menu: its words go
-to your speech server as your line.
+With a voice of your own, your lines are spoken too, and so is an entry you choose from a character's menu, where it is
+something to say: its words go to your speech server as your line. One that opens a trader's goods, or another page of
+the game's, is not spoken and doesn't go there.
 
 **Voices from your game** reads the recordings of your own game on this PC, once you gave a speech server or open
 Voice › Voice samples. It keeps the one in use for each character, with a list of who has recordings, in `voices\game`.

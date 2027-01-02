@@ -42,10 +42,10 @@
 
 #include "en/core/address.hpp"
 #include "en/core/content.hpp"
-#include "en/core/name_asked.hpp"
-#include "en/core/spelling.hpp"
 #include "en/core/identity.hpp"  // Realm
-#include "en/core/prompt.hpp"    // Standing
+#include "en/core/name_asked.hpp"
+#include "en/core/prompt.hpp"  // Standing
+#include "en/core/spelling.hpp"
 #include "en/core/step_watch.hpp"
 #include "en/core/units.hpp"
 #include "en/core/word_slips.hpp"

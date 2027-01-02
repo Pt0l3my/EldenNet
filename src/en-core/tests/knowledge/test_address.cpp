@@ -36,7 +36,8 @@ struct Asked {
   }
 
   // The ids of what the last of the lines finds, in order, without what stands in every turn.
-  [[nodiscard]] std::string finds(std::string_view who, std::vector<std::string> player, std::string_view reply = {}) const {
+  [[nodiscard]] std::string finds(std::string_view who, std::vector<std::string> player,
+                                  std::string_view reply = {}) const {
     TurnSituation at;
     at.region = "limgrave";
     TurnTalk talk;
@@ -66,8 +67,8 @@ TEST_CASE("an address or a courtesy beside a question changes nothing of what it
            {"Friend, " + q + "?", "Old friend, " + q + "?", "My lord, " + q + "?", "Thank you. " + q + "?",
             "Thank you, friend. " + q + "?", "Well... " + q + "?", "Well, " + q + "?", "Look, " + q + "?",
             "Fair enough. " + q + "?", "Greetings! " + q + "?", "Oh, good sir, " + q + "?", q + ", friend?",
-            q + ", my lord?", q + ", do you know?", q + "? Thank you.", "Hey there, friend! " + q + "?", q + " these days?",
-            q + " right now?"}) {
+            q + ", my lord?", q + ", do you know?", q + "? Thank you.", "Hey there, friend! " + q + "?",
+            q + " these days?", q + " right now?"}) {
         CAPTURE(who);
         CHECK_MESSAGE(a.finds(who, {said}) == base, said);
       }
@@ -80,22 +81,23 @@ TEST_CASE("the speaker's own name beside a question changes nothing of what it f
   struct Called {
     const char *who, *name, *typed;
   };
-  for (const Called c : {Called{"kale", "Kalé", "kale"}, Called{"yura", "Yura", "yura"}, Called{"boc", "Boc", "boc"},
-                         Called{"gideon_ofnir", "Gideon", "gideon ofnir"}, Called{"dung_eater", "Dung Eater", "dung eater"}}) {
+  for (const Called c :
+       {Called{"kale", "Kalé", "kale"}, Called{"yura", "Yura", "yura"}, Called{"boc", "Boc", "boc"},
+        Called{"gideon_ofnir", "Gideon", "gideon ofnir"}, Called{"dung_eater", "Dung Eater", "dung eater"}}) {
     const std::string name = c.name, typed = c.typed;
     for (const std::string q : {"Is there anywhere safe", "Who rules Limgrave", "What do you think of the king"}) {
       const std::string base = a.finds(c.who, {q + "?"});
-      for (const std::string& said :
-           {name + ", " + q + "?", q + ", " + name + "?", "Hey " + name + ", " + q + "?", "Thank you, " + name + ". " + q + "?",
-            name + ", my friend, " + q + "?", typed + " " + q + "?", q + " " + typed + "?"}) {
+      for (const std::string& said : {name + ", " + q + "?", q + ", " + name + "?", "Hey " + name + ", " + q + "?",
+                                      "Thank you, " + name + ". " + q + "?", name + ", my friend, " + q + "?",
+                                      typed + " " + q + "?", q + " " + typed + "?"}) {
         CHECK_MESSAGE(a.finds(c.who, {said}) == base, said);
       }
     }
     CHECK(a.finds(c.who, {"Hello, " + name + "."}) == a.finds(c.who, {"Hello."}));
   }
   // The name that is the matter itself counts: these find what is told of the traders, or of the land he is from.
-  for (const char* said : {"Are you Kalé?", "Is there anyone like Kalé?", "Who is Kalé?", "I am looking for Kalé.", "Kalé?",
-                           "Kalé, is there anyone like Kalé?"}) {
+  for (const char* said : {"Are you Kalé?", "Is there anyone like Kalé?", "Who is Kalé?", "I am looking for Kalé.",
+                           "Kalé?", "Kalé, is there anyone like Kalé?"}) {
     const std::string found = a.finds("kale", {said});
     CHECK_MESSAGE(holds(found, "lore.peoples.merchants.road_traders"), std::string(said), ": ", found);
   }
@@ -113,7 +115,8 @@ TEST_CASE("what is left once a courtesy is out still hangs on what was said befo
     for (const std::string on : {"And the castle?", "Why?", "And who was he?", "Is he still there?"}) {
       const std::string base = a.finds(who, {first[0], on}, "Godrick rules it from Stormveil.");
       for (const std::string courtesy : {"Thank you. ", "Fair enough. ", "I see, friend. "}) {
-        CHECK_MESSAGE(a.finds(who, {first[0], courtesy + on}, "Godrick rules it from Stormveil.") == base, courtesy, on);
+        CHECK_MESSAGE(a.finds(who, {first[0], courtesy + on}, "Godrick rules it from Stormveil.") == base, courtesy,
+                      on);
       }
     }
   }

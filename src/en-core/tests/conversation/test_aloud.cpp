@@ -226,6 +226,48 @@ TEST_CASE("aloud: the player's own line is said first, and the answer's first pa
   CHECK(r.voice->lines.empty());
 }
 
+// The owner, 2027-01-02: "the player should not pronounce choices made from the NPC menu, unless they are conversation
+// related."
+TEST_CASE("aloud: an entry of somebody's list is said in the player's voice where it is talk, and no other is") {
+  struct Kind {
+    TalkRow::Leads leads;
+    bool spoken;
+    std::string_view kept;
+    Trade trade;
+  };
+  for (const Kind& k : {Kind{TalkRow::Leads::Talk, true, kFromTheList, Trade::None},
+                        Kind{TalkRow::Leads::Unknown, true, kFromTheList, Trade::None},
+                        Kind{TalkRow::Leads::Other, false, kFromTheList, Trade::None},
+                        Kind{TalkRow::Leads::Shop, false, kToTheirWares, Trade::Buy},
+                        Kind{TalkRow::Leads::Sell, false, kToOwnGoods, Trade::Sell}}) {
+    for (const bool box : {false, true}) {
+      CAPTURE(std::string(to_string(k.leads)));
+      CAPTURE(box);
+      Rig r;
+      both_spoken(r);
+      const proto::ChrHandle body = r.snap.chars[0].handle;
+      r.rows = TalkRows{body, {{3, "An entry", k.leads}}};
+      if (box) {
+        r.open_box();
+      } else {
+        r.wait(3250);
+      }
+      (void)r.ui(proto::UiEvent{proto::UiEvent::Ask{body, "An entry"}});
+      CHECK((r.last.ui.chat.view == proto::BoxView::Open) == box);  // one that is open stays so
+      REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
+      CHECK(r.of(Commit::Kind::PlayerSaid)[0].text == k.kept);
+      CHECK((r.voice->made == Lines{"An entry"}) == k.spoken);
+      CHECK(r.voice->made.empty() != k.spoken);
+      CHECK(r.stub.prompt.trade == k.trade);
+      CHECK(r.stub.prompt.recap_lines == (k.trade == Trade::None ? Lines{"An entry"} : Lines{}));
+      r.delta("Well then. ");
+      r.finish();
+      r.wait(9000);
+      CHECK(r.voice->played.back() == "Well then.");
+    }
+  }
+}
+
 TEST_CASE("aloud: the player's line is said once, whoever is picked to answer it, and whenever the box moves to them") {
   const std::string line = "Will you mend my net?";
   const auto times = [&](const Rig& r) { return std::count(r.voice->made.begin(), r.voice->made.end(), line); };

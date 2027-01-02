@@ -718,10 +718,10 @@ availability = "live"
 [[setting]]
 key = "offers.screen"
 type = "choice"
-default = "talk"
-choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "talk", label = "While we talk" }, { value = "key", label = "Only with its key" }, { value = "never", label = "Never" }]
+default = "key"
+choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "key", label = "Only with its key" }, { value = "never", label = "Never" }]
 label = "Beside them in the world"
-help = "The same entries on a floating screen beside the person, turned to your character. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. The mouse chooses on it, also while the chat box is open, and the right mouse button, held, turns the camera; your keys still move you. It stays beside the person, on the side they can look to, and goes while the game's own menu is open. A trader's goods stand there when you ask for them, and your own when you want to sell; with Never neither is shown. The chat box shows the entries whether the screen does or not. Takes effect at once."
+help = "The same entries on a floating screen beside the person. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. The chat box opens and closes by itself, whatever this screen does. The mouse chooses on it, also while the chat box is open, and the right mouse button, held, turns the camera; your keys still move you. It goes while the game's own menu is open, and for a fight. A trader's goods stand there when you ask for them, and your own when you want to sell; with Never neither is shown. Takes effect at once."
 synonyms = ["menu", "goods", "wares", "sell", "floating", "screen", "panel", "beside", "options", "choices", "toggle", "key"]
 home = "settings.interface"
 effect = "now"
@@ -741,6 +741,18 @@ label = "Size beside them"
 help = "How large the screen beside a person is. It stands in the world as they do, so it looks smaller from afar. Takes effect at once."
 synonyms = ["menu", "goods", "wares", "floating", "screen", "size", "scale", "larger", "smaller", "ui"]
 preview = "beside"
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+# How far round that screen turns (the owner, 2027-01-01 and 02): with the person, or to the player wherever they stand.
+[[setting]]
+key = "offers.faces_me"
+type = "bool"
+default = false
+label = "Always turned to me"
+help = "The screen beside a person turns only as far as they can: for someone who sits, as far as their head goes, so from behind them you see it at a slant. Turn this on and it faces you wherever you stand. Takes effect at once."
+synonyms = ["menu", "goods", "wares", "floating", "screen", "turn", "face", "behind", "side", "angle"]
 home = "settings.interface"
 effect = "now"
 availability = "live"
@@ -2409,7 +2421,7 @@ blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floa
 [[page.sections]]
 id = "their_menu"
 title = "A person's own menu"
-blocks = [{ kind = "settings", keys = ["features.offers", "offers.screen", "offers.size", "features.game_answers"] }]
+blocks = [{ kind = "settings", keys = ["features.offers", "offers.screen", "offers.size", "offers.faces_me", "features.game_answers"] }]
 
 [[page.sections]]
 id = "game_talk"

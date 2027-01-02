@@ -1869,7 +1869,8 @@ TEST_CASE("store path: what is only said to somebody is no part of what brings a
   (void)s.feed(CoreInput{lamp_kept(s.memory_asked())});
   s.world(1);
   REQUIRE(s.commits() == 1);
-  while (s.store.make_vector()) {}  // a line is made into numbers only where a memory has them
+  while (s.store.make_vector()) {
+  }  // a line is made into numbers only where a memory has them
   s.world(30);
   asked.clear();
   s.talk("Good to see you again. Who lit the lamp, friend?", "Not I.");
