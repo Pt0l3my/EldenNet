@@ -112,8 +112,9 @@ struct WaresTold {
   std::optional<bool> offered;             // whether it is for sale at this moment: its flag is set, or it asks for none
   std::optional<std::uint8_t> sold;        // the flags from the one that counts, the first in the highest bit
   std::optional<std::uint32_t> icon;       // its picture's number
-  // What a merchant gives for one, in runes, as its own row has it (of Raw too); below 0 LIKELY: nobody takes it. A weapon
-  // made stronger has it only below 0: whether it is worth more than a plain one, no table read here tells.
+  // What a merchant gives for one, in runes, as its own row has it (of Raw too); below 0 LIKELY: nobody takes it. Of a
+  // weapon made stronger it is the plain one's: the game's own page gave such a one the sum of its plain neighbours (seen
+  // once, 2027-01-02).
   std::optional<std::int32_t> sell;
   std::uint32_t offer_flag = 0, stock_flag = 0;  // the numbers of the two flags; 0: it has none
   // Of Good and of Raw: what sort of thing it is, by the game's own number; and its place among things that are put in

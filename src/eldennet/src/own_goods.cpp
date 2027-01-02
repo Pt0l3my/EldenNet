@@ -264,8 +264,7 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       g.many = c.many;
       g.worn = c.worn;
       g.twin = numbers[key(c.ware)] > 1;
-      // Whether a stronger weapon sells for more than the table's sum nobody has seen yet.
-      g.price = sell != nullptr && g.level == 0 ? *sell : -1;
+      g.price = sell != nullptr ? *sell : -1;  // a stronger weapon's is the plain one's (wares_read.hpp)
       n.unsummed += g.price < 0 ? 1 : 0;
       n.worn += g.worn == true ? 1 : 0;
       n.may_be_worn += g.worn ? 0 : 1;
