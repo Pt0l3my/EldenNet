@@ -294,6 +294,45 @@ TEST_CASE("goods asked: the entry that is meant") {
   CHECK(goods_row("Show me your wares.", std::span(trader).first(1)) == nullptr);
 }
 
+TEST_CASE("goods asked: what is only said to somebody changes nothing") {
+  struct Meant {
+    const char* line;
+    GoodsAsked asked;
+  };
+  for (const Meant m :
+       {Meant{"sell", GoodsAsked::Selling}, Meant{"What do you buy?", GoodsAsked::Selling},
+        Meant{"Buy my sword", GoodsAsked::Selling}, Meant{"Your wares, please.", GoodsAsked::Goods},
+        Meant{"Trade?", GoodsAsked::Goods}, Meant{"Don't you sell arrows?", GoodsAsked::Goods},
+        Meant{"Are you a merchant?", GoodsAsked::Goods}, Meant{"Teach me.", GoodsAsked::Lessons},
+        Meant{"Where can I sell these?", GoodsAsked::None}, Meant{"Who rules here?", GoodsAsked::None}}) {
+    const std::string line = m.line;
+    REQUIRE(goods_asked(line) == m.asked);
+    const std::string mark = line.ends_with('?') || line.ends_with('.') ? std::string(1, line.back()) : std::string();
+    const std::string body = line.substr(0, line.size() - mark.size());
+    for (const char* before : {"Friend, ", "My lord, ", "Yes, ", "Look, ", "Good sir, ", "All right, ", "Tell me, ",
+                               "Say, ", "By the way, ", "Thank you, friend. ", "Hey there, friend! "}) {
+      CHECK_MESSAGE(goods_asked(before + line) == m.asked, std::string(before), line);
+    }
+    for (const char* after :
+         {", friend", " friend", ", my lord", " then", " as well", ", would you", " please", " now"}) {
+      CHECK_MESSAGE(goods_asked(body + after + mark) == m.asked, body, std::string(after));
+    }
+  }
+}
+
+TEST_CASE("goods asked: a row is found by the line without the name of the one it is said to") {
+  const std::vector<TalkRow> rows = {{4, "Look at the goods", Leads::Shop},
+                                     {7, "Kal\xC3\xA9, the scales", Leads::Sell}};
+  const auto entry = [&](std::string_view line, std::string_view plain) {
+    const TalkRow* row = goods_row(line, rows, plain);
+    return row != nullptr ? static_cast<int>(row->entry) : -1;
+  };
+  CHECK(entry("Kal\xC3\xA9, sell", "sell") == 7);
+  CHECK(entry("Kal\xC3\xA9, your wares", "your wares") == 4);
+  CHECK(entry("Kal\xC3\xA9, where can I sell these?", "where can I sell these?") == -1);
+  CHECK(entry("Kal\xC3\xA9, the scales", "the scales") == 7);  // an entry's own words, whatever they name
+}
+
 TEST_CASE("goods asked: lines written by somebody else, before the rule was run on them") {
   for (const auto& [lines, asked] :
        {std::pair{std::span<const std::string_view>(goods_lines::kGoods), GoodsAsked::Goods},

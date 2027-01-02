@@ -3,9 +3,12 @@
 #include <algorithm>
 #include <array>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "en/core/address.hpp"
 
 namespace en::core {
 
@@ -66,9 +69,13 @@ constexpr auto kShort = std::to_array<std::pair<std::string_view, std::string_vi
 
 // Taken off a sentence's front.
 constexpr auto kLeadIns = std::to_array<std::string_view>(
-    {"alright", "also",   "and",  "but", "friend", "hello",  "hey",    "hi",     "listen", "merchant",
-     "no",      "now",    "oh",   "ok",  "okay",   "please", "right",  "sir",    "so",     "sorry",
-     "then",    "trader", "well", "yes", "yeah",   "anyway", "master", "teacher"});
+    {"alright", "also", "and",    "but",  "friend", "hello",  "hey",    "hi",     "listen", "merchant",
+     "no",      "now",  "oh",     "ok",   "okay",   "please", "right",  "sir",    "so",     "sorry",
+     "say",     "then", "trader", "well", "yes",    "yeah",   "anyway", "master", "teacher"});
+
+// And these end it and change nothing: "What do you sell then, friend?"
+constexpr auto kLeadOuts = std::to_array<std::string_view>(
+    {"friend", "merchant", "now", "please", "sir", "thanks", "then", "though", "today", "trader"});
 
 // With one of these before it, or in it, a sign is no wish for goods: the sentence refuses, or tells of what was.
 constexpr auto kRefuses = std::to_array<std::string_view>(
@@ -369,16 +376,29 @@ Words words_of(std::string_view sentence) {
   return out;
 }
 
+// How many words at the end change nothing. "Are you a merchant?" asks after one.
+std::size_t led_out(std::span<const std::string_view> words) {
+  if (words.size() < 2) return 0;
+  const std::string_view before = words[words.size() - 2], last = words.back();
+  if (words.size() > 2 &&
+      ((before == "as" && last == "well") || (last == "you" && (before == "would" || before == "will")))) {
+    return 2;
+  }
+  return among(last, kLeadOuts) && before != "a" && before != "the" && before != "any" ? 1 : 0;
+}
+
 }  // namespace
 
 GoodsAsked goods_asked(std::string_view line) {
-  for (const std::string& sentence : sentences(line)) {
+  for (const std::string& sentence : sentences(without_address(line))) {
     Words words = words_of(sentence);
+    while (!words.empty() && among(words[0], kLeadIns)) words.erase(words.begin());
+    if (words.size() > 2 && words[0] == "tell" && words[1] == "me") words.erase(words.begin(), words.begin() + 2);
+    while (const std::size_t n = led_out(words)) words.resize(words.size() - n);
     // "Don't you sell arrows?", "Why not show me your goods?" are wishes all the same.
     if (words.size() > 1 && (words[0] == "dont" || words[0] == "cant" || words[0] == "wont") && words[1] == "you") {
       words[0] = "do";
     }
-    while (!words.empty() && among(words[0], kLeadIns)) words.erase(words.begin());
     if (words.size() > 2 && words[0] == "why" && (words[1] == "not" || words[1] == "dont")) {
       words.erase(words.begin(), words.begin() + 2);
     }
@@ -395,13 +415,13 @@ GoodsAsked goods_asked(std::string_view line) {
   return GoodsAsked::None;
 }
 
-const TalkRow* goods_row(std::string_view line, std::span<const TalkRow> rows) {
+const TalkRow* goods_row(std::string_view line, std::span<const TalkRow> rows, std::string_view plain) {
   using Leads = TalkRow::Leads;
   const auto opens = [](const TalkRow& r) { return r.leads == Leads::Shop || r.leads == Leads::Sell; };
   if (std::none_of(rows.begin(), rows.end(), opens)) return nullptr;
   const auto chosen = std::find_if(rows.begin(), rows.end(), [&](const TalkRow& r) { return r.words == line; });
   if (chosen != rows.end()) return opens(*chosen) ? &*chosen : nullptr;
-  const GoodsAsked asked = goods_asked(line);
+  const GoodsAsked asked = goods_asked(plain.empty() ? line : plain);
   if (asked == GoodsAsked::None) return nullptr;
   if (asked == GoodsAsked::Selling) {
     const auto at = std::ranges::find(rows, Leads::Sell, &TalkRow::leads);

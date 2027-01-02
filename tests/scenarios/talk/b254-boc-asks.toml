@@ -1,0 +1,84 @@
+# b254: two words near each other find the line. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b254-boc-asks"
+persona = "boc"
+overrides = "pilot-overrides"
+mock = "b254-boc-asks.mock.toml"
+
+[world]
+param = 81405
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why does everybody here worship gold?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Gold is the colour of the Erdtree's light"]
+
+[[step]]
+do = "say"
+text = "Could somebody put that broken Ring back together?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["can mend the Elden Ring"]
+
+[[step]]
+do = "say"
+text = "All these houses and not one of them lived in, where did the villagers go?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["Few folk are left along the roads"]
+
+[[step]]
+do = "say"
+text = "It's strange, I haven't met any young ones."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["Children are hardly ever seen on the roads"]

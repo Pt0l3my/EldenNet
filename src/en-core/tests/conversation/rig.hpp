@@ -139,6 +139,7 @@ class Rig {
     if (knowledge) w.knowledge = &*knowledge;
     w.world_model = world_model;
     if (game_talk) w.game_talk = &*game_talk;
+    if (rows) w.rows = &*rows;
     if (!overheard.empty()) w.just_now = [this](std::size_t) { return overheard; };
     w.decisions = decisions;
     w.decisions_bound_ms = decisions_bound_ms;
@@ -300,6 +301,7 @@ class Rig {
   std::optional<GameTalk> game_talk;                  // the game's own lines ahead, of somebody
   std::vector<std::string> overheard;                 // block 9's "just now", whoever it is for
   std::optional<ConversationWorld::Answer> answer;  // target rule 0's line, while it may be answered
+  std::optional<TalkRows> rows;                     // what somebody's own list holds
   std::optional<std::vector<std::string>> hears;     // who hears the Tarnished (Augur's in_hearing), by persona id
   bool decisions = false;           // the `decisions` slot usable (NPC §9.2's addressee)
   Mono decisions_bound_ms = 1500;   // its first-token bound, cloud's

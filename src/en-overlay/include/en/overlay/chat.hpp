@@ -274,9 +274,10 @@ class Surfaces {
   // The screen beside the one at hand (beside.hpp): when the player wants it, taken at the next show; and what gives
   // GraceUI its place with each feed of the reader's, set before the first show and living longer than the surfaces.
   // "off" where GraceUI can't stand a panel in the world.
-  void beside(beside::When when, std::uint32_t size_pct = 100) noexcept {
+  void beside(beside::When when, std::uint32_t size_pct = 100, bool faces_me = false) noexcept {
     beside_when_ = when;
     beside_scale_ = static_cast<float>(size_pct) / 100.0f;
+    beside_faces_ = faces_me;
   }
   void stand(beside::Stand* s) noexcept;
   [[nodiscard]] bool beside_works() const noexcept { return stand_ != nullptr; }
@@ -569,7 +570,8 @@ class Surfaces {
   // The screen beside the one at hand: its panel, whose list GraceUI draws; the key that shows it, held or not; and the
   // list and the place's words as last given.
   Panel beside_;
-  beside::When beside_when_ = beside::When::Talk;
+  beside::When beside_when_ = beside::When::Key;
+  bool beside_faces_ = false;  // it turns to the Tarnished wherever they stand (offers.faces_me)
   float beside_scale_ = 1.0f;
   beside::Stand* stand_ = nullptr;
   std::uint32_t menu_ = 0;
@@ -597,9 +599,7 @@ class Surfaces {
   std::optional<std::uint64_t> beside_asked_;
   std::uint32_t beside_grant_ = 0;
   surfaces::Caret caret_{};
-  std::optional<proto::TalkHint> last_hint_;
-  std::string last_hint_words_;
-  surfaces::MenuKey last_hint_menu_;
+  std::optional<surfaces::HintLine> last_hint_;
   std::uint64_t pressed_ = 0;   // the last talk key's poll
   bool pressed_by_key_ = true;  // ... and whether its key pressed it (not the pad chord alone), as far as GraceUI says
   bool hotkey_by_ = false;      // GraceUI says what pressed a hotkey (has_cap("hotkey-by"), ABI 1.7, D243)

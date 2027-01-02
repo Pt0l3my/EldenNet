@@ -514,16 +514,18 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
 
   o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"See the lamps"}}});
   REQUIRE(o.requests.size() == 1);
-  // The game's words are in the prompt and in the box alone: what is kept says that something of the list was asked for,
-  // and the call's record names them, for the files to leave out.
+  // The game's words are in the box alone: no word goes with an entry that opens goods, and what is kept says what the
+  // Tarnished did.
   REQUIRE(o.commits.size() == 1);
-  CHECK(o.commits[0].text == kFromTheList);
+  CHECK(o.commits[0].text == kToTheirWares);
   CHECK(o.ui.chat.history.back().text == "See the lamps");
-  CallRecord calls;
-  for (const CallNote& n : o.calls) calls.note(n, 1000);
-  const auto titles = calls.game_titles(o.requests[0].id);  // the stub's prompt tells no list: the one chosen alone
-  REQUIRE(titles.size() == 1);
-  CHECK(titles[0] == "See the lamps");
+  const auto titles_of = [](const Outputs& out) {
+    CallRecord calls;
+    for (const CallNote& n : out.calls) calls.note(n, 1000);
+    const auto t = calls.game_titles(out.requests[0].id);
+    return std::vector<std::string>(t.begin(), t.end());
+  };
+  CHECK(titles_of(o).empty());  // the stub's prompt tells no list
 
   // It opens their goods: the screen is told whose entry it was, until they are put away.
   REQUIRE(o.ui.person);
@@ -534,6 +536,18 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
   o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::PutAway{}}});
   REQUIRE(o.ui.person);
   CHECK_FALSE(o.ui.person->open);
+
+  // One that is talk is said, in the game's words: kept as something asked of them, and named to the call's record, for
+  // the files to leave out.
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  s.t += 250;
+  (void)s.feed(in(with_keeper(test::world(s.t))));
+  o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Ask after the ford"}}});
+  if (!o.requests.empty()) {
+    REQUIRE(o.commits.size() == 1);
+    CHECK(o.commits[0].text == kFromTheList);
+    CHECK(titles_of(o) == std::vector<std::string>{"Ask after the ford"});
+  }
 
   // What has changed counts from the next step; what is another's is nobody's here.
   o = s.feed(rows_of(0x500, {kLampwright[1]}));

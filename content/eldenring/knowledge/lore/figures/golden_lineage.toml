@@ -393,6 +393,7 @@ audience = ["kind:learned", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["radagon", "second consort", "second husband", "rennala's husband", "marika's husband", "second elden lord"]
+looks   = ["man", "champion"]
 see     = ["lore.figures.carian.rennala", "lore.figures.golden_lineage.godfrey"]
 src     = ["lore-note:figures.golden_lineage.radagon"]
 lexicon = ["Radagon", "Golden", "Order", "Rennala", "Marika", "Godfrey"]

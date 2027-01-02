@@ -19,7 +19,10 @@ namespace en::core {
 inline constexpr std::size_t kTalkRowsMost = 12;
 // What stands for one in the store once the Tarnished has said it (the box's buttons say it for them): the game's words
 // are kept in memory alone.
-inline constexpr std::string_view kFromTheList = "(asked for something on their list)";
+inline constexpr std::string_view kFromTheList = "(asked what they had to tell)";
+// And for one that opens goods: nobody says a word for it (the owner, 2027-01-02). What was done, in our own words.
+inline constexpr std::string_view kToTheirWares = "(turned to their wares, to buy)";
+inline constexpr std::string_view kToOwnGoods = "(turned out their own pack, to sell)";
 inline constexpr std::size_t kTalkRowBytes = 96;
 
 struct TalkRow {

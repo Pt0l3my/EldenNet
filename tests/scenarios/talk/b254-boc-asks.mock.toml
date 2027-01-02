@@ -1,0 +1,23 @@
+# The replies of b254-boc-asks.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That is how the faithful see it, at least."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "So it is told, and no more than that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "They have mostly gone, and I keep to myself."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have seen none in a long while."
+first_token_ms = 600
+chunk_ms = 40

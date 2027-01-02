@@ -531,6 +531,7 @@
                 "features.offers",
                 "offers.screen",
                 "offers.size",
+                "offers.faces_me",
                 "features.game_answers"
               ]
             }

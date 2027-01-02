@@ -98,8 +98,9 @@ where it is, and the page says why: put a better one there, and EldenNet takes t
 voice**. Until you do, nothing of yours is said aloud.
 
 From then on each line you send in the chat box is said aloud, and the answer shows once it has ended. The answer is
-made meanwhile, so you wait little longer. In a fight no answer waits for your voice, and the key that skips a page cuts
-it short. **Back to EldenNet's choice** makes you silent again.
+made meanwhile, so you wait little longer. An entry you choose from a character's menu is said too, unless it opens
+goods or another page of the game's. In a fight no answer waits for your voice, and the key that skips a page cuts it
+short. **Back to EldenNet's choice** makes you silent again.
 
 ## Files in the voices folder
 

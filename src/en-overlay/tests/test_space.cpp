@@ -951,8 +951,9 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.fight_lines", true},
                 {"features.game_talks", false},
                 {"features.offers", true},
-                {"offers.screen", "talk"},
+                {"offers.screen", "key"},
                 {"offers.size", 100},
+                {"offers.faces_me", false},
                 {"features.game_answers", false},
                 {"features.turns", false},
                 {"knowledge.lines", 10},
@@ -990,11 +991,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 108);
+  CHECK(s.values().size() == 109);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 108);
+  CHECK(body["description"].size() == 109);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();

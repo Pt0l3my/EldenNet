@@ -204,6 +204,15 @@ see = ["beast.fallen_star_beasts", "person.radahn", "power.glintstone_sorcery", 
 opens = "part"
 
 [[record]]
+id = "power.mending_the_ring"
+kind = "power"
+title = "Mending the Ring"
+themes = ["rule", "grace"]
+entries = ["lore.powers.ring_and_runes.mending"]
+see = ["event.the_time_before_the_war"]
+opens = "start"
+
+[[record]]
 id = "power.elden_ring"
 kind = "power"
 title = "The Elden Ring"

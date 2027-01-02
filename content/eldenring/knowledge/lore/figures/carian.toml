@@ -13,7 +13,7 @@ audience = ["home:liurnia", "home:raya_lucaria", "heard"]
 subjects = ["boss:rennala", "w:queen_fallen", "region:raya_lucaria", "region:liurnia"]
 when    = ["true"]
 spoiler = 0
-topics  = ["rennala", "queen of the academy", "queen of the lake", "carian"]
+topics  = ["rennala", "queen of the academy", "queen of the lake", "carian", "with the egg", "with an egg", "holding an egg"]
 see     = ["lore.places.liurnia.lake_country", "lore.peoples.sorcerers.academy_folk"]
 src     = ["lore-note:figures.carian.rennala"]
 lexicon = ["Rennala"]
@@ -102,7 +102,7 @@ called  = "Blaidd"
 audience = ["faction:carian"]
 when    = ["reached('liurnia') && passed('ranni.in_service') && !passed('iji.told_of_death')"]
 spoiler = 2
-topics  = ["blaidd", "half-wolf"]
+topics  = ["blaidd", "half-wolf", "wolf man", "wolf's head", "head of a wolf", "wolf-headed"]
 looks   = ["head", "tall", "huge", "armour", "fur", "cloak", "greatsword", "warrior", "knight", "growling"]
 see     = ["lore.places.liurnia.manor"]
 src     = ["lore-note:figures.carian.blaidd"]
@@ -162,6 +162,35 @@ content = "base"
 drafted = "assisted"
 review  = "B103-things-nobody-could-name"
 text    = "Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to find a home for the albinaurics."
+
+# B251: the rider who bars the way out of the manor; whose guard she is stays with the house. An entry of its own, for a
+# question on the manor or on the albinaurics brings the knight herself. `by_name`: its search words alone find it.
+[[entry]]
+id      = "lore.figures.carian.manor_shade"
+about   = "loretta"
+audience = ["faction:carian", "home:liurnia~rumour", "kind:soldier~rumour"]
+subjects = ["region:liurnia"]
+when    = ["true"]
+spoiler = 0
+topics  = ["knight in the manor", "rider in the manor", "end of the manor", "behind the manor", "back of the manor", "ghost knight", "ghostly knight", "ghost horse", "ghost on the horse", "horse of light", "loretta's shade", "ghost of loretta"]
+src     = ["lore-note:figures.carian.manor_shade"]
+lexicon = ["Loretta", "Caria", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B251-who-is-the-man-with"
+by_name = true
+
+  [[entry.part]]
+  id      = "rider"
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A shade of the knight Loretta rides behind Caria Manor, on a horse as pale as herself, and lets no one go on to the towers."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.manor_knight')"]
+    spoiler = 1
+    text    = "The shade of the knight Loretta, who rode behind Caria Manor and let no one go on to the towers, is gone."
 
 # B193: what a stranger asks who would begin again. The larval tear itself is told with the people of the night.
 [[entry]]

@@ -11,6 +11,10 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2027-01-02 `tests/pages/golden/{settings.interface,tools.report,tools.report.world}-1920x1080.txt`, the browser's text
+  of the closed game and the states' `topics.json`: a screen beside somebody has nothing to do with the chat box any more
+  ("Beside them in the world" has three values, "Only with its key" as shipped), and "Always turned to me" is the 109th
+  setting (the owner's notes on prealpha.26, 0024 §12).
 - 2027-01-01 `tests/pages/golden/settings.interface-1920x1080.txt`: the chat box's text size is a number from 5 to 20, on
   a slider, in place of Small, Medium and Large (the owner's notes on prealpha.25); drawn by GraceUI 01829fc, which
   becomes 0.2.203.
