@@ -537,11 +537,11 @@ one go follow in the next package, behind "Buy and sell from the floating screen
 
 ## 13. The owner's round with prealpha.27
 
-*2027-01-02: eight steps, all as expected.* The game's two pages were read right at every look (WHY§2251), so buying and
+*2027-01-02: eight steps, all as expected.* The game's two pages were read right at every look (WHY§2253), so buying and
 selling in one go are built on it. What the owner asked for:
 
 - "when closing down original game NPC menu and go back to choices menu, the eldennet chatbox automatically opens, can
-  you turn that off please." Over somebody's own list nothing of ours opens by itself (WHY§2252). §9's box stays for a
+  you turn that off please." Over somebody's own list nothing of ours opens by itself (WHY§2254). §9's box stays for a
   question of theirs.
 - "I'd say I prefer the "always turned to me" toggled on." It is on as shipped.
 - "the floating manu is always behind my character, but I would like if that translucent area wasn't there around my

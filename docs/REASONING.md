@@ -2264,12 +2264,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2246 | 2027-01-02 | A state that a word begins needs more than words to end it | METHOD | `#prompt` `#safety` |
 | 2247 | 2027-01-02 | A sale has a lock, a proof and a list of its own, beside the purchase it is built like | DECIDED | `#menu` `#purchase` `#sale` |
 | 2248 | 2027-01-02 | What prealpha.27 stands on, and a suite that said more than it had run | METHOD | `#engine` `#release` `#testing` |
-| 2249 | 2027-01-02 | What a prompt says of the newest line alone is lost one line later | FACT | `#prompt` `#dialogue` |
-| 2250 | 2027-01-02 | How a thing goes on, or how it ends: measure which list errs more dearly | METHOD | `#search` `#dialogue` |
-| 2251 | 2027-01-02 | prealpha.27's round: both of the game's pages were read right at every look, and what else it showed | FACT | `#engine` `#goods` `#reading` |
-| 2252 | 2027-01-02 | Over somebody's own list nothing of ours opens by itself: the list is up again each time a page of its shuts | DECIDED | `#engine` `#chatbox` `#question` |
-| 2253 | 2027-01-02 | One limit for everybody's replies: 60 words, 80 at most, and a profile's own number is read no more | DECIDED | `#engine` `#prompt` `#settings` |
-| 2254 | 2027-01-02 | What is left of a reply once repeats are taken out can be less than an answer | FACT | `#engine` `#dialogue` |
+| 2251 | 2027-01-02 | What a prompt says of the newest line alone is lost one line later | FACT | `#prompt` `#dialogue` |
+| 2252 | 2027-01-02 | How a thing goes on, or how it ends: measure which list errs more dearly | METHOD | `#search` `#dialogue` |
+| 2253 | 2027-01-02 | prealpha.27's round: both of the game's pages were read right at every look, and what else it showed | FACT | `#engine` `#goods` `#reading` |
+| 2254 | 2027-01-02 | Over somebody's own list nothing of ours opens by itself: the list is up again each time a page of its shuts | DECIDED | `#engine` `#chatbox` `#question` |
+| 2255 | 2027-01-02 | One limit for everybody's replies: 60 words, 80 at most, and a profile's own number is read no more | DECIDED | `#engine` `#prompt` `#settings` |
+| 2256 | 2027-01-02 | What is left of a reply once repeats are taken out can be less than an answer | FACT | `#engine` `#dialogue` |
+| 2257 | 2027-01-02 | A button belongs to whoever its list is of, not to the talk that runs: "Buy" did nothing once our own talk had ended | FACT | `#engine` `#goods` |
 
 ## Entries
 
@@ -32083,7 +32084,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - Single files that compile say little of a whole library: a name given twice, in two files of the shell, stood in a
   shared branch for three commits. The shell is built whole before its branch is pushed.
 
-### 2249. What a prompt says of the newest line alone is lost one line later
+### 2251. What a prompt says of the newest line alone is lost one line later
 
 `2027-01-02` · FACT · `#prompt` `#dialogue` · refs: V139, B265, WHY§2244
 
@@ -32095,7 +32096,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - So a sentence that hangs on a line of the Tarnished's is measured on the turn after as well, before it counts as a
   mend.
 
-### 2250. How a thing goes on, or how it ends: measure which list errs more dearly
+### 2252. How a thing goes on, or how it ends: measure which list errs more dearly
 
 `2027-01-02` · METHOD · `#search` `#dialogue` · refs: B265, B267, V140, WHY§2246
 
@@ -32107,7 +32108,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - It was guessed here, and wrongly: with the sentence still standing at a remark, 37 of 60 replies refused the deed
   once more instead of taking up what was said, and 12 of 60 without it (V140).
 
-### 2251. prealpha.27's round: both of the game's pages were read right at every look, and what else it showed
+### 2253. prealpha.27's round: both of the game's pages were read right at every look, and what else it showed
 
 `2027-01-02` · FACT · `#engine` `#goods` `#reading` · refs: O286, WHY§2247, WHY§2248, proposal 0024 §13
 
@@ -32121,7 +32122,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - The key that puts our screen away while the right mouse button is held gave that press to the game, and the hidden
   pointer still lit things on the screen while the camera turned. Both are GraceUI's, for its 0.2.206.
 
-### 2252. Over somebody's own list nothing of ours opens by itself: the list is up again each time a page of its shuts
+### 2254. Over somebody's own list nothing of ours opens by itself: the list is up again each time a page of its shuts
 
 `2027-01-02` · DECIDED · `#engine` `#chatbox` `#question` · refs: O286, proposal 0024 §9, proposal 0024 §13
 
@@ -32133,7 +32134,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - An entry wished for from our screen needs the keys held while its line is lit and chosen. For that a box opens that
   holds them and draws nothing, for as long as the choice takes.
 
-### 2253. One limit for everybody's replies: 60 words, 80 at most, and a profile's own number is read no more
+### 2255. One limit for everybody's replies: 60 words, 80 at most, and a profile's own number is read no more
 
 `2027-01-02` · DECIDED · `#engine` `#prompt` `#settings` · refs: O289, NPC §3.1, NPC §8.5, V141
 
@@ -32146,12 +32147,23 @@ docs/proposals/0018-the-games-talk-taken-over.md
   it is the same field as before, so that an older layer with a number in it keeps its effect.
 - Whether the sentence of the task names the number at all is V141's to measure.
 
-### 2254. What is left of a reply once repeats are taken out can be less than an answer
+### 2256. What is left of a reply once repeats are taken out can be less than an answer
 
-`2027-01-02` · FACT · `#engine` `#dialogue` · refs: WHY§2120, WHY§2249, O289
+`2027-01-02` · FACT · `#engine` `#dialogue` · refs: WHY§2120, WHY§2251, O289
 
 - A sentence said before is left out later in a reply. Of "I am not. I keep the light, as I told you." that left "I am
   not.": one of the lines that made no sense to the owner. Where fewer than five words are left, as much of what was
   left out comes back as makes a thought of it, in its place behind them.
 - And a reply to a deed (something bought) was never held against what was said before, since no line stands there: the
   same 27 words came twice. It is now.
+
+### 2257. A button belongs to whoever its list is of, not to the talk that runs: "Buy" did nothing once our own talk had ended
+
+`2027-01-02` · FACT · `#engine` `#goods` · refs: O286, proposal 0024 §12, WHY§2254
+
+- Since prealpha.27 the goods stay on the screen beside somebody after our talk with them is over. The button under them
+  still asked the running talk whom to buy from, found none, and did nothing and said nothing. No case had pressed it
+  there: the walk through the market pressed only while a talk ran.
+- It asks the list itself now. The goods stand again beside the game's own list once something has been bought or sold,
+  so that the next purchase goes from there, and the walk presses there too.
+- Where a thing on the screen outlives what it was opened by, each of its buttons is pressed in that state once.

@@ -7265,6 +7265,12 @@ game's own page opened each time. But "it seems sell menu does not exist yet in 
 into the game's own page for selling isn't what they meant. So selling gets a list on our screen, and then a button that
 sells, by the road that "Buy" will take, behind the same switch and with the same checks. Proposal 0024 §11.
 
+*Note (2027-01-02, the owner after their round with prealpha.27).* Over somebody's own list our chat box no longer opens
+by itself: "when closing down original game NPC menu and go back to choices menu, the eldennet chatbox automatically
+opens, can you turn that off please. going back to choices menu does not mean the user wants chatbox open as well." The
+hint stays and the talk key opens it; a plain question still brings it up. This amends O286's signal for lists alone.
+Proposal 0024 §13, WHY§2254.
+
 ## O287
 
 **May the sentence against repeated offers go in, though it missed its bar by one?** · *2026-12-28 · Decided by the owner: yes*
@@ -7311,12 +7317,6 @@ what can go wrong said beside it, so that turning it on is theirs.
 
 **Follows from.** The working rules of `CLAUDE.md`; O86, O261, O268, O286.
 
-*Note (2027-01-02, the owner after their round with prealpha.27).* Over somebody's own list our chat box no longer opens
-by itself: "when closing down original game NPC menu and go back to choices menu, the eldennet chatbox automatically
-opens, can you turn that off please. going back to choices menu does not mean the user wants chatbox open as well." The
-hint stays and the talk key opens it; a plain question still brings it up. This amends O286's signal for lists alone.
-Proposal 0024 §13, WHY§2252.
-
 ## O289
 
 **How long may a reply be, and who says so?** · *2027-01-02 · Decided by the owner*
@@ -7338,4 +7338,4 @@ profile sets a number, nor a stage of one; where an older file has one it is pas
 20 words, or a player's own limit below that. At most three sentences, as before. Whether the prompt names the number at
 all is being measured (V141).
 
-**Follows from.** NPC §3.1 and §8.5; WHY§2253, WHY§2254.
+**Follows from.** NPC §3.1 and §8.5; WHY§2255, WHY§2256.
