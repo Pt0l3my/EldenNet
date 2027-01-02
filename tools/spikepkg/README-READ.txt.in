@@ -142,9 +142,7 @@ The steps
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Both go into the packed file.
 
-6. TELL ME IN THE CHAT only what no note of yours says already, and whether the game stuttered. And one thing that I
-   don't know: WHICH TWO KEYS the game shows at the ends of the row of small pictures at the top of the page, and
-   whether you ever changed the game's keys. EldenNet would press them for you to come to the right kind.
+6. TELL ME IN THE CHAT only what no note of yours says already, and whether the game stuttered.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again, and send its folder as it is. You never need to copy a line from the console: everything it

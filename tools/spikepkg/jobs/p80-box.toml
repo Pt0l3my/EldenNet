@@ -34,7 +34,7 @@ expect = ["looks"]
 [[step]]
 # (Quarry's question: which kinds the page for buying has, and how many cells with each. Rounds 73 and 75 saw the first alone.)
 do = "Open his shop, and go through all its KINDS"
-detail = "Talk to him, and choose the line for buying. At the top of the page stands a row of small pictures, with a key shown at each end. Press the one at the RIGHT end again and again, and count to two after each press, until the first picture is lit again. If it stops at the last one, go back with the other key. Choose nothing. Hands off, and press Pause."
+detail = "Talk to him, and choose the line for buying. At the top of the page stands a row of small pictures, with a key at each end: Z and X, unless you changed the game's keys. Press the RIGHT one (X) about 14 times, and count to two after each press, until the FIRST picture is lit again. If it stops at the last one, go back with Z. Choose nothing. Hands off, and press Pause."
 button = "The first kind is shown again"
 expect = ["field:6"]
 
