@@ -288,6 +288,43 @@ TEST_CASE("wares: a tab has its own goods, and the open one stays when its last 
   CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys"});
 }
 
+TEST_CASE("wares: shown again soon, as after a purchase, the same shop comes back on the same kind") {
+  Stall s;
+  s.w.open(100, 199, "Tinker's wares", s.now);
+  s.w.show(true, s.now);
+  s.run(1000);
+  const auto away = [&s](std::uint64_t ms) {
+    s.w.show(false, s.now);
+    s.run(ms);
+    s.w.show(true, s.now);
+    s.step();
+  };
+  s.w.turn("arrows");
+  s.step();
+  away(20'000);
+  CHECK(s.last().at("tab") == "arrows");
+  CHECK(ids(s.last().at("rows")) == std::vector<std::string>{"g102"});
+  away(20'000);  // and once more, with no turn between
+  CHECK(s.last().at("tab") == "arrows");
+  away(kWaresBackMs);
+  CHECK(s.last().at("tab") == "all");
+  // The last of its kind was bought.
+  s.w.turn("arrows");
+  s.things[1].offered = false;
+  s.run(kWaresLookMs + 500);
+  CHECK(s.last().at("rows").empty());
+  away(20'000);
+  CHECK(s.last().at("tab") == "all");
+  CHECK(ids(s.last().at("tabs")) == std::vector<std::string>{"all", "tools", "keys"});
+  // Another shop begins with all of it.
+  s.w.turn("tools");
+  s.w.show(false, s.now);
+  s.w.open(200, 299, "", s.now);
+  s.w.show(true, s.now);
+  s.step();
+  CHECK(s.last().at("tab") == "all");
+}
+
 TEST_CASE("wares: a shop with all its goods of one kind has nothing to turn to") {
   Stall s;
   for (auto& t : s.things) t.tab = WareTab::Head;

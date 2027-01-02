@@ -884,6 +884,58 @@ TEST_CASE("own goods: until the player turns, the first tab is the open one, wha
   }
 }
 
+TEST_CASE("own goods: shown again soon, as after a sale, they come back on the same kind") {
+  Sack s;
+  for (std::uint32_t i = 0; i < 230; ++i) {
+    s.add({ItemKind::Weapon, 1'000'000 + 100 * i}, {.name = "Knife " + std::to_string(i), .tab = WareTab::Melee});
+  }
+  s.add(tool(90), {.name = "Tin whistle"});
+  for (std::uint32_t i = 0; i < 40; ++i) {
+    s.add(tool(100 + i), {.name = "Root " + std::to_string(i), .tab = WareTab::Upgrading}, 3);
+  }
+  s.open();
+  s.run(3'000);
+  const auto tabs = each(s.last().at("tabs"), "id");
+  REQUIRE(tabs.size() == 4);
+  const std::string roots = tabs[1];
+  CHECK(s.last().at("tab") == "tools");
+  // A talk of the game's: they go, and the shop's goods are read ahead meanwhile.
+  const auto away = [&s](std::uint64_t ms) {
+    s.own.close();
+    s.w.open(10, 20, "", s.now);
+    s.answers = false;
+    s.run(ms);
+    s.answers = true;
+  };
+  s.w.turn(roots);
+  s.run(300);
+  away(20'000);
+  s.all.back().many = 2;
+  s.open();
+  s.step();  // the first of them
+  CHECK(s.last().at("tab") == roots);
+  s.run(3'000);
+  CHECK(s.last().at("tab") == roots);
+  CHECK(s.last().at("rows").size() == 40);
+  // Once more, with no turn between; and then another kind, for the player's own turn counts.
+  away(20'000);
+  s.open();
+  s.run(3'000);
+  CHECK(s.last().at("tab") == roots);
+  s.w.turn("weapons_2");
+  s.run(300);
+  CHECK(s.last().at("tab") == "weapons_2");
+  away(20'000);
+  s.open();
+  s.run(3'000);
+  CHECK(s.last().at("tab") == "weapons_2");
+  // Long after that they begin as ever.
+  away(kWaresBackMs);
+  s.open();
+  s.run(3'000);
+  CHECK(s.last().at("tab") == "tools");
+}
+
 TEST_CASE("own goods: put away, nothing of them is left, and a shop after them is a shop") {
   Sack s;
   s.add(tool(1), {.name = "Tin whistle", .icon = 4}, 2);

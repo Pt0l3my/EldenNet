@@ -44,6 +44,9 @@ inline constexpr std::uint64_t kWaresSheetMs = 500, kWaresSheetMostMs = 4'000;
 inline constexpr std::uint32_t kWaresCell = 128;        // a cell's side in pixels
 inline constexpr std::size_t kWaresNote = 400;          // characters of a good's words, likewise
 inline constexpr std::size_t kWaresBytes = 65'536;      // of a body
+// Goods that are shown again within this open on the same kind as before: something was bought or sold, and the player
+// goes on with more of it.
+inline constexpr std::uint64_t kWaresBackMs = 120'000;
 inline constexpr std::size_t kWaresRows = 200;          // and its rows
 inline constexpr std::size_t kWaresTabs = 24;           // and its tabs
 inline constexpr std::uint32_t kWaresAcross = 16;       // cells of a sheet side by side, at most: 2,048 pixels
@@ -225,6 +228,15 @@ class Wares {
   std::optional<std::uint32_t> runes_;
   std::string tab_{kAll};
   std::uint32_t turns_ = 0;       // of the tab, since it is shown
+  // The kind that was open as the goods went, and the one that they come back on until the player turns to another.
+  struct Left {
+    bool own = false;
+    std::uint32_t first = 0;
+    std::string tab;
+    std::uint64_t ms = 0;
+  };
+  std::optional<Left> left_;
+  std::string back_;  // empty: none
 
   std::uint32_t ref_ = 0;
   Asked asked_ = Asked::Nothing;

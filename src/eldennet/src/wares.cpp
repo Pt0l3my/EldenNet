@@ -209,12 +209,21 @@ void Wares::show(bool shown, std::uint64_t now_ms) {
     n.turns = turns_;
     n.ms = static_cast<std::uint32_t>(now_ms - shown_ms_);
     notes_.push_back(n);
+    left_ = Left{own_, first_, tab_, now_ms};
     forget_shown();
     return;
   }
   shown_ = true;
   shown_ms_ = now_ms;
-  tab_ = std::string(kAll);
+  const auto left = std::exchange(left_, std::nullopt);
+  const bool again = left && left->own == own_ && (own_ || left->first == first_) && now_ms - left->ms < kWaresBackMs;
+  back_ = again ? left->tab : std::string();
+  tab_ = back_.empty() ? std::string(kAll) : back_;
+  if (!own_ && !back_.empty()) {  // the last of that kind may have been the one that was bought
+    const std::vector<Page> there = pages();
+    const auto p = std::ranges::find(there, tab_, &Page::id);
+    if (known_ && (p == there.end() || p->goods.empty())) tab_ = back_ = std::string(kAll);
+  }
   turns_ = 0;
   sheet_wait_ms_ = kWaresSheetMs;
   stay_on_a_tab();
@@ -500,6 +509,7 @@ void Wares::turn(std::string_view tab) {
                           : tab == kAll || there_is(kShelves, tab, &ShelfWords::id);
   if (!there) return;
   tab_ = std::string(tab);
+  back_.clear();
   ++turns_;
   body_new_ = body_now_ = true;
   sheet_wait_ms_ = kWaresSheetMs;
@@ -543,8 +553,10 @@ std::vector<Wares::Page> Wares::pages() const {
 
 void Wares::stay_on_a_tab() {
   if (!own_) return;
+  // (Those of the player's own come a few at a time, and the kind may not be there yet.)
+  if (!back_.empty()) tab_ = back_;
   const std::vector<Page> there = pages();
-  if (turns_ != 0) {
+  if (turns_ != 0 || !back_.empty()) {
     if (there_is(there, tab_, &Page::id)) return;
     // The last of its kind that is left.
     const auto of_kind = std::find_if(there.rbegin(), there.rend(), [&](const Page& p) { return kind_of(p.id) == kind_of(tab_); });
