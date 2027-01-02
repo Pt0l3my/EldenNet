@@ -839,8 +839,9 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
 - g DataPiler's replay harness: recordings replayed through EldenNet's engine outside the game, with the owner's model services [planned]
   - needs: f, S8
   - refs: O74, WHY§1556
-  - gives: a question for the owner first. Recommended (K389, QY32): DataPiler gains no network, and live runs stay
-    jobpacks for LLM Jobrunner, which the engine's own tool writes and reads back.
+  - gives: decided on 2027-01-01 (DataPiler's DP69, under DP68): DataPiler makes no call over the network, and live runs
+    stay jobpacks for LLM Jobrunner, which the engine's own tool writes and reads back. What is left waits for
+    recordings (f).
 - h DataPiler runs the derivation's offline round with EldenNet's devkit tool on the game's executable, checks that the result holds only numbers and wildcarded patterns, and packs it to send (DataPiler DP36) [done]
   - needs: S10.1.a
   - refs: O89, O73
