@@ -76,13 +76,17 @@ constinit en::shell::PageCheck* g_page = nullptr;  // the game's own page of goo
 
 void write(const en::shell::PageCheck::Note& n) {
   using Side = en::shell::PageCheck::Side;
-  log(Line("wares").word("what", "page")
-          .word("side", n.side == Side::Buy ? "buy" : n.side == Side::Sell ? "sell" : "unknown").num("looks", n.looks)
-          .num("untold", n.untold).num("cells", n.cells).num("things", n.things)
-          .num("counted", n.counted).num("count_ours", n.count_ours).num("orders", n.orders)
-          .num("orders_ours", n.orders_ours).num("lit", n.lit).num("ours", n.ours)
-          .num("in_order", n.in_order).num("empty", n.empty).num("strange", n.strange).num("unheld", n.unheld)
-          .num("tabs", n.tabs).num("boxes", n.boxes).num("ms", n.ms));
+  Line l("wares");
+  l.word("what", "page").word("side", n.side == Side::Buy ? "buy" : n.side == Side::Sell ? "sell" : "unknown")
+      .num("looks", n.looks).num("untold", n.untold).num("cells", n.cells).num("things", n.things)
+      .num("counted", n.counted).num("count_ours", n.count_ours).num("orders", n.orders)
+      .num("orders_ours", n.orders_ours);
+  if (n.orders != n.orders_ours) l.num("lacks", n.lacks).num("extra", n.extra).num("turned", n.turned);
+  l.num("lit", n.lit).num("ours", n.ours);
+  // Only a merchant's are held against their places one by one: a 0 for the player's own said that none was right.
+  if (n.side == Side::Buy) l.num("in_order", n.in_order).num("kinds", n.kinds).num("kinds_ours", n.kinds_ours);
+  log(l.num("empty", n.empty).num("strange", n.strange).num("unheld", n.unheld).num("tabs", n.tabs).num("boxes", n.boxes)
+          .num("ms", n.ms));
 }
 
 void write(const Wares::Note& n) {
@@ -273,6 +277,7 @@ void page_step(const Wares* w, const en::proto::WorldSnapshot* snapshot, std::ui
   const bool was_up = page.up();
   PageCheck::Ours ours;
   std::vector<en::proto::OwnThing> goods;
+  std::vector<PageCheck::Row> rows;
   if (side == PageCheck::Side::Sell && g_own != nullptr) {
     ours = {g_own->read, g_own->newest.things};
     if (g_own->news && g_own->news->whole) {
@@ -289,9 +294,11 @@ void page_step(const Wares* w, const en::proto::WorldSnapshot* snapshot, std::ui
     }
   } else if (side == PageCheck::Side::Buy && w != nullptr && w->is_open() && !w->is_own() && w->known()) {
     for (const Wares::Good& g : w->goods()) {
-      goods.push_back({{g.thing.value_or(en::proto::ItemKind::Goods), g.thing ? g.number : 0u}, 0, 1, false});
+      const en::proto::WareThing ware{g.thing.value_or(en::proto::ItemKind::Goods), g.thing ? g.number : 0u};
+      goods.push_back({ware, 0, 1, false});
+      if (g.tab) rows.push_back({static_cast<std::uint8_t>(*g.tab), ware, 0});
     }
-    ours = {true, goods};
+    ours = {true, goods, rows};
   }
   page.look(ui, side, ours, now);
   // What was bought or used since the list was read is missing there.

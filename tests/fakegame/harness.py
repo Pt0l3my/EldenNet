@@ -7095,7 +7095,9 @@ def check_wares_page(r):
                                      "in_order", "empty", "strange", "unheld", "tabs", "boxes")) for e in pages]
     need(told == [("buy", "4", "5", "1", "0", "1", "0", "4", "4", "2", "0", "0", "0", "1", "0"),
                   ("buy", "5", "5", "1", "1", "1", "1", "5", "5", "5", "0", "0", "0", "1", "0"),
-                  ("sell", "8", "308", "2", "0", "2", "0", "4", "3", "0", "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
+                  ("sell", "8", "308", "2", "0", "2", "0", "4", "3", None, "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
+    need([tuple(e.get(k) for k in ("lacks", "extra", "turned")) for e in pages[:2]] == [("0", "1", "0"), (None, None, None)],
+         "what is between each page and ours: %s" % pages, failures)
     need(all(e.get("untold") == "0" and int(e.get("looks", 0)) >= 20 for e in pages), "the looks: %s" % pages, failures)
     return failures + en_log_is_clean(r)
 

@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -82,12 +83,15 @@ TEST_CASE("page check: on the page where the player sells a cell is ours by its 
 TEST_CASE("page check: on a merchant's page a good is ours by its kind and number, and in order by its place") {
   Played p;
   p.side = Side::Buy;
+  p.ui.shop_page->tab = 0;
   p.ours = {thing(ItemKind::Goods, 100, 0), thing(ItemKind::Goods, 200, 0), thing(ItemKind::Weapon, 300, 0)};
   p.on(0, ItemKind::Goods, 100, 77, 99);  // a handle there says nothing
   p.on(1, ItemKind::Weapon, 300);
   p.on(2, ItemKind::Goods, 200);
   p.on(3, ItemKind::Goods, 300);
-  CHECK(p.closed() == Note{Side::Buy, 4, 0, 20, 3, 0, 0, 0, 0, 4, 3, 1, 0, 1, 0, 1, 0, 300});
+  p.ui.shop_page->tab = 5;  // a kind alone: its places are others
+  p.on(0, ItemKind::Goods, 100);
+  CHECK(p.closed() == Note{Side::Buy, 5, 0, 20, 3, 0, 0, 0, 0, 5, 4, 1, 0, 1, 0, 2, 0, 400});
 }
 
 TEST_CASE("page check: what we have may come after the page, and a cell that wasn't ours becomes so") {
@@ -150,6 +154,7 @@ TEST_CASE("page check: a page has gone when another window is up, when none was 
   }
   SUBCASE("another page at once") {
     p.ui.talk_window_number = 5;
+    p.ui.shop_page->tab = 0;
     p.side = Side::Buy;
     p.on(0, ItemKind::Goods, 500);
     CHECK(p.check.up());
@@ -288,6 +293,33 @@ TEST_CASE("page check: a page's whole list is ours where it has just our things 
     CHECK(orders() == Orders{1, 0});
     look(proto::Ui::kNoTab, {a, b, c});
     CHECK(orders() == Orders{1, 1});
+  }
+  SUBCASE("where they buy, a kind by itself, each one behind all goods") {
+    p.side = Side::Buy;
+    const auto kinds = [&] {
+      const auto n = p.closed();
+      REQUIRE(n.has_value());
+      CHECK(n->counted == 0);
+      CHECK(n->in_order == 0);
+      CHECK(std::tuple(n->lacks, n->extra, n->turned) == std::tuple(0u, 0u, 0u));
+      return std::tuple(n->orders, n->orders_ours, n->kinds, n->kinds_ours);
+    };
+    p.ui.shop_page->counted = true;
+    p.ui.shop_page->filled = 2;  // and its count is no count of all
+    look(1, {b, a, none, none, none});
+    look(9, {c, none, none, none, none});
+    look(4, {none, none, none, none, none});
+    CHECK(kinds() == std::tuple(0u, 0u, 3u, 3u));
+    look(0, {a, b, c});
+    p.ui.shop_page->counted = false;
+    look(1, {a, b});
+    look(8, {c});
+    look(18, {none});
+    look(19, {none});  // there are 18
+    const auto n = p.closed();
+    REQUIRE(n.has_value());
+    CHECK(std::tuple(n->orders, n->orders_ours, n->kinds, n->kinds_ours) == std::tuple(1u, 1u, 3u, 1u));
+    CHECK(std::pair(n->counted, n->count_ours) == std::pair(1u, 0u));
     ours.known = false;
     look(0, {a, b, c});
     CHECK(orders() == Orders{0, 0});
@@ -304,4 +336,40 @@ TEST_CASE("page check: of one page no more cells are kept than it has room for")
   CHECK(n->lit == kPageCells);
   CHECK(n->strange == kPageCells);
   CHECK(n->looks == kPageCells + 50);
+}
+
+TEST_CASE("page check: where a page isn't ours the line says what is between the two, by the newest look at each tab") {
+  Played p;
+  p.side = Side::Buy;
+  for (std::uint32_t i = 0; i < 6; ++i) p.ours.push_back(thing(ItemKind::Goods, 500 + i, 0));
+  const auto look = [&](std::vector<std::uint32_t> there) {
+    p.ui.shop_page->tab = 0;
+    p.ui.page_things.clear();
+    for (const std::uint32_t n : there) {
+      REQUIRE(p.ui.page_things.try_push_back({n == 0 ? 0 : proto::page_thing(ItemKind::Goods, n), 7}));
+    }
+    p.look(&p.ui);
+  };
+  using Apart = std::tuple<std::uint32_t, std::uint32_t, std::uint32_t>;
+  const auto apart = [&] {
+    const Note n = p.closed().value_or(Note{});
+    CHECK(n.orders == 1);
+    CHECK((n.orders_ours == 1) == (Apart{n.lacks, n.extra, n.turned} == Apart{0, 0, 0}));
+    return Apart{n.lacks, n.extra, n.turned};
+  };
+  look({500, 501, 502, 503, 504, 505});
+  CHECK(apart() == Apart{0, 0, 0});
+  look({500, 501, 9, 502, 503, 504, 505});  // one that we leave out
+  CHECK(apart() == Apart{1, 0, 0});
+  look({500, 501, 0, 0, 503, 504, 505});
+  CHECK(apart() == Apart{0, 1, 0});
+  look({503, 504, 505, 500, 501, 502});  // two sorts the other way about
+  CHECK(apart() == Apart{0, 0, 1});
+  look({505, 504, 503, 502, 501, 500});
+  CHECK(apart() == Apart{0, 0, 5});
+  look({500, 500, 501, 502, 503, 504, 505});  // one twice, which we have once
+  CHECK(apart() == Apart{1, 0, 0});
+  look({7, 8, 9});
+  look({500, 501, 502, 503, 504, 505});
+  CHECK(apart() == Apart{0, 0, 0});
 }
