@@ -392,6 +392,9 @@ class Shop {
     if (const auto a = l_.ask()) {
       if (!own_ || a->kind != WaresAsk::Kind::Own || (a->ref & kListRefs) == 0) fail("a question that isn't the list's");
       listed_ = a;
+      listed_ms_ = now_;
+    } else if (listed_ && now_ - listed_ms_ >= kWaresLateMs) {
+      listed_.reset();  // given up: an answer now is nobody's
     }
     if (const auto n = l_.note(); n && n->read && (n->lost != 0 || n->miss != proto::OwnMiss::None)) fail("a list read with a part lost");
     o_.tick(now_);
@@ -531,6 +534,7 @@ class Shop {
   OwnGoods o_;
   OwnList l_;
   std::optional<WaresAsk> listed_;   // its question
+  std::uint64_t listed_ms_ = 0;      // and when it came
   std::vector<Carried> has_;         // what the player carries, while their own goods are open
   std::uint32_t long_lists_ = 0;
   std::optional<WaresAsk> things_;   // the question for some of them
