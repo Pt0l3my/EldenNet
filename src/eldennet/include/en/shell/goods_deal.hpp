@@ -31,6 +31,11 @@ namespace en::shell {
 
 // For the page to come, or a kind of things on it, and to be told whole.
 inline constexpr std::uint64_t kDealPageMs = 4'000;
+// For all of that together, until the light is sent to the thing: with what then follows (goods_pick.hpp) the core has its
+// word in time (core::Purchase waits 25 s for it).
+inline constexpr std::uint64_t kDealFindMs = 6'000;
+inline constexpr std::uint64_t kDealMostMs = kDealFindMs + kGoodsMs + kGoodsPaidMs + kGoodsProofMs + kGoodsLeaveMs;
+static_assert(kDealMostMs < 25'000);
 
 // What the core is told.
 [[nodiscard]] core::BuyEnd told(GoodsEnd e) noexcept;

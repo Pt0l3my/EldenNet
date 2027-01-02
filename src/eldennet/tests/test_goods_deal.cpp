@@ -358,6 +358,28 @@ TEST_CASE("a deal: a page that doesn't come to the kind of things is left to the
   CHECK(to_string(c.done(3).how) == "shown");
 }
 
+TEST_CASE("a deal: many kinds away on a slow page, and it is left to the player while the core still waits") {
+  Counter c = counter(true);
+  const auto last = static_cast<std::uint8_t>(proto::kWareTabs.size() - 1);
+  c.wants = static_cast<proto::WareTab>(last);
+  c.tab = last;
+  c.shown();
+  c.tab = 0;
+  std::uint64_t next = 0;
+  c.says = [&next](Counter& at, PageTap) {
+    if (at.now < next) return std::optional(Tapped::Later);
+    next = at.now + 700;
+    return std::optional<Tapped>();
+  };
+  const std::size_t before = c.shop.chosen.size();
+  const auto end = c.done(3);
+  CHECK(to_string(end.how) == "unsure");
+  CHECK(end.ms >= kDealFindMs);
+  CHECK(end.ms < kDealFindMs + 200);
+  CHECK(c.kinds.size() >= 6);
+  CHECK(c.shop.chosen.size() == before);
+}
+
 TEST_CASE("a deal: a second order while one is under way ends at once, and the first goes on") {
   Counter c = counter(false);
   c.shown();

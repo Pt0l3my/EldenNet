@@ -183,7 +183,7 @@ std::optional<GoodsDeal::End> GoodsDeal::step(const Look& look, LineTaps::Hand h
       return ended(up ? GoodsEnd::Unsure : GoodsEnd::Gone, now);
     }
     if (!taps_.busy()) {
-      if (now < from_ms_ + kDealPageMs) return std::nullopt;
+      if (now < from_ms_ + kDealPageMs && now < order_->since + kDealFindMs) return std::nullopt;
       return ended(up ? GoodsEnd::Unsure : GoodsEnd::Gone, now);
     }
   } else if (!taps_.chose() && up && !look.ui->page_things.empty() &&
