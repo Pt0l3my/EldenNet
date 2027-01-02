@@ -521,3 +521,16 @@ What comes of it, for prealpha.27 but where it says otherwise:
 - **The flicker and the jump** are GraceUI's, mended in its 0.2.205 (WHY§2226).
 - **A sale in one go** waits for package 79, as §10's second stage does: until the number of the lit thing is known, the
   button leads into the game's own page.
+
+*Later on 2027-01-02:* package 79 came back, and the number of the lit thing can be read on both pages, with its handle
+where the player sells. prealpha.27 reads it while the player looks through the game's pages, and writes down counts
+alone: how often the lit thing was one of our own list. Nothing of EldenNet's presses a key there. Buying and selling in
+one go follow in the next package, behind "Buy and sell from the floating screen in one go", which ships off:
+
+- One piece at a time. The shell looks where the light stands, moves it by single taps, and chooses only when the entry
+  there has the wanted number, and for a sale its handle too, in two looks. In anything else it lets go.
+- Of one's own things only tools are sold so, of which one holds two or more, neither worn nor made stronger. For the
+  rest the button opens the shop, and a line says why (WHY§2247).
+- A light that goes wrong, or runes that change by another sum, shut that page to EldenNet until the next start.
+- A thing that opens the box that asks how many is left to the player's own key, until package 80 says how its number is
+  read.

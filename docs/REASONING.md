@@ -2263,6 +2263,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2245 | 2027-01-02 | Two people describe the same thing with hardly a word in common | METHOD | `#lore` |
 | 2246 | 2027-01-02 | A state that a word begins needs more than words to end it | METHOD | `#prompt` `#safety` |
 | 2247 | 2027-01-02 | A sale has a lock, a proof and a list of its own, beside the purchase it is built like | DECIDED | `#menu` `#purchase` `#sale` |
+| 2248 | 2027-01-02 | What prealpha.27 stands on, and a suite that said more than it had run | METHOD | `#engine` `#release` `#testing` |
 
 ## Entries
 
@@ -32063,3 +32064,15 @@ docs/proposals/0018-the-games-talk-taken-over.md
   the shop, and a line says why.
 - Materials would pass the same rule. They stand on another tab of the game's page, so they wait for a press that
   changes the tab.
+
+### 2248. What prealpha.27 stands on, and a suite that said more than it had run
+
+`2027-01-02` · METHOD · `#engine` `#release` `#testing` · refs: WHY§2214, WHY§2209, O285, O286
+
+- Engine 32cfd3229 with GraceUI 0.2.205 (a336459bc). GCC: all 139 tests and the eval's; MinGW 107 of 107; clang-cl
+  without a warning; 64 cases with GraceUI on the package's own files, each at the first try.
+- A run of the Windows suites was reported as whole, and had ended 200 tests short: five groups had given no output at
+  all. Each passed when it ran again, three times over. The likely cause is that two jobs set up the same Wine folder in
+  the same minutes. The line that a run prints at its end is what gets reported, and two jobs never share a folder.
+- Single files that compile say little of a whole library: a name given twice, in two files of the shell, stood in a
+  shared branch for three commits. The shell is built whole before its branch is pushed.
