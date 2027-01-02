@@ -1,8 +1,7 @@
 # What to test in 0.1.0-prealpha.28, drawn in the game's own picture (O265): what the owner noted on prealpha.27
 # (proposal 0024 section 13), one limit for everybody's replies (O289), and a purchase and a sale in one go, behind a
-# switch that ships off (O286). The selling page's two keys beside its row of kinds are still to be known: step 7. On a
-# character made for tests, in a copy of the game without other mods alone (O272). Every step says where, who and the
-# nearest grace, and none takes more than two minutes. ASCII alone.
+# switch that ships off (O286). On a character made for tests, in a copy of the game without other mods alone (O272).
+# Every step says where, who and the nearest grace, and none takes more than two minutes. ASCII alone.
 schema = 1
 id = "prealpha-28"
 what = "Your notes on prealpha.27, longer answers, and Buy in one go"
@@ -62,14 +61,6 @@ do = "Press N, click Sell, choose the tool and press Sell one. The first time it
 should = "One piece is sold, or a line says why not. For the weapon the shop only opens, and you would sell it there yourself: leave without selling."
 button = "I read what it said"
 minutes = 2
-
-[[step]]
-title = "Two keys on the game's own Sell page"
-where = "Beside Merchant Kale, at the grace Church of Elleh, in the game's own windows: talk to him with the game's own key and choose Sell."
-do = "Look at the row of small pictures of the kinds of things at the top of the page. At its left and right end the game shows a key each. Press Scroll Lock and type the two keys into the note, the left one first. Take a picture with F9. Leave without selling."
-should = "The two keys stand there as the game shows them, such as Q and E. EldenNet needs them to reach a thing of another kind for you."
-button = "Both keys are in my note"
-minutes = 1
 
 [[step]]
 title = "Longer answers, in one piece"

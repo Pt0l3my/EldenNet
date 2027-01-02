@@ -710,8 +710,8 @@ void Wares::make_body() {
     if (!facts.empty()) row["facts"] = std::move(facts);
     if (const auto cell = cell_of(*g)) row["picture"] = *cell;
     // Where its button does something else than the rest's: en-overlay has the words for it (beside::to_buy), and
-    // GraceUI passes the mark itself over.
-    if (own_ ? sold_here(*g) : !g->runes) row["here"] = own_;
+    // GraceUI passes the mark itself over. What is sold out has no button to say it on.
+    if (own_ ? sold_here(*g) : !g->runes && !g->sold_out()) row["here"] = own_;
     if (const Words* w = words_of(*g)) {
       std::string note = cut_words(w->brief.empty() ? w->full : w->brief, kWaresNote);
       if (!note.empty()) row["note"] = std::move(note);

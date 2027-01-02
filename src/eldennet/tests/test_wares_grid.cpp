@@ -381,6 +381,15 @@ TEST_CASE("wares: once its last piece is bought a good keeps its place with a 0,
   CHECK(at(1).at("why") == "Sold out");
   CHECK_FALSE(at(1).contains("dear"));
   CHECK(buys() == std::vector<std::uint32_t>{101, 106, 102});
+  // One that isn't paid in runes has another button than the rest, and none at all once it is gone.
+  CHECK(at(2).at("id") == "g106");
+  CHECK(at(2).at("here") == false);
+  s.things[5].amount = 1;
+  s.things[5].sold = 0b1000'0000;
+  s.run(kWaresLookMs + 500);
+  CHECK(at(2).at("id") == "g106");
+  CHECK(at(2).at("press") == false);
+  CHECK_FALSE(at(2).contains("here"));
 }
 
 TEST_CASE("wares: a shop with all its goods of one kind has nothing to turn to") {
