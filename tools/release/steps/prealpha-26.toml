@@ -36,8 +36,8 @@ minutes = 1
 [[step]]
 title = "And while the chat box is open"
 where = "Beside Merchant Kale, at the grace Church of Elleh, with the screen beside him."
-do = "Press B, type half a line and leave it there. Click an entry on the screen beside him. Then go on with your line and send it."
-should = "The click works with the box open as well. Your half line is still there afterwards, every letter of it."
+do = "Press B, type half a line and leave it there. Click an entry on the screen beside him. The box goes with the click, unless you set it to stay: then press B again. Go on with your line and send it."
+should = "The click works with the box open as well. Your half line stands in the box again, every letter of it."
 button = "Both work"
 minutes = 1
 
@@ -61,7 +61,7 @@ minutes = 1
 title = "What you have to sell"
 where = "Beside Merchant Kale, at the grace Church of Elleh, with his goods put away."
 do = "Click Sell on the screen beside him, or say to him that you want to sell him something. Go through the kinds with E and Q. Take a picture with F9 of the first one."
-should = "Your own things stand there, with their pictures, how many you have and what he pays for one. Write into the note what is missing, or there and not yours, or has a wrong price."
+should = "Your own things stand there, with their pictures, how many you have and what he pays for one. Write into the note what is missing, or there and not yours, or has a wrong price. If it says The goods can't be read., write just that and go on."
 button = "They are my things"
 minutes = 2
 

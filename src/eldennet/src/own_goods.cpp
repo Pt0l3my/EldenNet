@@ -231,13 +231,12 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       ++open;
       continue;
     }
-    const bool valued = valued_[static_cast<std::size_t>(c.ware.kind)] && k->sell.has_value();
-    const std::int32_t sell = valued ? *k->sell : 0;
+    const std::int32_t* const sell = valued_[static_cast<std::size_t>(c.ware.kind)] && k->sell ? &*k->sell : nullptr;
     if (!k->read) {
       ++n.unread;
     } else if (k->good.name.empty()) {
       ++n.nameless;
-    } else if (sell < 0) {
+    } else if (sell != nullptr && *sell < 0) {
       ++n.kept;
     } else if (!ones.insert(c.one).second) {
       ++n.twice;
@@ -249,7 +248,7 @@ void OwnGoods::make_news(std::uint64_t now_ms) {
       g.worn = c.worn;
       g.twin = numbers[key(c.ware)] > 1;
       // Whether a stronger weapon sells for more than the table's sum nobody has seen yet.
-      g.price = valued && g.level == 0 ? sell : -1;
+      g.price = sell != nullptr && g.level == 0 ? *sell : -1;
       n.unsummed += g.price < 0 ? 1 : 0;
       n.worn += g.worn == true ? 1 : 0;
       n.may_be_worn += g.worn ? 0 : 1;
