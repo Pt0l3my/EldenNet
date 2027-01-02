@@ -192,6 +192,7 @@ struct PersonMenu {
   std::optional<std::int64_t> open = {};
   bool selling = false;  // what is open is the player's own goods, to sell to them
   bool way_in = false;   // EldenNet may open the game's own page of it for the player (way_in.hpp): "Buy" does that
+  bool buys = false;     // and buys the good there as well, or sells theirs, in one go (purchase.hpp)
   bool covered = false;  // the game's own menu is up: nothing of it shows, and what the player asked for stands
   bool fight = false;    // the chat box's danger: nothing of it shows, and nothing stands that the player asked for
   bool turns = false;    // their body may turn to the Tarnished (turning.hpp): the screen beside them may too
@@ -398,7 +399,8 @@ struct UiEvent {
     friend bool operator==(const PutAway&, const PutAway&) = default;
   };
 
-  // "Buy" on a good of the open ones (PersonMenu::open), by its row's number: the game's own page opens for it.
+  // "Buy" on a good of the open ones (PersonMenu::open), by its row's number: the game's own page opens for it, and it
+  // is bought there where PersonMenu::buys says so.
   struct Buy {
     std::uint32_t ware = 0;
 

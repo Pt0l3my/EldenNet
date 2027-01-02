@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "7b95a9b6f3146166"
+    "hash": "2ef596d9da31f127"
   },
   "settings": [
     {
@@ -154,6 +154,31 @@
         "choose",
         "own words",
         "chat box",
+        "features"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.buy_here",
+      "type": "bool",
+      "default": false,
+      "label": "Buy and sell from the floating screen in one go",
+      "help": "Buy on a trader's goods beside them buys one piece for you, and Sell one on your own goods sells one: EldenNet opens the trader's shop, goes to the thing and presses the game's own keys for it, and doesn't ask again. It sells only tools that you have two or more of; everything else you sell in the shop yourself. Once after each start, for each of the two, it only goes there and back, to see that it finds its way. Off, the button opens the shop and the rest is yours. It needs the switch above, and GraceUI's leave: Installed mods. Takes effect at once.",
+      "synonyms": [
+        "buy",
+        "purchase",
+        "sell",
+        "sale",
+        "goods",
+        "wares",
+        "shop",
+        "trader",
+        "merchant",
+        "runes",
+        "floating",
         "features"
       ],
       "home": "settings.interface",

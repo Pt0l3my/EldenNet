@@ -21,6 +21,7 @@
 
 #include "dll.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/shell/for_sale.hpp"
 #include "en/shell/own_goods.hpp"
 #include "en/shell/page_check.hpp"
 #include "en/shell/wares_order.hpp"
@@ -45,6 +46,10 @@ constexpr std::array<std::string_view, en::proto::kItemKinds> kKinds{"goods", "w
 constinit Wares* g_wares = nullptr;  // T6's alone: made for the first shop, never destroyed
 constinit std::uint8_t g_seen = 0;   // how the game's tables stood, as last logged
 constinit bool g_open = false;       // a shop of the person at hand's, not a test's
+struct ForSale {
+  std::vector<en::core::WareNow> wares, own;
+};
+constinit ForSale* g_for_sale = nullptr;  // as the core has it; never destroyed
 constinit bool g_body = false;       // the screen has a list of ours
 constinit WaresOrder* g_order = nullptr;  // never destroyed
 constinit bool g_order_over = false;
@@ -401,6 +406,9 @@ WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en
       for (auto& p : reader->take_pictures()) w.drawn(p.ref, std::move(p.picture), now);
     }
     w.tick(now);
+    if (g_for_sale == nullptr) g_for_sale = new ForSale;
+    if (auto now = en::shell::for_sale(w); now != g_for_sale->wares) out.wares = g_for_sale->wares = std::move(now);
+    if (auto now = en::shell::own_for_sale(w); now != g_for_sale->own) out.own_wares = g_for_sale->own = std::move(now);
     if (auto ask = w.ask()) (void)s.wares_asks.try_push(*ask);  // one that finds no room is late, and asked again
     while (const auto p = w.picture()) {
       if (reader != nullptr && reader->open()) {

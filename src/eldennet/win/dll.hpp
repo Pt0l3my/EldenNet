@@ -696,6 +696,8 @@ void wares_turn(std::string_view tab) noexcept;  // to another of its tabs
 struct WaresNew {
   std::optional<en::shell::WareSheet> sheet;
   std::optional<std::string> body;
+  // What the shop has, and what of the player's own may be sold for them, for the core (for_sale.hpp).
+  std::optional<std::vector<en::core::WareNow>> wares, own_wares;
 };
 // Each wake, after rows_tick, with the newest snapshot or none, out of the world the shop is closed; and the person at
 // hand as the core last had them for the screens, or none.

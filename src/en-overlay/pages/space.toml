@@ -713,6 +713,19 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 
+# A good bought, or a thing of theirs sold, on the game's own page in one go, by the button of the floating screen (O286's
+# note of 2027-01-01; proposal 0024 §10, purchase.hpp). On the pages of a build that can, and there alone.
+[[setting]]
+key = "features.buy_here"
+type = "bool"
+default = false
+label = "Buy and sell from the floating screen in one go"
+help = "Buy on a trader's goods beside them buys one piece for you, and Sell one on your own goods sells one: EldenNet opens the trader's shop, goes to the thing and presses the game's own keys for it, and doesn't ask again. It sells only tools that you have two or more of; everything else you sell in the shop yourself. Once after each start, for each of the two, it only goes there and back, to see that it finds its way. Off, the button opens the shop and the rest is yours. It needs the switch above, and GraceUI's leave: Installed mods. Takes effect at once."
+synonyms = ["buy", "purchase", "sell", "sale", "goods", "wares", "shop", "trader", "merchant", "runes", "floating", "features"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
 # When the same stands beside the person, on a screen GraceUI stands in the world (proposal 0024 §4; settings.toml's
 # `[offers]`, beside.hpp's When). The key is GraceUI's hotkey "their-menu", N at first.
 [[setting]]
@@ -2421,7 +2434,7 @@ blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floa
 [[page.sections]]
 id = "their_menu"
 title = "A person's own menu"
-blocks = [{ kind = "settings", keys = ["features.offers", "offers.screen", "offers.size", "offers.faces_me", "features.game_answers"] }]
+blocks = [{ kind = "settings", keys = ["features.offers", "offers.screen", "offers.size", "offers.faces_me", "features.game_answers", "features.buy_here"] }]
 
 [[page.sections]]
 id = "game_talk"

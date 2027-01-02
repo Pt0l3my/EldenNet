@@ -59,14 +59,15 @@ inline constexpr std::string_view kSpaceId = "eldennet";
 [[nodiscard]] std::string_view settings_description() noexcept;
 
 // The two as this build registers them (described.cpp): the switch of a thing this build doesn't do is on no page.
-// `talk` is what it does with the game's own talk (O267): nothing (proposal 0018 §7); it only tries, and the switch says
-// so; or it speaks it. `turns`: it can turn somebody to the Tarnished (O261). `answers`: it can choose a line of the
-// game's own list or question for them (O286).
+// `talk` is what it does with the game's own talk (O267): nothing (proposal 0018 §7); it only tries, and the switch
+// says so; or it speaks it. `turns`: it can turn somebody to the Tarnished (O261). `answers`: it can choose a line of
+// the game's own list or question for them (O286); and `buys`: it can buy a good on the game's page in one go as well.
 enum class GameTalk : std::uint8_t { None, Tries, Speaks };
 struct Does {
   GameTalk talk = GameTalk::None;
   bool turns = false;
   bool answers = false;
+  bool buys = false;
 };
 struct Described {
   std::string pages;
