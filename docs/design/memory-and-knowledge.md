@@ -1120,6 +1120,10 @@ then by score: after three questions on one land the line that answers the fourt
 - **Names made of everyday words (since 2027-01-01; Lore's sheet B228, WHY§2171):** `whole_names` lists up to 64 names
   that are read whole whoever is asked: such a name finds a line that holds it as a name, or none, and never a line by
   a word inside it.
+- **Lands told by their look (since 2027-01-02; Lore's sheets B245 and B246, WHY§2217):** a `[[land]]` table has
+  phrases in `says` ("in the snow"), the `regions` they tell of, and in `here` the lands where the phrase means the one
+  at hand. Where a question asks about a thing in such a land, that land's places are found by their bare words and the
+  land at hand's are not. The phrase counts only in the sentence that asks, and only behind a thing.
 - **Manners of speaking (since 2027-01-01; Lore's sheet B222, WHY§2166):** `idioms` lists phrases whose words, just as
   they stand there, find nothing: "I can't bear it" asks after no bear. Only what nobody would say of the thing itself;
   a question in earnest is never set aside by a rule.
