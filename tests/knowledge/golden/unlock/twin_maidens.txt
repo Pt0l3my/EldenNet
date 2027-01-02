@@ -244,7 +244,7 @@ known topic fact s0 text lore.peoples.homelands.no_ship
 known topic fact s0 text lore.peoples.merchants.road_traders
     Nomadic merchants camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes.
 known topic fact s0 text lore.peoples.merchants.road_traders#people
-    The road traders are one people, alike in dress and in their music, and they say little of themselves.
+    The road traders are all of one people, alike in dress and in their music, and they say little of themselves.
 known topic fact s0 text lore.peoples.merchants.road_traders#routes
     The road traders are found wherever a road reaches, and seem to know each other's routes.
 known topic fact s0 text lore.peoples.merchants.road_traders#welcome

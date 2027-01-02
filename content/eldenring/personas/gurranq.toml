@@ -62,7 +62,7 @@ home = ["dragonbarrow"]
 news = "close"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
-kinds = ["death_wise"]
+kinds = ["folk", "death_wise"]
 
 [[belongs.tie]]                     # his own deed or nature, never hearsay in his mouth (his note's Later line; P27)
 to     = "lore.powers.death.sealed"
