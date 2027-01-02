@@ -20,7 +20,7 @@ Said ReaderTalk::over(std::string_view why, std::uint64_t now_ms, bool for_good)
   out.for_good = for_good;
   out.exit = process_.end();
   state_ = State::Closed;
-  asked_ = 0;
+  asked_.clear();
   in_.clear();
   return out;
 }
@@ -34,8 +34,7 @@ Said ReaderTalk::start(std::uint64_t now_ms) {
     case ReaderProcess::Started::No: return over("no_start", now_ms);
   }
   state_ = State::Opening;
-  asked_ms_ = now_ms;
-  within_ms_ = open_ms_;
+  since_ms_ = now_ms;
   const msg::Question first = game_ ? msg::Question{msg::Open{*game_}} : msg::Question{msg::NoGame{}};
   if (!process_.give(msg::bytes_of(first))) return over("ended", now_ms);
   return {};
@@ -47,9 +46,8 @@ std::uint32_t ReaderTalk::next_id() noexcept {
 }
 
 Said ReaderTalk::ask(const msg::Question& question, std::uint64_t within_ms, std::uint64_t now_ms) {
-  asked_ = msg::id_of(question);
-  asked_ms_ = now_ms;
-  within_ms_ = within_ms;
+  if (asked_.empty()) since_ms_ = now_ms;
+  asked_.push_back({msg::id_of(question), within_ms});
   if (!process_.give(msg::bytes_of(question))) return over("ended", now_ms);
   return {};
 }
@@ -64,7 +62,7 @@ Said ReaderTalk::opened(const msg::Answer& answer, std::uint64_t now_ms) {
   state_ = State::Open;
   Said out;
   out.what = Said::What::Opened;
-  out.ms = now_ms - asked_ms_;
+  out.ms = now_ms - since_ms_;
   return out;
 }
 
@@ -77,16 +75,20 @@ Said ReaderTalk::read(std::uint64_t now_ms) {
   if (next.got == NextAnswer::Got::Whole) {
     in_.erase(0, at);
     if (state_ == State::Opening) return opened(next.answer, now_ms);
-    if (asked_ == 0 || msg::id_of(next.answer) != asked_) return over("broken", now_ms);
-    asked_ = 0;
+    if (asked_.empty() || msg::id_of(next.answer) != asked_.front().id) return over("broken", now_ms);
+    asked_.pop_front();
     Said out;
     out.what = Said::What::Answer;
-    out.ms = now_ms - asked_ms_;
+    out.ms = now_ms - since_ms_;
+    since_ms_ = now_ms;
     out.answer = std::move(next.answer);
     return out;
   }
   if (!more) return over("ended", now_ms);
-  if ((state_ == State::Opening || asked_ != 0) && now_ms - asked_ms_ >= within_ms_) return over("no_answer", now_ms);
+  const bool opening = state_ == State::Opening;
+  if ((opening || !asked_.empty()) && now_ms - since_ms_ >= (opening ? open_ms_ : asked_.front().within_ms)) {
+    return over("no_answer", now_ms);
+  }
   return {};
 }
 
