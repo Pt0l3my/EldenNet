@@ -11714,9 +11714,9 @@ def check_beside_front(r):
                      "frame %d: no screen beside the %s at %d,%.0f: %s" % (frame, part, aside, y, beside), failures)
     need(looked >= 2, "the figure was before the screen in %d looks" % looked, failures)
     with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "eldennet.log"), encoding="utf-8") as f:
-        told = re.findall(r" figure (whole=\d+.*)", f.read())
+        told = re.findall(r" figure good=(\d+) (.*)", f.read())
     print("the figure's looks: %s" % told[-1:])
-    need(told and int(re.search(r"whole=(\d+)", told[-1]).group(1)) > 100, "looks at a whole figure: %s" % told, failures)
+    need(told and int(told[-1][0]) > 100, "looks at a whole figure: %s" % told, failures)
     return failures + en_log_is_clean(r)
 
 
