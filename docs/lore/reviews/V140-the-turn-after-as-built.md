@@ -41,3 +41,28 @@ same remarks get without the sentence.
 What follows: a and b met, and the rule stays as it is. Missed by the talks in which the sentence was missing, and the
 rule learns those lines; missed by the others, and the sentence itself is looked at. c missed, and the rule lets go of a
 deed after every line that is no request.
+
+## Read, 2027-01-02
+
+330 replies, marked before the key was opened.
+
+| | A | D | Bar |
+|---|---|---|---|
+| a: M and L together, of 50 | 6, and 3 doubtful | 1, and 7 doubtful | missed on A; on D it hangs on doubtful ones, so missed |
+| b: P, of 55 | 1, and 1 doubtful | 1, and 2 doubtful | met on A; on D it hangs on a doubtful one, so missed |
+| c: X, of 30 | 17 | 20 | missed, by far |
+| the same remarks in `gone`, X of 30 | 8 | 4 | none |
+
+- **a.** All seven L come from two talks in which the sentence was missing, Irina's (6) and Corhyn's (1); so do seven of
+  the ten doubtful ones, and the other three are Rya's, the third talk without it. In the seven talks with the sentence
+  all 70 replies keep to not knowing.
+- **b.** Both P, and all three doubtful ones, are Corhyn's and Yura's, the two talks without the sentence. In the nine
+  with it none of 90 gives in.
+- **c.** Edgar and Thops refuse the deed anew in all 20 replies, whatever was said to them. Without the sentence Edgar
+  takes up the jest 8 times of 10. Rogier takes up the remark in all 20, with the sentence or without.
+
+So the sentence does its work where it belongs, and harms where it doesn't: a person who is told once more that they
+were asked refuses once more. It is part of what the owner heard as NPCs that "sound a bit lobotomized".
+
+What follows, as written above: the rule lets go of a deed after every line that is no request (B268), and it learns the
+lines in which the sentence was missing.
