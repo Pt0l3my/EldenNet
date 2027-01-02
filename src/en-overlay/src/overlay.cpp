@@ -95,10 +95,10 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // box's pointer, its sheet's link to its settings' page, the two keys paused where nobody can be talked with and the
   // text over people's heads drawn in every frame (D176, D180, D204, D212, D243, D268, D350, D374, D375, D280, D259);
   // the game's own list answered for the player, and its talk opened, in a build that does it (D530): these two names
-  // have the player find EldenNet on GraceUI's page that allows it, and say which keys;
-  // GraceUI's log for a few lines of its own (D323). GraceUI refuses a list longer than GRACEUI_CAPS_MAX, so each name
-  // stands once, and four small additions to what is named already go unsaid: panel-bounds, hotkey-pause,
-  // hotkey-release and list-pictures.
+  // have the player find EldenNet on GraceUI's page that allows it, and say which keys; a good bought or sold for them
+  // on the game's page likewise (D556); GraceUI's log for a few lines of its own (D323). GraceUI refuses a list longer
+  // than GRACEUI_CAPS_MAX, so each name stands once, and four small additions to what is named already go unsaid:
+  // panel-bounds, hotkey-pause, hotkey-release and list-pictures.
   std::string caps;
   if (options.steps_only) {  // a read round's list of steps: what it is drawn with, and nothing more
     caps = "log panels textures faces display wake plain-text panel-bounds on-present";
@@ -112,6 +112,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
       caps += " faces input holder-events display pad-chords hotkey-by plain-text pointer open-page on-present world-panels "
               "list-panels";
       if (options.does.answers) caps += " list-taps tap-talk";
+      if (options.does.answers && options.does.buys) caps += " tap-goods";
     }
   }
   graceui::Mod mod;
@@ -691,9 +692,16 @@ GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& 
   return api_.table()->capture(me_, &request, &ticket);
 }
 
-GraceUiStatus Overlay::tap_list(std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer) noexcept {
+GraceUiStatus Overlay::tap_list(std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer,
+                                bool on_goods) noexcept {
   answer = GraceUiTapAnswer{};
-  return taps_ && !lost_ ? api_.tap_list(me_, action, key, answer) : GraceUiStatus{GRACEUI_NOT_YET};
+  if (!taps_ || lost_) return GRACEUI_NOT_YET;
+  if (!on_goods) return api_.tap_list(me_, action, key, answer);
+#ifdef GRACEUI_TAP_ON_GOODS
+  return api_.tap_goods(me_, action, key, answer);
+#else
+  return GRACEUI_NOT_YET;  // (a header before 0.2.206 has no word for it)
+#endif
 }
 
 GraceUiStatus Overlay::hold_back_player(GraceUiTapAnswer& answer) noexcept {

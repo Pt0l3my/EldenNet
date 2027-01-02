@@ -18,14 +18,31 @@ void PageCheck::judge(Cell& cell, const Ours& ours) const {
 }
 
 // By the newest look at each tab: our list may have come after the page's.
-void PageCheck::count(const proto::Ui::Page& page, const Ours& ours) {
-  if (!page.counted || !ours.known) return;
+void PageCheck::count(const proto::Ui& ui, const Ours& ours) {
+  const proto::Ui::Page& page = *ui.shop_page;
   const bool sells = now_.side == Side::Sell;
-  if (sells && (!ours.by_tab || page.tab >= ours.by_tab->size())) return;
-  const std::uint32_t have = sells ? (*ours.by_tab)[page.tab] : static_cast<std::uint32_t>(ours.things.size());
+  if (!ours.known || (sells && (!ours.rows || page.tab >= proto::kWareTabs.size()))) return;
+  std::vector<proto::PageThing> have;
+  if (sells) {
+    for (const Row& r : *ours.rows) {
+      if (r.tab == page.tab) have.push_back({proto::page_thing(r.ware.kind, r.ware.number), r.one});
+    }
+  } else {
+    for (const proto::OwnThing& t : ours.things) have.push_back({proto::page_thing(t.ware.kind, t.ware.number), 0});
+  }
   const std::uint32_t bit = page.tab < 32 ? 1u << page.tab : 1u;
-  counted_ |= bit;
-  count_ours_ = page.filled == have ? count_ours_ | bit : count_ours_ & ~bit;
+  const auto mark = [bit](std::uint32_t& which, bool yes) { which = yes ? which | bit : which & ~bit; };
+  if (page.counted) {
+    counted_ |= bit;
+    mark(count_ours_, page.filled == have.size());
+  }
+  if (ui.page_things.empty()) return;
+  std::vector<proto::PageThing> there;
+  for (const proto::PageThing& t : ui.page_things) {
+    if (t.thing != 0) there.push_back({t.thing, sells ? t.one : 0});
+  }
+  orders_ |= bit;
+  mark(orders_ours_, there == have);
 }
 
 void PageCheck::look(const proto::Ui* ui, Side side, const Ours& ours, std::uint64_t now_ms) {
@@ -48,7 +65,7 @@ void PageCheck::look(const proto::Ui* ui, Side side, const Ours& ours, std::uint
   if (page->box && !box_) ++now_.boxes;
   box_ = page->box;
   for (Cell& c : cells_) judge(c, ours);
-  count(*page, ours);
+  count(*ui, ours);
   if (!page->told) {
     if (page->cells != 0) ++now_.untold;
     return;
@@ -64,6 +81,8 @@ void PageCheck::over() {
   now_.tabs = static_cast<std::uint32_t>(std::popcount(tabs_));
   now_.counted = static_cast<std::uint32_t>(std::popcount(counted_));
   now_.count_ours = static_cast<std::uint32_t>(std::popcount(count_ours_));
+  now_.orders = static_cast<std::uint32_t>(std::popcount(orders_));
+  now_.orders_ours = static_cast<std::uint32_t>(std::popcount(orders_ours_));
   now_.lit = static_cast<std::uint32_t>(cells_.size());
   for (const Cell& c : cells_) {
     now_.ours += c.ours ? 1 : 0;
@@ -74,7 +93,7 @@ void PageCheck::over() {
   }
   note_ = std::exchange(now_, {});
   up_ = box_ = false;
-  tabs_ = counted_ = count_ours_ = 0;
+  tabs_ = counted_ = count_ours_ = orders_ = orders_ours_ = 0;
   cells_.clear();
 }
 

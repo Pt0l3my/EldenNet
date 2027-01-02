@@ -237,6 +237,7 @@ struct Grace {
   // The taps in the game's own list (ABI 1.29, D530; with the "list-taps" cap, not granted by default): each that was
   // asked for, its action and its key, and what it is answered (GRACEUI_TAP_*), a taken one with the next ticket.
   std::vector<std::pair<std::uint32_t, std::uint32_t>> taps;
+  std::uint32_t goods_taps = 0;  // how many of them were for a page of goods (ABI 1.33, D556)
   std::uint32_t tap_answer = GRACEUI_TAP_TAKEN;
   std::uint32_t held_back = 0;  // the asks to hold the player back, answered likewise
   // The keys captured for the mod's panels too, and each picture asked for them (ABI 1.23, D434; with the cap

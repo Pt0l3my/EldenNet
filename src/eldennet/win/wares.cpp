@@ -48,6 +48,8 @@ constinit std::uint8_t g_seen = 0;   // how the game's tables stood, as last log
 constinit bool g_open = false;       // a shop of the person at hand's, not a test's
 struct ForSale {
   std::vector<en::core::WareNow> wares, own;
+  // What each of them is, of the last that there were: our screen has gone by the time the game's page is up.
+  std::vector<std::pair<std::uint32_t, en::shell::GoodsDeal::What>> are, own_are;
 };
 constinit ForSale* g_for_sale = nullptr;  // as the core has it; never destroyed
 constinit bool g_body = false;       // the screen has a list of ours
@@ -62,8 +64,12 @@ struct Own {
   en::shell::OwnGoods goods;
   std::optional<en::shell::OwnGoods::News> news;  // the newest, for the screen whenever it opens
   bool given = false;                             // the screen that is open has it
-  std::vector<en::proto::OwnThing> things;        // the newest list itself, which the game's page is held against
-  bool read = false;                              // it was read since they are open
+  OwnListRead newest;  // the newest list itself, which the game's page is held against
+  bool read = false;   // it was read since they are open
+  bool keep = false;   // one of them is being sold: read on, whoever is at hand
+  // What each tab of the game's page should show of it, in our order: of the newest whole news, by those kinds' numbers.
+  std::vector<en::shell::PageCheck::Row> rows;
+  std::optional<Wares::Kinds> rows_by;
 };
 constinit Own* g_own = nullptr;
 constinit en::shell::PageCheck* g_page = nullptr;  // the game's own page of goods: made with the first, never destroyed
@@ -73,7 +79,8 @@ void write(const en::shell::PageCheck::Note& n) {
   log(Line("wares").word("what", "page")
           .word("side", n.side == Side::Buy ? "buy" : n.side == Side::Sell ? "sell" : "unknown").num("looks", n.looks)
           .num("untold", n.untold).num("cells", n.cells).num("things", n.things)
-          .num("counted", n.counted).num("count_ours", n.count_ours).num("lit", n.lit).num("ours", n.ours)
+          .num("counted", n.counted).num("count_ours", n.count_ours).num("orders", n.orders)
+          .num("orders_ours", n.orders_ours).num("lit", n.lit).num("ours", n.ours)
           .num("in_order", n.in_order).num("empty", n.empty).num("strange", n.strange).num("unheld", n.unheld)
           .num("tabs", n.tabs).num("boxes", n.boxes).num("ms", n.ms));
 }
@@ -193,7 +200,18 @@ void order_step(Shell& s, const std::vector<en::proto::WaresTold>& tolds) {
 }
 
 // The player's own goods: read while `open`, and on the screen `w`, which is theirs then, while `shown`.
-void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds, bool open, bool shown, std::uint64_t now) {
+// What the goods on our screen are, by the numbers that the core has them by.
+std::vector<std::pair<std::uint32_t, en::shell::GoodsDeal::What>> what_are(const Wares& w) {
+  std::vector<std::pair<std::uint32_t, en::shell::GoodsDeal::What>> out;
+  out.reserve(w.goods().size());
+  for (const Wares::Good& g : w.goods()) {
+    if (g.thing) out.push_back({g.row, {{*g.thing, g.number}, g.tab}});
+  }
+  return out;
+}
+
+void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds, bool open, bool shown,
+              std::uint64_t now) {
   if (!open) {
     if (g_own == nullptr) return;
     g_own->list.close();
@@ -215,7 +233,7 @@ void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds
   own.list.tick(now);
   own.goods.tick(now);
   if (auto all = own.list.list()) {
-    own.things = *all;
+    own.newest = {*all, own.list.begun_ms()};
     own.read = true;
     own.goods.carried(std::move(*all), now);
   }
@@ -226,6 +244,7 @@ void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds
   if (auto ask = own.goods.ask()) (void)s.wares_asks.try_push(*ask);
   if (auto news = own.goods.news()) {
     own.news = std::move(news);
+    own.rows_by.reset();
     own.given = false;
   }
   if (!w.is_open() || !w.is_own()) {
@@ -255,12 +274,18 @@ void page_step(const Wares* w, const en::proto::WorldSnapshot* snapshot, std::ui
   PageCheck::Ours ours;
   std::vector<en::proto::OwnThing> goods;
   if (side == PageCheck::Side::Sell && g_own != nullptr) {
-    ours = {g_own->read, g_own->things};
+    ours = {g_own->read, g_own->newest.things};
     if (g_own->news && g_own->news->whole) {
-      auto& by_tab = ours.by_tab.emplace();
-      for (const Wares::Good& g : g_own->news->goods) {
-        if (g.tab) ++by_tab[static_cast<std::size_t>(*g.tab)];
+      if (g_own->rows_by != g_ordered) {
+        g_own->rows_by = g_ordered;
+        g_own->rows.clear();
+        std::vector<Wares::Good> in_order = g_own->news->goods;
+        Wares::put_in_order(in_order, g_ordered);
+        for (const Wares::Good& g : in_order) {
+          if (g.tab && g.thing) g_own->rows.push_back({static_cast<std::uint8_t>(*g.tab), {*g.thing, g.number}, g.row});
+        }
       }
+      ours.rows = g_own->rows;
     }
   } else if (side == PageCheck::Side::Buy && w != nullptr && w->is_open() && !w->is_own() && w->known()) {
     for (const Wares::Good& g : w->goods()) {
@@ -355,6 +380,21 @@ void wares_turn(std::string_view tab) noexcept {
   });
 }
 
+std::optional<en::shell::GoodsDeal::What> ware_of(const en::core::BuyGood& good) noexcept {
+  if (g_for_sale == nullptr) return std::nullopt;
+  const auto& are = good.selling ? g_for_sale->own_are : g_for_sale->are;
+  const auto it = std::ranges::find(are, good.ware, [](const auto& p) { return p.first; });
+  return it != are.end() ? std::optional(it->second) : std::nullopt;
+}
+
+void own_keep(bool keep, bool again) noexcept {
+  if (g_own == nullptr) return;
+  g_own->keep = keep;
+  if (again) g_own->list.again();
+}
+
+const OwnListRead* own_read() noexcept { return g_own != nullptr && g_own->read ? &g_own->newest : nullptr; }
+
 WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en::proto::PersonMenu* person,
                     std::uint64_t now) noexcept {
   WaresNew out;
@@ -397,7 +437,8 @@ WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en
     own = own || test;
 #endif
     // A merchant's goods are read first, where the same person has both.
-    own_step(s, w, tolds, own || (sells && (!shop || w.known())), own, now);
+    const bool selling = in_world && g_own != nullptr && g_own->keep;
+    own_step(s, w, tolds, own || selling || (sells && (!shop || w.known())), own, now);
     if (snapshot != nullptr) {
       w.held(snapshot->player ? std::optional(snapshot->player->runes_held) : std::nullopt);
     }
@@ -407,8 +448,14 @@ WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en
     }
     w.tick(now);
     if (g_for_sale == nullptr) g_for_sale = new ForSale;
-    if (auto now = en::shell::for_sale(w); now != g_for_sale->wares) out.wares = g_for_sale->wares = std::move(now);
-    if (auto now = en::shell::own_for_sale(w); now != g_for_sale->own) out.own_wares = g_for_sale->own = std::move(now);
+    if (auto now = en::shell::for_sale(w); now != g_for_sale->wares) {
+      if (!now.empty()) g_for_sale->are = what_are(w);
+      out.wares = g_for_sale->wares = std::move(now);
+    }
+    if (auto now = en::shell::own_for_sale(w); now != g_for_sale->own) {
+      if (!now.empty()) g_for_sale->own_are = what_are(w);
+      out.own_wares = g_for_sale->own = std::move(now);
+    }
     if (auto ask = w.ask()) (void)s.wares_asks.try_push(*ask);  // one that finds no room is late, and asked again
     while (const auto p = w.picture()) {
       if (reader != nullptr && reader->open()) {

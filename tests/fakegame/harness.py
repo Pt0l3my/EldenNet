@@ -7089,11 +7089,11 @@ def check_wares_page(r):
     failures = []
     pages = [e for e in r.events("ELDENNET", "wares") if e.get("what") == "page"]
     print("the pages: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items() if kv[0] != "_rest") for e in pages))
-    told = [tuple(e.get(k) for k in ("side", "cells", "things", "counted", "count_ours", "lit", "ours", "in_order", "empty",
-                                     "strange", "unheld", "tabs", "boxes")) for e in pages]
-    need(told == [("buy", "4", "4", "1", "1", "4", "4", "4", "0", "0", "0", "1", "0"),
-                  ("buy", "5", "4", "1", "0", "5", "4", "2", "0", "1", "0", "1", "0"),
-                  ("sell", "8", "308", "2", "0", "4", "3", "0", "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
+    told = [tuple(e.get(k) for k in ("side", "cells", "things", "counted", "count_ours", "orders", "orders_ours", "lit", "ours",
+                                     "in_order", "empty", "strange", "unheld", "tabs", "boxes")) for e in pages]
+    need(told == [("buy", "4", "4", "1", "1", "1", "1", "4", "4", "4", "0", "0", "0", "1", "0"),
+                  ("buy", "5", "4", "1", "0", "1", "0", "5", "4", "2", "0", "1", "0", "1", "0"),
+                  ("sell", "8", "308", "2", "0", "2", "0", "4", "3", "0", "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
     need(all(e.get("untold") == "0" and int(e.get("looks", 0)) >= 20 for e in pages), "the looks: %s" % pages, failures)
     return failures + en_log_is_clean(r)
 
@@ -7230,6 +7230,102 @@ for name, what in (("buy", "\"Buy in the shop\" pressed on a good of the screen 
          prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, "features = { game_answers = true }\n"), probe=True,
                                   then=install_way(name)),
          what="The way into a page of the game's own (O286, prealpha.25): " + what)
+
+
+# And from our screen to the good itself (goods_deal.hpp; O286's note of 2027-01-01): "Buy" pressed on the second good of
+# ours, the way into the game's page as above, and there the light sent to that good by the page's own list, where it is
+# the ninth of twelve in an order of the page's own. The first time in a start the light only goes there and back, and
+# nothing is chosen; the second press buys it. The fake game's page takes the keys, the runes and nothing else (--stall).
+# "sell": the same with a thing of the player's own, and the page for that. Only with a GraceUI whose header has the taps
+# for such a page (its "tap-goods", 0.2.206): without them nothing of ours presses there.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "third_party", "graceui-sys", "graceui.h"),
+          encoding="utf-8") as header:
+    TAPS_ON_GOODS = "GRACEUI_TAP_ON_GOODS" in header.read()
+DEALS = {  # the page's lit cells of each visit, what it took, and how each press ended
+    "buy": ([[5, 6, 7, 8, 7, 6, 5, 0], [5, 6, 7, 8]], [("bought", "8", "2000", "2321")], ["shown", "bought"]),
+    "sell": ([[1, 2, 1, 0], [1, 2]], [("sold", "2", "10", "4331")], ["shown", "sold"]),
+}
+DEAL_ENTRIES = WAY_ENTRIES[:2] + [dict(WAY_ENTRIES[2], leads="sell")]
+
+
+def install_deal(name):
+    def then(paths):
+        install_way("buy")(paths)
+        with open(paths["rows"], "w", encoding="utf-8") as f:
+            json.dump({"people": [{"row": 81300, "entries": DEAL_ENTRIES, "lists": [WAY_LIST]}]}, f)
+        layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
+        with open(layout) as f:
+            body = f.read()
+        at = {e["name"]: e["static_rva"] for e in paths["truth"]["fd4"]["singletons"]}
+        for old, more in (('list = { off = 0x80, ty = "ptr", far = true, group = "ui" }\n',
+                           'goods = { off = 0x28, ty = "ptr", far = true, group = "ui" }\n'
+                           'kinds = { off = 0x48, ty = "ptr", far = true, group = "ui" }\n'),
+                          ('windows = { off = 0x80, ty = "ptr", far = true, group = "ui", status = "lead" }',
+                           ', npc_menu = { off = 0x100, ty = "u32", far = true, group = "ui", status = "lead" }')):
+            assert body.count(old) == 1, old
+            body = body.replace(old, old + more, 1)
+        body, n = re.subn(r'(\[enum\.talk_window\]\nvalues = \{ [^}]*"question") \}', r'\1, %d = "shop" }' % at["GaugeBoard"], body)
+        assert n == 1, "the layout's kinds of windows were not found"
+        with open(layout, "w") as f:
+            f.write(body + SACK_SHEET[len(SHOP_SHEET):] + PAGE_WAYS[PAGE_WAYS.index("[class.window_goods]"):])
+        kept = os.path.join(paths["gamedir"], "GraceUI", "user", "settings.json")
+        with open(kept, encoding="utf-8") as f:
+            said = dict(json.load(f), goods_allowed=["eldennet"])
+        with open(kept, "w", encoding="utf-8") as f:
+            json.dump(said, f)
+    return then
+
+
+def check_deal(name):
+    visits, took, ends = DEALS[name]
+
+    def check(r):
+        server = TALK_RUNS.pop(r.paths["case"], None)
+        if server is not None:
+            server.close()
+        failures = []
+        stall, ours = r.events("FAKEGAME", "stall"), r.events("ELDENNET", "own_goods")
+        for who, lines in (("the page", stall), ("ours", ours), ("the core", r.events("ELDENNET", "buy")),
+                           ("the core's sale", r.events("ELDENNET", "sell")), ("the way", r.events("ELDENNET", "way")),
+                           ("the talk's key", r.events("ELDENNET", "talk_key")),
+                           ("the game's windows", r.events("FAKEGAME", "talk_window")),
+                           ("the wares", r.events("ELDENNET", "wares"))):
+            print("%s: %s" % (who, "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in lines)))
+        lit = []
+        for e in stall:
+            if e["what"] == "up":
+                lit.append([])
+            elif e["what"] == "lit":
+                lit[-1].append(int(e["cell"]))
+        need(lit == visits, "where the light went: %s" % lit, failures)
+        need([(e["what"], e["cell"], e["price"], e["runes"]) for e in stall if e["what"] in ("bought", "sold", "too_dear")] ==
+             took, "what the page took", failures)
+        need([e["how"] for e in ours if e["what"] == "over"] == ends, "how each press ended: %s" % ours, failures)
+        text = "\n".join(l for l in r.lines if l.startswith("ELDENNET ")).lower()
+        need(not any(w in text for w in SHOP_WORDS), "the log holds a word of the shop's", failures)
+        return failures + en_log_is_clean(r)
+    return check
+
+
+for name, what in (("buy", "a good bought on the game's own page: the light goes to it, and the second press takes it"),
+                   ("sell", "a thing of the player's sold there likewise")) if TAPS_ON_GOODS else ():
+    case("launcher-eldennet-graceui-deal-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--swap-size", "1920x1080", "--wide-leads",
+              "--wide-sheet", "--own-things", "9000,9001,9002",
+              "--prompt", "--offer", "--talk-lines", "--talk-record", "--talk-who", "0", "--shop", "--cursor-once",
+              "--talk-spans", "22,150", "--talk-script", "22,26,81001", "--talk-windows", "1,4,0,26,98",
+              "--talk-waits", "--talk-keys", "1,2,3,9", "--stall", "1,3",
+              "--press-keys", ("1500:b,1840:right,1900:return,2560:q,2700:return" if name == "buy" else
+                               "1500:b,1900:return,2560:q,2700:return"),
+              "--pointer", "1600:hit:ask:%d,1640:down,1644:up" % (0 if name == "buy" else 2), "--hits-file", "{hits}",
+              "--shot-at", "1890,1960,2100,2300,2500,2680,2760,2900,3100", "--shot-dir", "{shotdir}",
+              "--grace-report", "1530,1700,1890,1960,2100,2300,2500,2680,2760,2900,3100", frames=3400),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "eldennet_hand"), toolchains=("clang-cl",),
+         env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}", ELDENNET_TEST_HITS="{hits}"),
+         timeout=300, check=check_deal(name),
+         prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, "features = { game_answers = true, buy_here = true }\n"),
+                                  probe=True, then=install_deal(name)),
+         what="From our screen to the good itself (O286's note of 2027-01-01): " + what)
 
 
 # The recordings of the game's people (O270), asked for beside the running game: the devkit's own reader opens an invented
@@ -21750,14 +21846,15 @@ JOB_CASES = {
                         "50,1,100,2,200,5,245,1,255,100,295,1,305,5,315,0,510,201,550,202,562,0,600,201,615,0",
                         "--prompt", "--prompt-spans", "11,900"], 6900, job_visit),
     # (The view as in package 70; then the HUD is set, away in the ninth row's time, there in the eleventh's, away in the
-    # thirteenth's and as it was in the fifteenth's; the map is up in the last, whose presses fall near 90 and 96 s.)
+    # thirteenth's and as it was in the fifteenth's; the map is up in the middle of the last, by the world's clock as the
+    # rows go: by frames a slow program had it up after the row, and a quick one before.)
     "p77-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
                           "--compass-switch", "1", "--hud-off", "470,590,710,830", "--map-up", "930,940"], 7600, job_drawn),
     "p77-steps": ("5", ["--sets", "1", "--near-ring", "--view-turns", "0,100", "--compass-switch", "1",
                         "--quick-turns", ",".join(map(str, QUICK_TURNS))], 5700, job_steps),
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
     "p70-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
-                          "--own-menu", "2870,2930"], 5400, job_compass),
+                          "--map-up", "370,380"], 5400, job_compass),
     # (--near-rig as well: everybody stands still, and nobody who moves is walked.)
     "p68-heads": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
                         "--joints", "900,901",

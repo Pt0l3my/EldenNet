@@ -284,6 +284,7 @@ void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& o
 #if EN_ANSWERS
     answer_want(out.choose, out.ui.chat);
     open_want(out.open_talk, out.ui);
+    goods_want(out.buy);
 #endif
     if (out.key) {
       Line l("key");

@@ -454,8 +454,8 @@ TEST_CASE("a sale, tapped: what else can come of it") {
 }
 
 TEST_CASE("a sale, tapped: from an empty place the number comes late as well, and that is no other order") {
-  // Three of one sort, two empty places, then six of another: across to an empty place, and down to the thing.
-  for (const std::uint32_t late : {0u, 1u, 3u, 9u}) {  // a look each 100 ms
+  // Three of one sort, two empty places, then six of another: along the empty places to the thing.
+  for (const std::uint32_t late : {0u, 1u, 3u, 5u}) {  // a look each 100 ms
     for (const std::uint32_t at : {7u, 8u, 9u, 10u}) {
       CAPTURE(late);
       CAPTURE(at);

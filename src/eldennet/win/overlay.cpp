@@ -356,6 +356,9 @@ en::overlay::Does does_shown(const Shell& s) noexcept {
 #endif
 #if EN_ANSWERS
           .answers = true,
+#ifdef GRACEUI_TAP_ON_GOODS  // GraceUI's header knows of presses on a page of goods (D556)
+          .buys = true,
+#endif
 #endif
   };
 }
@@ -1485,10 +1488,10 @@ void overlay_goods(Shell& s, WaresNew news) noexcept {
 }
 
 #if EN_ANSWERS
-TapSaid overlay_tap(const Shell& s, std::uint32_t action, std::uint32_t key) noexcept {
+TapSaid overlay_tap(const Shell& s, std::uint32_t action, std::uint32_t key, bool on_goods) noexcept {
   const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
   GraceUiTapAnswer a{};
-  if (link == nullptr || link->lost || link->overlay->tap_list(action, key, a) != GRACEUI_OK) return {};
+  if (link == nullptr || link->lost || link->overlay->tap_list(action, key, a, on_goods) != GRACEUI_OK) return {};
   return {a.answer, a.ticket};
 }
 

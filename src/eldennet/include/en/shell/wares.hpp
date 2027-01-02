@@ -87,7 +87,8 @@ class Wares {
     std::uint32_t set = 1;             // how many come at once
     std::optional<std::uint32_t> icon;
     std::optional<std::uint32_t> order;  // the game's number that LIKELY puts it among others of its kind, the lower first
-    // Of the player's own goods (own_goods.hpp), whose `row` is the thing's own number and whose price is what it sells for.
+    // Of the player's own goods (own_goods.hpp), whose `row` is the handle that their list has for the thing, `number` its
+    // own, and whose price is what it sells for.
     std::uint32_t at = 0;              // its place in the list that they were read from
     std::uint32_t many = 0;            // how many the player has; 0: a merchant's good
     std::uint32_t level = 0;           // how often it was made stronger
@@ -158,6 +159,7 @@ class Wares {
   // order. Goods that are shown stay where they are until they are put away.
   using Kinds = std::array<bool, proto::kItemKinds>;
   void ordered(const Kinds& kinds);
+  static void put_in_order(std::vector<Good>& goods, const Kinds& ordered);
   void held(std::optional<std::uint32_t> runes);  // what the player has
   void turn(std::string_view tab);                // the player turned to it (GRACEUI_LIST_TAB)
   void tick(std::uint64_t now_ms);
@@ -194,7 +196,6 @@ class Wares {
   };
   void look(std::uint64_t now_ms);
   void taken(const proto::WaresTold& told, std::uint64_t now_ms);  // the end of the goods
-  void put_in_order(std::vector<Good>& goods) const;
   void next_words(std::uint64_t now_ms);
   void next_pictures();
   void place_cells();

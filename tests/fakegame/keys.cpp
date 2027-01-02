@@ -58,6 +58,9 @@ ListKeys read_list_keys(HWND window) {
     if (i == DIK_UP) ++out.up;
     else if (i == DIK_DOWN) ++out.down;
     else if (i == DIK_E) ++out.choose;
+    else if (i == DIK_LEFT) ++out.left;
+    else if (i == DIK_RIGHT) ++out.right;
+    else if (i == DIK_Q) ++out.back;
     else ++out.other;
   }
   g_before = now;

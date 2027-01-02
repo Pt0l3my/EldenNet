@@ -240,6 +240,13 @@ struct Options {
   // the soonest six seconds before its time; all that hangs on the talk's clock then comes as much later, or earlier.
   // With --talk-keys, which reads the key.
   std::vector<std::uint32_t> talk_keys;
+  // --stall B or B,S (with --talk-keys and --shop): the line whose number is B leads to a page where the goods of the near
+  // people's shop are bought, among others that are none of theirs; the one whose number is S (with --own-things) to the
+  // one where the player's own are sold. The arrows move its light as in the game: to the right from a row's end to the next
+  // row, down from a place with nothing under it to the top of the column. E buys the lit one or sells one piece of it, at
+  // once and for its runes, and Q leaves it: the list is up again. --stall-odd N: what the page does wrong (world.cpp's Stall).
+  std::vector<std::uint32_t> stall;
+  std::uint32_t stall_odd = 0;
   std::vector<std::wstring> talk_says;
   // --talk-turn N,MS: the right mouse button goes down just before the text typed to the Nth window (from 1), moves the
   // mouse a little, and comes up MS milliseconds later: a player who looks round while their answer is on its way.
@@ -606,6 +613,7 @@ void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold =
 // --talk-keys: the keyboard as the game reads it, once a frame: the fresh presses since the last one.
 struct ListKeys {
   std::uint32_t up = 0, down = 0, choose = 0, other = 0;
+  std::uint32_t left = 0, right = 0, back = 0;  // a page of goods' alone: to a list they are others
 };
 ListKeys read_list_keys(HWND window);
 void talk_keys(const ListKeys& keys);          // ... for the window that is up, at the world's next frame

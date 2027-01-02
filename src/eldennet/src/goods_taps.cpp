@@ -25,6 +25,7 @@ void GoodsTaps::clear() noexcept {
   news_.clear();
   ware_.reset();
   page_ms_.reset();
+  seen_runes_.reset();
   list_.clear();
   before_.clear();
   begun_ms_ = 0;
@@ -64,6 +65,10 @@ std::optional<GoodsTaps::End> GoodsTaps::step(const Look& look, LineTaps::Hand h
   if (!stands || hand.turns) in.tapped = Tapped::Player;
   if (ware_) {
     if (look.seen.kind == PageSeen::Kind::Own && !page_ms_) page_ms_ = std::max(look.seen.at, since_);
+    // Runes that moved before the choice may be a sale by the player's own hand: a list from before it proves nothing.
+    if (!chose_ && page_ms_ && look.runes && std::exchange(seen_runes_, look.runes) != look.runes) {
+      page_ms_ = std::max(look.seen.at, since_);
+    }
     in.sale = std::exchange(fresh_, false) ? proof_.list(list_, begun_ms_, look.runes, now) : proof_.tick(look.runes, now);
   }
   const auto over = [&](GoodsEnd how) {

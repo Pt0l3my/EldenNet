@@ -100,10 +100,14 @@ struct Shop {
         else pay();
         break;
       case PageTap::Back: front = page_stays ? front : PageSeen::Kind::Other; break;
-      case PageTap::Left: lit = lit % across > 0 ? lit - 1 : lit; break;
-      case PageTap::Right: lit = lit % across + 1 < across && lit + 1 < n ? lit + 1 : lit; break;
-      case PageTap::Up: lit = lit >= across ? lit - across : lit; break;
-      case PageTap::Down: lit = lit + across < n ? lit + across : lit; break;
+      // As the game's goes (round 75): right over a row's end to the next, down and up round the page. Left at a row's
+      // beginning nobody has seen: here it goes round the row.
+      case PageTap::Left: lit = lit % across > 0 ? lit - 1 : std::min(lit + across, n) - 1; break;
+      case PageTap::Right: lit = lit + 1 < n ? lit + 1 : lit; break;
+      case PageTap::Up: lit = lit >= across ? lit - across : lit + (n - 1 - lit) / across * across; break;
+      case PageTap::Down: lit = lit + across < n ? lit + across : lit % across; break;
+      case PageTap::NextKind:
+      case PageTap::PreviousKind:
       case PageTap::None: break;
     }
   }
@@ -125,6 +129,8 @@ struct Shop {
       if (late_left > 0) --late_left;
       was_lit = lit;
     } else if (front == PageSeen::Kind::Pieces) {
+      seen.id = id;
+      seen.place = lit;
       if (pieces_told) seen.pieces = torn && !std::exchange(box_looked, true) ? 1 : box_says;
     }
   }

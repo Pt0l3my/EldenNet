@@ -565,6 +565,8 @@ struct LineSheet {
   }
 };
 LineSheet g_lines;
+const FG::ShopRow* g_shop_rows = nullptr;    // --shop: the two sheets' rows, for a page that takes runes
+const FG::GoodsRow* g_goods_rows = nullptr;
 
 // --talk-run: the talk as the game holds one, a line after another, each as long as its sound.
 struct TalkRun {
@@ -607,6 +609,148 @@ struct TalkRun {
 };
 TalkRun g_run;
 
+// What stands in one cell of a shop's page: where it is among the player's things, its number in its list (a row of the
+// shops' sheet, or its handle), what it is, and how many. Nothing in an empty one.
+struct OnPage {
+  std::uintptr_t at = 0;
+  std::uint32_t number = 0, thing = 0, many = 0;
+};
+// The page's window as show_page tells of it, with these cells, the light on one of them and the kind over them.
+void lay_page(std::uint8_t* window, std::span<const OnPage> all, std::uint32_t lit_cell, std::uint32_t kind, bool made) {
+  const auto cells = static_cast<std::uint32_t>(all.size());
+  const auto put = [](std::uint8_t* to, const auto& v) { std::memcpy(to, &v, sizeof v); };
+  // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
+  const auto address = [](const void* p) { return reinterpret_cast<std::uintptr_t>(p); };
+  std::uint8_t *const goods = window + 0x500, *const lit = window + 0x580, *const kinds = window + 0x700, *const row = window + 0x740,
+                      *const list = window + 0x900;
+  if (made) {
+    std::memset(window, 0, 0x1000);
+    put(window, address(&fg_static_gauges));
+    put(window + 0x28, address(goods));
+    put(goods + 0x10, address(lit));
+    put(window + 0x48, address(kinds));
+    put(kinds + 0x8, address(row));
+    put(window + 0x60, address(list));
+    put(goods + 0x20, address(window + 0x600));  // and the list's head: where it begins and where it ends
+    put(window + 0x618, address(list));
+    put(window + 0x620, address(list + std::size_t{0x20} * cells));
+    put(lit + 0x24, cells);
+    put(lit + 0x1C, 5u);
+    put(lit + 0x20, 5u);
+    put(row + 0x8, 5u);
+    for (std::uint32_t c = 0; c < cells; ++c) {
+      const OnPage& one = all[c];
+      put(list + std::size_t{0x20} * c, one.at);
+      put(list + std::size_t{0x20} * c + 0x8, one.number);
+      put(list + std::size_t{0x20} * c + 0x10, one.thing);
+      put(list + std::size_t{0x20} * c + 0x18, one.many);  // (right behind the number the two would be an address)
+    }
+  }
+  const OnPage one = lit_cell < cells ? all[lit_cell] : OnPage{};
+  put(lit + 0x18, lit_cell);
+  put(lit + 0x40, one.number);
+  put(lit + 0x48, one.at);
+  put(row + 0x4, kind);
+}
+
+// --stall: the page that takes the keys. Its odd ways: 1, each good costs a rune more than its row says; 2, the light goes
+// two places to the right; 3, another good is bought than the lit one; 4, it stands still.
+struct Stall {
+  static constexpr std::array<std::uint32_t, 12> kGoods{8, 9, 10, 0, 11, 12, 13, 6, 1, 2, 14, 15};  // of make_table_vault's
+  static constexpr std::array<std::int8_t, 8> kOwn{1, 2, 0, -1, -1, 3, 4, 5};                       // of kThings
+  static constexpr std::uint32_t kAcross = 5;
+  bool up = false, sells = false;
+  std::uint32_t lit = 0, opened = 0, done = 0;
+  std::array<std::uint8_t*, 2> windows{};
+  std::vector<OnPage> cells;
+
+  [[nodiscard]] std::uint8_t* window() const noexcept { return windows[opened % 2]; }
+
+  void open(bool to_sell) {
+    up = true;
+    sells = to_sell;
+    lit = done = 0;
+    for (auto*& one : windows) {
+      if (one == nullptr) one = static_cast<std::uint8_t*>(alloc_block(0x1000));
+    }
+    ++opened;
+    fill();
+    lay_page(window(), cells, lit, 0, true);
+    status("stall what=up sells=%d cells=%zu", sells ? 1 : 0, cells.size());
+  }
+
+  // Whether it still stands, after what was pressed since the last frame.
+  bool step(const ListKeys& k) {
+    const auto n = static_cast<std::uint32_t>(cells.size());
+    const std::uint32_t before = lit, odd = options().stall_odd;
+    for (std::uint32_t i = 0; i < k.right; ++i) lit = (lit + (odd == 2 ? 2 : 1)) % n;
+    for (std::uint32_t i = 0; i < k.left; ++i) lit = (lit + n - 1) % n;
+    for (std::uint32_t i = 0; i < k.down; ++i) lit = lit + kAcross < n ? lit + kAcross : lit % kAcross;
+    for (std::uint32_t i = 0; i < k.up; ++i) lit = lit >= kAcross ? lit - kAcross : lit + (n - 1 - lit) / kAcross * kAcross;
+    if (odd == 4) lit = before;
+    if (k.up + k.down + k.left + k.right != 0) status("stall what=lit cell=%u", lit);
+    bool again = false;
+    for (std::uint32_t i = 0; i < k.choose; ++i) again = choose() || again;
+    if (again) fill();
+    if (k.back != 0) {
+      up = false;
+      status("stall what=closed done=%u cell=%u", done, lit);
+      return false;
+    }
+    if (lit != before || again) lay_page(window(), cells, lit, 0, again);
+    return true;
+  }
+
+ private:
+  // The place among the player's things that one of kThings has.
+  static std::uint8_t* place(const Carried& thing) { return state().bag + 24 * std::size_t{thing.row}; }
+
+  void fill() {
+    cells.clear();
+    if (!sells) {
+      for (const std::uint32_t g : kGoods) cells.push_back({0, g < 8 ? 100 + g : 300 + 7 * g, 0x4000'0000 + 2100 + g, 1});
+      return;
+    }
+    for (const std::int8_t t : kOwn) {
+      OnPage& one = cells.emplace_back();
+      if (t < 0) continue;
+      const Carried& thing = kThings[static_cast<std::size_t>(t)];
+      std::uint32_t many = 0;
+      std::memcpy(&many, place(thing) + 8, sizeof many);
+      // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
+      if (many != 0) one = {reinterpret_cast<std::uintptr_t>(place(thing)), thing.handle, thing.number, many};
+    }
+  }
+
+  bool choose() {
+    auto* const ledger = static_cast<FG::SaveLedgerImp*>(fg_static_save_ledger);
+    if (ledger == nullptr || ledger->f.hero == nullptr || lit >= cells.size() || cells[lit].thing == 0) return false;
+    auto& runes = ledger->f.hero->h.runes;
+    const std::uint32_t odd = options().stall_odd, at = odd == 3 ? (lit + 1) % static_cast<std::uint32_t>(cells.size()) : lit;
+    const std::uint32_t good = cells[at].thing - 0x4000'0000 - 2100;  // (a sheet's row, for what the two sheets tell)
+    if (!sells) {
+      const auto price = static_cast<std::uint32_t>(g_shop_rows[good].price) + (odd == 1 ? 1u : 0u);
+      const bool pays = runes >= price;
+      if (pays) runes -= price;
+      if (pays) ++done;
+      status("stall what=%s cell=%u price=%u runes=%u", pays ? "bought" : "too_dear", at, price, runes);
+      return false;  // what it has for sale has no end
+    }
+    const auto thing = std::ranges::find(kThings, cells[at].number, &Carried::handle);
+    if (thing == kThings.end() || good >= 40) return false;
+    std::uint32_t many = 0;
+    std::memcpy(&many, place(*thing) + 8, sizeof many);
+    --many;
+    std::memcpy(place(*thing) + 8, &many, sizeof many);
+    const auto sum = static_cast<std::uint32_t>(g_goods_rows[good].sell);
+    runes += sum;
+    ++done;
+    status("stall what=sold cell=%u price=%u runes=%u left=%u", at, sum, runes, many);
+    return true;
+  }
+};
+Stall g_stall;
+
 // --talk-keys: the talk's windows, one after the other, taking the keys the game read for them. On the game's own
 // thread alone, as the reading is.
 struct TalkWindows {
@@ -617,6 +761,8 @@ struct TalkWindows {
   std::uint32_t others = 0;   // presses of any other key that the game saw while one was up
   float from = 0.0f, gone = -10.0f;
   bool up = false, over = false;
+  bool page = false;          // --stall: one of its lines opened the page, and it still stands
+  std::uint32_t act = 0;      // ... and which
   std::size_t said = 0;       // how many of --talk-says were typed
   float now = 0.0f;
 
@@ -628,6 +774,14 @@ struct TalkWindows {
     now = s;
     if (over || (at + 1) * 5 > v.size()) return false;
     const std::uint32_t* const w = &v[at * 5];
+    if (page) {
+      if (g_stall.step(k)) return false;
+      page = false;  // the list is up again, with the line lit that opened it
+      up = true;
+      from = s;
+      status("talk_window n=%zu what=again line=%u", at + 1, lit + 1);
+      return true;
+    }
     if (!up) {
       if (s < static_cast<float>(w[3]) || s < gone + kBetween) return false;
       up = true;
@@ -636,7 +790,7 @@ struct TalkWindows {
       status("talk_window n=%zu what=up kind=%u lines=%u", at + 1, w[0], w[1]);
       return true;  // what was pressed before it came up is none of its own
     }
-    others += k.other;
+    others += k.other + k.left + k.right + k.back;
     const std::uint32_t lines = w[1];
     for (std::uint32_t i = 0; i < k.down; ++i) lit = lit + 1 < lines ? lit + 1 : w[0] == 1 ? 0 : lit;
     for (std::uint32_t i = 0; i < k.up; ++i) lit = lit > 0 ? lit - 1 : w[0] == 1 ? lines - 1 : 0;
@@ -648,6 +802,13 @@ struct TalkWindows {
     status("talk_window n=%zu what=%s line=%u chosen=%u others=%u ms=%u", at + 1, k.choose != 0 ? "chosen" : "left",
            lit + 1, chosen, others, static_cast<unsigned>((s - from) * 1000.0f));
     up = false;
+    const auto& stall = options().stall;
+    if (const auto it = std::ranges::find(stall, chosen); k.choose != 0 && it != stall.end()) {
+      page = true;
+      act = chosen;
+      g_stall.open(it != stall.begin());
+      return false;
+    }
     gone = s;
     ++at;
     over = (at + 1) * 5 > v.size();
@@ -798,6 +959,7 @@ FG::TableVaultImp* make_table_vault() {
                       {}, -1, {}};
     }
     put(FG::kShopSlot, shops);
+    g_shop_rows = reinterpret_cast<const FG::ShopRow*>(rows_of(shops, kShopRows));
     std::uint8_t* const goods = make_sheet(kGoods, sizeof(FG::GoodsRow), "INVENTED_GOODS_ST", [](std::uint32_t i) { return 2100 + i; });
     for (std::uint32_t i = 0; i < kGoods; ++i) {
       auto* const row = new (rows_of(goods, kGoods) + i * sizeof(FG::GoodsRow)) FG::GoodsRow{};
@@ -808,6 +970,7 @@ FG::TableVaultImp* make_table_vault() {
       row->sell = std::array{10, 20, -1, 10, 0, 50, 5, 10}[i % 8];
     }
     put(FG::kGoodsSlot, goods);
+    g_goods_rows = reinterpret_cast<const FG::GoodsRow*>(rows_of(goods, kGoods));
   }
   // Three more, for the tables' survey alone: invented rows of a constant size, by rising ids.
   const std::array<std::array<std::uint32_t, 4>, 3> more{{{0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}}};
@@ -2009,6 +2172,13 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           if (!t.talk_keys.empty()) {
             if (fakegame::g_windows.step(talk_s)) show(fakegame::g_windows.at, fakegame::g_windows.lit);
             else chosen = fakegame::g_windows.chosen;
+            if (fakegame::g_windows.page) {  // --stall: its window in the list's place, and which line led to it
+              up = 1;
+              list = true;
+              chosen = 0xFFFF'FFFFu;
+              put64(block, 0x10, reinterpret_cast<const char*>(fakegame::g_stall.window()));
+              if (void* const desk = fg_get_menu(); desk != nullptr) put(desk, 0x100, fakegame::g_windows.act);
+            }
           } else {
             for (std::size_t i = 0; i + 4 < t.talk_windows.size(); i += 5) {
               const std::uint32_t* const v = &t.talk_windows[i];
@@ -2578,19 +2748,15 @@ namespace {
 void show_page(std::uint8_t* window, std::uint32_t line, bool made) {
   using fakegame::kBuying, fakegame::kSelling, fakegame::kOnPage, fakegame::kThings, fakegame::Carried;
   using fakegame::kStallPage, fakegame::kStallMore;
+  using Shown = fakegame::OnPage;
   const bool stall = line >= kStallPage, sells = line >= kSelling && !stall;
   const std::span<const std::uint32_t> on_stall =
       line >= kStallMore ? std::span<const std::uint32_t>(fakegame::kOnStallMore) : fakegame::kOnStall;
   const std::uint32_t cell = line - (line >= kStallMore ? kStallMore : stall ? kStallPage : sells ? kSelling : kBuying);
   const std::uint32_t cells = static_cast<std::uint32_t>(stall ? on_stall.size() : sells ? kOnPage.size() : 18);
   auto& w = fakegame::state();
-  const auto put = [](std::uint8_t* to, const auto& v) { std::memcpy(to, &v, sizeof v); };
   // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
   const auto address = [](const void* p) { return reinterpret_cast<std::uintptr_t>(p); };
-  struct Shown {
-    std::uintptr_t at = 0;
-    std::uint32_t number = 0, thing = 0, many = 0;
-  };
   const auto shown = [&](std::uint32_t c) {
     Shown one;
     if (stall) return c < cells ? Shown{0, 100 + on_stall[c], 0x4000'0000 + 2100 + on_stall[c], 1} : one;
@@ -2599,36 +2765,9 @@ void show_page(std::uint8_t* window, std::uint32_t line, bool made) {
     const Carried& thing = kThings[static_cast<std::size_t>(kOnPage[c])];
     return Shown{address(w.bag + 24 * std::size_t{thing.row}), thing.handle, thing.number, thing.many};
   };
-  std::uint8_t *const goods = window + 0x500, *const lit = window + 0x580, *const kinds = window + 0x700, *const row = window + 0x740,
-                      *const list = window + 0x900;
-  if (made) {
-    std::memset(window, 0, 0x1000);
-    put(window, address(&fg_static_gauges));
-    put(window + 0x28, address(goods));
-    put(goods + 0x10, address(lit));
-    put(window + 0x48, address(kinds));
-    put(kinds + 0x8, address(row));
-    put(window + 0x60, address(list));
-    put(goods + 0x20, address(window + 0x600));  // and the list's head: where it begins and where it ends
-    put(window + 0x618, address(list));
-    put(window + 0x620, address(list + std::size_t{0x20} * cells));
-    put(lit + 0x24, cells);
-    put(lit + 0x1C, 5u);
-    put(lit + 0x20, 5u);
-    put(row + 0x8, 5u);
-    for (std::uint32_t c = 0; c < cells; ++c) {
-      const Shown one = shown(c);
-      put(list + std::size_t{0x20} * c, one.at);
-      put(list + std::size_t{0x20} * c + 0x8, one.number);
-      put(list + std::size_t{0x20} * c + 0x10, one.thing);
-      put(list + std::size_t{0x20} * c + 0x18, one.many);  // (right behind the number the two would be an address)
-    }
-  }
-  const Shown one = shown(cell);
-  put(lit + 0x18, cell);
-  put(lit + 0x40, one.number);
-  put(lit + 0x48, one.at);
-  put(row + 0x4, cell < 5 ? 0u : 1u);
+  std::vector<Shown> all;
+  for (std::uint32_t c = 0; c < cells; ++c) all.push_back(shown(c));
+  fakegame::lay_page(window, all, cell, cell < 5 ? 0 : 1, made);
 }
 
 // --list-marker: a list's window as the game might keep one: 0x200 behind the desk, with what may say that it is seen (a

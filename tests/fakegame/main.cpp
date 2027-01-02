@@ -501,6 +501,8 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
     else if (n == L"--talk-windows") ok = p.numbers(o.talk_windows) && o.talk_windows.size() % 5 == 0;
     else if (n == L"--talk-keys") ok = p.numbers(o.talk_keys);
+    else if (n == L"--stall") ok = p.numbers(o.stall) && !o.stall.empty() && o.stall.size() <= 2;
+    else if (n == L"--stall-odd") ok = p.number(o.stall_odd);
     else if (n == L"--talk-waits") o.talk_waits = true;
     else if (n == L"--talk-turn") ok = p.numbers(o.talk_turn) && o.talk_turn.size() == 2;
     else if (n == L"--talk-says") {

@@ -46,6 +46,7 @@
 #include "en/proto/workshop.hpp"
 #include "en/shell/c4.hpp"
 #include "en/shell/callfiles.hpp"
+#include "en/shell/goods_deal.hpp"
 #include "en/shell/logline.hpp"
 #include "en/shell/payloads.hpp"
 #include "en/shell/recordings.hpp"
@@ -660,6 +661,14 @@ void open_want(const std::optional<en::core::OpenTalk>& talk, const en::proto::U
 [[nodiscard]] std::optional<en::core::CoreInput::TalkOpened> open_tick(Shell& s, const en::core::Core& core,
                                                                        const en::proto::WorldSnapshot* snapshot,
                                                                        std::uint64_t now) noexcept;
+// And one good bought, or one piece of a thing of theirs sold, on the game's own page (goods_taps.cpp; goods_deal.hpp),
+// with a switch of its own: the core's order, once; each wake a step of it, with how it ended, always told; and a tap's
+// end, true where that tap was one of these.
+void goods_want(const std::optional<en::core::BuyGood>& good) noexcept;
+[[nodiscard]] std::optional<en::core::CoreInput::BuyOver> goods_tick(Shell& s, const en::core::Core& core,
+                                                                     const en::proto::WorldSnapshot* snapshot,
+                                                                     std::uint64_t now) noexcept;
+[[nodiscard]] bool goods_over(std::uint64_t ticket, std::uint32_t end) noexcept;
 // Asked of GraceUI (overlay.cpp): one tap (GRACEUI_TAP_*, a Windows virtual key) and its answer, GRACEUI_TAP_* too or
 // kNoTaps where GraceUI takes none of ours; the player's input held back from the game for a moment, and its answer; and
 // whether the chat box, or the screen of a merchant's goods, holds the player's keyboard and pad, and the mouse as well.
@@ -668,7 +677,8 @@ struct TapSaid {
   std::uint32_t answer = kNoTaps;
   std::uint64_t ticket = 0;
 };
-[[nodiscard]] TapSaid overlay_tap(const Shell& s, std::uint32_t action, std::uint32_t key) noexcept;
+[[nodiscard]] TapSaid overlay_tap(const Shell& s, std::uint32_t action, std::uint32_t key,
+                                  bool on_goods = false) noexcept;
 [[nodiscard]] std::uint32_t overlay_hold_back(const Shell& s) noexcept;
 struct Holds {
   bool keys = false;  // and the pad
@@ -705,6 +715,16 @@ struct WaresNew {
                                   std::uint64_t now) noexcept;
 // How long T6 may wait for its next step: 100 ms, and 10 while pictures of theirs are on their way to the screen.
 [[nodiscard]] unsigned long wares_wait() noexcept;
+// For one that the core asks to buy or to sell (goods_taps.cpp): what it is, by what we last had for sale; the player's
+// own list kept being read while one of theirs is sold, though their goods are on no screen, and begun anew when
+// `again`; and the newest of it, with the time at which its reading began, or null as long as there is none.
+[[nodiscard]] std::optional<en::shell::GoodsDeal::What> ware_of(const en::core::BuyGood& good) noexcept;
+void own_keep(bool keep, bool again) noexcept;
+struct OwnListRead {
+  std::vector<en::proto::OwnThing> things;
+  std::uint64_t begun_ms = 0;
+};
+[[nodiscard]] const OwnListRead* own_read() noexcept;
 // And that given to the screen (overlay.cpp), before the model that shows it.
 void overlay_goods(Shell& s, WaresNew news) noexcept;
 

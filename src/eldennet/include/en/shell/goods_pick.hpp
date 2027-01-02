@@ -20,6 +20,9 @@
 //   what proves it is the list of what the player carries, and not the runes (sale.hpp); empty places stand on that
 //   page, where the game has to say that nothing does; nothing begins there while anything of it is unknown to us; and
 //   it has to be shown there by itself that the light goes right.
+// - **Where empty places stand the light goes along the rows alone**, one place after another to the right, and from a
+//   row's end to the next: so it was seen to go (round 75). Down from a place with nothing below it leads to the top of
+//   the page, and nobody has seen what it does above an empty one.
 // - **One look decides nothing.** The page is read while the light moves, so a place may come with the number before
 //   it. What is chosen has been seen so twice, by two looks, and so has whatever ends it for not fitting. And after
 //   a step the number must have changed as well as the place, however late it comes: until then the light is still on
@@ -44,7 +47,8 @@ inline constexpr std::uint64_t kGoodsTwiceMs = 60;     // between the two looks 
 inline constexpr std::uint32_t kGoodsTaps = 36;      // GraceUI takes forty in ten seconds
 inline constexpr std::uint32_t kGoodsMost = 400;     // no page holds more
 
-enum class PageTap : std::uint8_t { None, Up, Down, Left, Right, Choose, Back };
+// The last two change the kind of things that the page shows, one on and one back (goods_deal.hpp).
+enum class PageTap : std::uint8_t { None, Up, Down, Left, Right, Choose, Back, NextKind, PreviousKind };
 
 // What stands in front at one look.
 struct PageSeen {
@@ -56,10 +60,10 @@ struct PageSeen {
     Question,  // a yes or no
   };
   Kind kind = Kind::Other;
-  std::uint32_t id = 0;                 // the page's, the same for as long as it stands
+  std::uint32_t id = 0;                 // the page's, the same for as long as it stands, and that of the box over it
   std::uint32_t across = 0;             // how many stand in one row of it
   std::optional<std::uint32_t> count;   // how many things it has
-  std::optional<std::uint32_t> place;   // the lit one's, from 0, row by row
+  std::optional<std::uint32_t> place;   // the lit one's, from 0, row by row; with a box up, the one that it is for
   std::optional<std::uint32_t> number;  // the lit one's own number; 0 where the game says that nothing stands there
   std::optional<std::uint32_t> pieces;  // what the box says
   std::uint64_t at = 0;                 // when it was looked at
@@ -87,6 +91,7 @@ enum class GoodsEnd : std::uint8_t {
   Gone,     // the page went before the choice
   Changed,  // it isn't the page that was there, or the runes aren't what they were
   Lost,     // the light didn't go where it was sent
+  Far,      // it stands further along than we go
   Unsure,   // the page isn't as ours, or doesn't tell what is lit: nothing was chosen
   Differs,  // the game's number isn't ours at a place where it should be
   Player,   // the player pressed something
@@ -101,12 +106,14 @@ enum class GoodsEnd : std::uint8_t {
 [[nodiscard]] std::string_view to_string(GoodsEnd e) noexcept;
 
 // The next single step of the light from one place to another, and where it leads. Never over an end, and never to a
-// place that a last row may not have: up before across, and across before down.
+// place that a last row may not have: up before across, and across before down. `along`: to the right and to the left
+// alone, from each row's end to the next row.
 struct PageStep {
   PageTap tap = PageTap::None;
   std::uint32_t to = 0;
 };
-[[nodiscard]] PageStep page_step(std::uint32_t from, std::uint32_t to, std::uint32_t across) noexcept;
+[[nodiscard]] PageStep page_step(std::uint32_t from, std::uint32_t to, std::uint32_t across,
+                                 bool along = false) noexcept;
 
 class GoodsPick {
  public:
@@ -162,6 +169,7 @@ class GoodsPick {
 
   std::optional<GoodWanted> want_;
   Stage stage_ = Stage::Go;
+  bool along_ = false;  // empty places stand there
   std::uint32_t runes_ = 0;
   std::uint64_t since_ = 0, over_at_ = 0;
   std::optional<std::uint32_t> page_;   // the page's id at the first look

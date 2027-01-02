@@ -205,7 +205,7 @@ TEST_CASE("a shop's goods: the rows between its two numbers in their order, each
   CHECK_FALSE(got[3].order.has_value());  // the layout has no place for a weapon's
   CHECK(got[0].sell == 10);
   CHECK(got[2].sell == 0);
-  CHECK_FALSE(got[3].sell.has_value());  // one made stronger
+  CHECK(got[3].sell == 100);  // one made stronger: the plain one's
   CHECK_FALSE(got[6].sell.has_value());  // the table has no such thing
   CHECK_FALSE(got[6].order.has_value());
   CHECK(got[3].tab == proto::WareTab::Shields);  // by its number
@@ -271,11 +271,11 @@ TEST_CASE("things that stand in no shop: what each is, in the order asked, and w
   CHECK(got[0].text.view() == "Bent Spoon");
   CHECK(got[1].sell == 100);
   CHECK(got[1].text.view() == "Oar");
-  // Made stronger it is the same thing, but its sum isn't known; that nobody takes it is.
+  // Made stronger it is the same thing, and its sum the plain one's, or that nobody takes it.
   CHECK(got[2].number == 1001007);
   CHECK(got[2].icon == 61u);
   CHECK(got[2].text.view() == "Oar");
-  CHECK_FALSE(got[2].sell.has_value());
+  CHECK(got[2].sell == 100);
   CHECK(got[3].sell == -1);
   CHECK(got[4].sell == -1);
   // A thing that the tables don't have, and kinds that the layout doesn't.

@@ -238,13 +238,19 @@ class Talk {
     if (then % 8 == 2) offer();
   }
 
-  // Between two windows a flag changes, and the reader is asked again once somebody looks.
+  // Between two windows a flag changes, and the reader is asked again once somebody looks. A list reached two ways is one,
+  // so what changes for it changes for both.
   void flags() {
-    List& l = lists_[in_.below(static_cast<std::uint32_t>(lists_.size()))];
+    const List& l = lists_[in_.below(static_cast<std::uint32_t>(lists_.size()))];
     if (l.box) return;
-    Entry& e = l.entries[in_.below(static_cast<std::uint32_t>(l.entries.size()))];
-    e.holds = !e.holds;
-    if (in_.one_in(4)) e.known = !e.known;
+    const std::uint32_t which = in_.below(static_cast<std::uint32_t>(l.entries.size())), mark = l.mark;
+    const bool known = in_.one_in(4);
+    for (List& one : lists_) {
+      if (one.mark != mark) continue;
+      Entry& e = one.entries[which];
+      e.holds = !e.holds;
+      if (known) e.known = !e.known;
+    }
     lists_[0].entries.front().holds = lists_[0].entries.front().known = true;  // something can always be put up
   }
 

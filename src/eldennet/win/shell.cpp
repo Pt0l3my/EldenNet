@@ -810,6 +810,10 @@ DWORD core_loop(void* param) noexcept {
       if (const auto opened = open_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{*opened}, now);
       }
+      // And one good bought or sold for them on the game's own page.
+      while (const auto over = goods_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{*over}, now);
+      }
 #endif
       // The memory pages' forgets, through the core alone (MEM §9.5).
       const std::uint64_t forgets = core->forgets();

@@ -222,10 +222,8 @@ TEST_CASE("own goods: how many, what one sells for, what is worn, and how often 
   CHECK(rows[1].at("facts") == json::array({{{"label", "Sells for"}, {"value", "not known"}}}));
   CHECK(rows[2].at("value") == "0");
   CHECK_FALSE(rows[2].contains("facts"));
-  // Whether a stronger one sells for more nobody has seen yet, so no sum stands there.
-  CHECK_FALSE(rows[3].contains("value"));
-  CHECK(rows[3].at("facts").size() == 2);
-  CHECK(rows[3].at("facts")[0].at("label") == "In use");
+  CHECK(rows[3].at("value") == "300");  // a stronger one sells as the plain one does
+  CHECK(rows[3].at("facts") == json::array({{{"label", "In use"}, {"value", "now"}}}));
   CHECK(rows[4].at("value") == "400");
   CHECK(s.w.chosen("g501") != nullptr);
   CHECK(s.w.chosen("g501")->number == 2'000'007);
@@ -238,7 +236,7 @@ TEST_CASE("own goods: how many, what one sells for, what is worn, and how often 
   CHECK(n.nameless == 1);
   CHECK(n.kept == 1);
   CHECK(n.twice == 1);
-  CHECK(n.unsummed == 2);
+  CHECK(n.unsummed == 1);
   CHECK(n.worn == 1);
   CHECK(n.stronger == 1);
 }

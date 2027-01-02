@@ -254,7 +254,10 @@ class Overlay {
   // the game's own talk (its cap "tap-talk", named likewise; a GraceUI that has none refuses it), `key` the Windows
   // virtual key that the game has for it. GRACEUI_OK with GraceUI's `answer`, its tap's end in a later Step::tapped;
   // GRACEUI_NOT_YET where GraceUI takes none. T6 alone calls it. Which line is lit, and in what, is the caller's to know.
-  GraceUiStatus tap_list(std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer) noexcept;
+  // `on_goods`: on the game's page of goods, a shop's or the player's own (D556, ABI 1.33, its cap "tap-goods", named
+  // where Options::does has `buys`): by the player's own press of our list's button alone, as GraceUI saw it.
+  GraceUiStatus tap_list(std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer,
+                         bool on_goods = false) noexcept;
   // The player's keyboard, mouse and pad held back from the game for 150 ms, and to the end of the key asked for within
   // them: for a choice or the talk key while our own holder leaves the mouse to the game.
   GraceUiStatus hold_back_player(GraceUiTapAnswer& answer) noexcept;
