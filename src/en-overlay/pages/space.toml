@@ -721,7 +721,7 @@ type = "choice"
 default = "key"
 choices = [{ value = "near", label = "Whenever I could talk to them" }, { value = "key", label = "Only with its key" }, { value = "never", label = "Never" }]
 label = "Beside them in the world"
-help = "The same entries on a floating screen beside the person. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. The chat box opens and closes by itself, whatever this screen does. The mouse chooses on it, also while the chat box is open, and the right mouse button, held, turns the camera; your keys still move you. It goes while the game's own menu is open. A trader's goods stand there when you ask for them, and your own when you want to sell; with Never neither is shown. Takes effect at once."
+help = "The same entries on a floating screen beside the person. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. The chat box opens and closes by itself, whatever this screen does. The mouse chooses on it, also while the chat box is open, and the right mouse button, held, turns the camera; your keys still move you. It goes while the game's own menu is open, and for a fight. A trader's goods stand there when you ask for them, and your own when you want to sell; with Never neither is shown. Takes effect at once."
 synonyms = ["menu", "goods", "wares", "sell", "floating", "screen", "panel", "beside", "options", "choices", "toggle", "key"]
 home = "settings.interface"
 effect = "now"

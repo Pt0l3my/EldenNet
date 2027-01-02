@@ -1113,6 +1113,8 @@ TEST_CASE("chat: the mouse chooses on the screen beside somebody, and the keys s
   // A fight puts the screen away, and what was asked for with it: where it stands by its key alone, it takes nothing
   // once the fight is over, until the key is pressed again.
   sf.beside(beside::When::Key);
+  show(m);
+  CHECK_FALSE(s.g.holding);
   s.g.press("their-menu");
   (void)s.poll();
   show(m);
