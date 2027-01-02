@@ -454,6 +454,40 @@ TEST_CASE("a sale, tapped: what else can come of it") {
 }
 
 // As with a purchase: pages of any shape, and a player, a game and a GraceUI in any mood.
+TEST_CASE("a sale, tapped: from an empty place the number comes late as well, and that is no other order") {
+  // Three of one sort, two empty places, then six of another: across to an empty place, and down to the thing.
+  for (const std::uint32_t late : {0u, 1u, 3u, 9u}) {  // a look each 100 ms
+    for (const std::uint32_t at : {7u, 8u, 9u, 10u}) {
+      CAPTURE(late);
+      CAPTURE(at);
+      Till t;
+      t.shop = sack_of({3, 6});
+      REQUIRE(t.shop.goods.size() == 11);
+      t.shown();
+      t.shop.late = late;
+      REQUIRE(t.taps.want(want(t.shop, at), t.shop.runes, t.now));
+      const auto end = t.run();
+      REQUIRE(end);
+      CHECK(to_string(end->how) == "sold");
+      CHECK(t.shop.chosen == std::vector<std::uint32_t>{t.shop.goods[at]});
+      CHECK_FALSE(t.taps.spoiled(true));
+    }
+  }
+}
+
+TEST_CASE("a sale, tapped: the wrong thing went, and the player's hand came after the choice") {
+  Till t = sack();
+  t.shown();
+  t.shop.box = false;
+  t.shop.slips = true;
+  t.each = [](Till& x) { x.hand.turns = !x.shop.chosen.empty(); };
+  REQUIRE(t.taps.want(want(t.shop, 1), t.shop.runes, t.now));
+  const auto end = t.run();
+  REQUIRE(end);
+  CHECK(to_string(end->how) == "wrong");
+  CHECK(t.taps.spoiled(true));
+}
+
 TEST_CASE("a sale, tapped: whatever comes, one piece of the wanted thing at most") {
   std::mt19937 dice(20270102);
   const auto one_in = [&](std::uint32_t n) { return dice() % n == 0; };
