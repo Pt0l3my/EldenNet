@@ -224,7 +224,7 @@ ordinary = [
   "hermit hollows hound",
   "incarnation incarnations indentation indentations irish",
   "landmarks layed lioness lust lusts",
-  "magnum magnums maidens margin margins marina marinas mattering medallist medallists midas mira",
+  "magnum magnums maidens margin margins marina marinas mattering medallist medallists midas mira mending",
   "moines monogram monograms morn morse mount mountable mountainous mourne mushrooms",
   "nattering newfield nomadic numerous",
   "octahedral ordinal",
@@ -1302,7 +1302,7 @@ topic = "people talk about"
 
 # B207: what somebody new to the land asks first.
 [[alias]]
-says  = ["trying to kill me", "tried to kill me", "want to kill me", "wants to kill me", "wanted to kill me",
+says  = ["trying to kill me", "tried to kill me", "want to kill me", "wanted to kill me",
          "trying to murder me", "tried to murder me", "soldiers attack me", "man just attack me", "woman just attack me",
          "swing at me", "they leave me alone"]
 topic = "people attack me"

@@ -305,7 +305,8 @@ says   = ["peace", "peaceful", "peacetime", "happy", "happier", "better days", "
           "good times", "good old days", "old days", "this bad", "like this", "this grim", "this bleak",
           "things good", "things were good", "fell apart", "without war"]
 with   = ["ever", "once", "was there", "were there", "used to", "was life", "were things", "remember", "back then",
-          "always", "before", "been like", "were people", "were folk", "use to", "last time", "a time", "time when"]
+          "always", "before", "been like", "what were", "were people", "were folk", "use to", "last time", "a time",
+          "time when"]
 unless = ["you ever", "were you", "are you", "you happy", "make peace", "made peace", "at peace", "peace of mind",
           "me in peace", "rest in peace", "you always"]
 topic  = "before the war"

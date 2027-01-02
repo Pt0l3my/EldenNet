@@ -467,7 +467,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b216 ? "B216-what-a-newcomer-asks"
                         : b224 ? "B224-a-players-own-words"
                         : e.id == "lore.figures.carian.manor_shade" ? "B251-who-is-the-man-with"
-                        : e.id == "lore.powers.ring_and_runes.mending" ? "B253-what-a-stranger-asks-first"
+                        : e.id == "lore.powers.ring_and_runes.mending" || e.id == "lore.customs.daily.pastimes"
+                            ? "B253-what-a-stranger-asks-first"
                         : b229 ? "B229-the-names-they-say"
                         : b236 ? "B236-names-nobody-knows"
                         : b240 ? "B240-a-hundred-plain-questions"
@@ -588,6 +589,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.counsel.red_wolf", "lore.customs.counsel.general",
                    "lore.customs.counsel.swamp_commander", "lore.customs.counsel.night_riders",
                    "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
+                   "lore.customs.daily.pastimes",
                    "lore.customs.daily.unwelcome", "lore.customs.daily.inns", "lore.customs.daily.weather",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
