@@ -11700,6 +11700,8 @@ def check_beside_front(r):
             if not (left + 12 < x < right - 12 and top + 24 < y < bottom - 24):
                 continue
             looked += 1
+            # Up and to the left of its middle, where the pointer stands that the screen brings with it.
+            x, y = x - radius / 3, y - radius / 3
             seen = pixel(int(x), int(y))
             near = max(abs(a - b) for a, b in zip(seen, empty)) <= 6
             need(near == cuts,
@@ -11711,8 +11713,10 @@ def check_beside_front(r):
                 need(max(abs(a - b) for a, b in zip(beside, empty)) > 12,
                      "frame %d: no screen beside the %s at %d,%.0f: %s" % (frame, part, aside, y, beside), failures)
     need(looked >= 2, "the figure was before the screen in %d looks" % looked, failures)
-    told = r.events("ELDENNET", "figure")
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "eldennet.log"), encoding="utf-8") as f:
+        told = re.findall(r" figure (whole=\d+.*)", f.read())
     print("the figure's looks: %s" % told[-1:])
+    need(told and int(re.search(r"whole=(\d+)", told[-1]).group(1)) > 100, "looks at a whole figure: %s" % told, failures)
     return failures + en_log_is_clean(r)
 
 
@@ -11720,7 +11724,7 @@ case("launcher-eldennet-graceui-beside-front", LGAME + ["--dll", "{eldennetdll}"
      game("--d3d12", "--calm", "--near-ring", "--ring-stops", "7", "--joints", "900,901", "--camera-follow",
           "--swap-size", "1920x1080", "--press-keys", "1500:n", "--cursor-once", "--hits-file", "{hits}",
           "--grace-report", ",".join(str(f) for f in BESIDE_FRONT), "--shot-at", ",".join(str(f) for f in BESIDE_FRONT),
-          "--shot-dir", "{shotdir}", frames=1960),
+          "--shot-dir", "{shotdir}", "--retitle-at-s", "32", frames=2100),  # back at the title the counts are told
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_beside_front),
