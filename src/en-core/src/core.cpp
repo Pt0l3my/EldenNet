@@ -968,6 +968,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      }
                    } else if (std::holds_alternative<proto::UiEvent::PutAway>(e.event)) {
                      goods_.reset();
+                     goods_after_.reset();
                    } else if (way_asked(e, std::max(now, clock_))) {
                      // The game's own page of it opens: nobody answers, and nothing is put in anybody's record.
                    } else if (std::holds_alternative<proto::UiEvent::BarkShown>(e.event) ||
@@ -2019,7 +2020,7 @@ void Core::want_rows(Outputs& out) {
   } else if (here && f.offers) {
     if (const proto::ChrHandle body = conversation_.body(); body.raw != 0) {
       out.rows_want = body;
-    } else if (goods_ && rows_ && last_ &&
+    } else if ((goods_ || goods_after_) && rows_ && last_ &&
                std::any_of(last_->chars.begin(), last_->chars.end(), [&](const proto::Chr& c) {
                  return c.handle == rows_->body && c.dist_m <= ConversationTimes::kWalkAwayM;
                })) {
@@ -2096,11 +2097,16 @@ bool Core::way_asked(const proto::UiEvent& e, Mono now) {
 
 // What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own
 // is up, or a list or a question of its own by itself, whose window has the same: the two are never there together. A
-// companion with no body has no place for one.
+// companion with no body has no place for one. Goods that were open are open again once that talk is over, as after
+// something was bought there: it is the player who puts them away (the owner, 2027-01-02).
 void Core::person_menu(Outputs& out) {
-  const std::optional<std::int64_t> open = std::exchange(goods_, std::nullopt);  // held again below, or gone
+  std::optional<std::int64_t> open = std::exchange(goods_, std::nullopt);  // held again below, or gone
+  if (const auto before = std::exchange(goods_after_, std::nullopt); !open) open = before;
   if (!rows_ || rows_->rows.empty() || !last_ || companion_of(rows_->body)) return;
-  if (augur_.world().world().native_talk_since || last_->ui.talk_window == true) return;
+  if (augur_.world().world().native_talk_since || last_->ui.talk_window == true) {
+    goods_after_ = open;
+    return;
+  }
   proto::PersonMenu m;
   m.body = rows_->body;
   m.talking = conversation_.body() == m.body;
