@@ -22,6 +22,8 @@ enum class GoodsAsked : std::uint8_t { None, Goods, Lessons, Selling };
 // The entry of `rows` that opens the goods `line` asks for: the one whose words the line is, as the box's button says
 // them, else the one that is meant: for lessons one whose own words speak of them, and for what the player would sell
 // the one that leads to their own goods. None when the line asks for nothing of the kind or nothing is on offer.
-[[nodiscard]] const TalkRow* goods_row(std::string_view line, std::span<const TalkRow> rows);
+// `plain`: the line without the name of the one it is said to (Knowledge::said_to), read for what it asks; empty, the
+// line itself.
+[[nodiscard]] const TalkRow* goods_row(std::string_view line, std::span<const TalkRow> rows, std::string_view plain = {});
 
 }  // namespace en::core
