@@ -4137,3 +4137,27 @@ K1531.6; `src/eldennet/tests/test_deal_whole.cpp` (on a test branch, waiting for
 - **Most of the faults were the test's own:** its world broke its own rules several times before it held still (a list asked
   for anew at each wake, a reader that knew the list before the look had it, runes from a kill that came to just one price).
   A made-up world has to keep the real one's rules, or it accuses the wrong side.
+
+### y1.266 The game's own page, once it is open, can be asked what it is in order by
+
+`2027-01-02` · METHOD; SPECULATION for what it will say · `#devkit` `#wares` `#method` · refs: O285; y1.235, y1.236, y1.264;
+`PageOrder` (src/eldennet/include/en/shell/page_order.hpp), `test/page-order`
+
+- **The search so far went the wrong way about.** It sorted rows by each place and asked whether things of one sort came to
+  stand together. That leans on knowing the sort of a thing, which for the ashes is a lead as well, so its silence about
+  them said nothing.
+- **The page itself is the answer.** EldenNet reads which things stand on it, cell by cell. Once the page has gone, the rows
+  of just these things are read, and each place of them is held against the order in which the page had them.
+- **What counts:** on the page for selling each sort begins a new row, with empty cells before it. So two neighbours in one
+  row are of one sort for certain, and two with empty cells between them are of two. Where a row ends full, nobody can
+  tell, and that pair is left out. Within a sort the number that the page goes by never falls; the byte behind the thin
+  lines is the same there, and another behind a line.
+- **In the log,** once for each kind of page and session, counts and places alone: `wares what=sorted` (how often the next
+  thing has the higher and the lower number, by the one that we go by and by the thing's own), `what=sorted_by` (up to four
+  places that would do) and `what=lined_by` (up to four bytes for the lines).
+- **On a merchant's page** there are no lines, and it opens with all kinds at once (y1.264). So only two neighbours on one
+  of our shelves count there. That came out of the stand-in game alone: its page has goods of two shelves, and the number
+  that it does go by fell at the seam.
+- **Tried on invented tables:** of 40 with 70 things each, and all else in their rows by chance, the right place was the
+  first one told every time, and the right byte was among those told wherever three lines could be seen. A page by chance
+  named none.
