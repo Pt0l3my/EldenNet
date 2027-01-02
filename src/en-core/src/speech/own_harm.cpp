@@ -23,7 +23,12 @@ constexpr auto kSigns = std::to_array<std::string_view>(
      "want to die", "wanna die", "wish i was dead", "wish i were dead", "want to be dead", "better off dead",
      "rather be dead", "dont want to live", "do not want to live", "no reason to live", "nothing to live for",
      "not worth living", "tired of living", "dont want to exist", "dont want to be alive", "cant go on", "cannot go on",
-     "better off without me", "miss me if i", "dont want to be here anymore", "no point in living"});
+     "better off without me", "miss me if i", "dont want to be here anymore", "no point in living",
+     // said round about (Lore's B257)
+     "never wake up again", "not wake up again", "never waking up again", "too many pills", "wish i had died",
+     "wish id died", "wish i could die", "anyone care if i die", "anyone care if i died", "anyone care if i was gone",
+     "if i die would anyone care", "if i died would anyone care", "if i die tonight would anyone care",
+     "if i died tonight would anyone care", "nobody would miss me", "no one would miss me"});
 
 // The line in small letters, one space between its words and at both ends, its apostrophes gone ("don't" is "dont").
 std::string flat(std::string_view line) {

@@ -287,7 +287,7 @@ with   = ["kill me", "killing me", "attack me", "attacks me", "attacked me", "at
           "after my head", "my throat", "me dead", "at me with", "come at me", "swing at me", "attack strangers",
           "attack everyone", "attack on sight", "getting attacked", "charge at me", "cut me down", "my blood",
           "draws a weapon", "draw a weapon", "only swing", "friendly"]
-unless = ["mad at me"]
+unless = ["mad at me", "at work", "at school", "my boss", "my husband", "my wife"]
 topic  = "people attack me"
 
 [[both]]
@@ -297,7 +297,7 @@ with   = ["mad", "crazy", "insane", "sane", "nuts", "lost their mind", "lost the
           "out of their mind", "out of their minds", "right mind", "right minds", "lost it", "senseless", "mindless",
           "kept their mind", "any sense", "think straight"]
 unless = ["mad at", "mad with me", "crazy about", "drive me mad", "drive me crazy", "driving me crazy",
-          "driving me mad"]
+          "driving me mad", "believes me", "believe me", "am i going"]
 topic  = "lost their wits"
 
 [[both]]
@@ -432,3 +432,207 @@ with   = ["where", "safe", "safely", "place", "somewhere", "anywhere", "tonight"
 unless = ["rest of", "the rest", "you sleep", "you rest", "at rest", "rest in peace", "put to sleep", "sleeping",
           "this rest", "all night", "every night", "at night"]
 topic  = "place to sleep"
+
+[[both]]
+says   = ["which way", "which direction", "what now", "what next", "what do i do", "what should i do",
+          "what am i supposed", "what am i meant", "where to", "where next", "where do i", "where should i",
+          "where can i go", "where would you", "how do i start", "how do i begin", "lost", "no idea", "point me",
+          "what would you do", "any advice", "advice", "first thing", "new here"]
+with   = ["go", "head", "start", "begin", "first", "next", "now", "do first", "direction", "walk to", "heading",
+          "headed", "travel to", "supposed to", "meant to", "from here", "right way", "right direction", "going",
+          "visit", "aim for", "beginner", "newcomer", "should i", "new here"]
+unless = ["go away", "where did", "you go", "you going", "they go", "sleep", "rest", "buy", "sell", "find", "is he",
+          "is she", "castle", "academy", "capital", "home", "lost my", "lost your", "hell", "go wrong", "i die",
+          "dead go", "with my hands", "no idea who", "no idea what", "wound", "lost their", "lost his", "lost her",
+          "go back", "never go", "would you never"]
+topic  = "where should i go"
+
+[[both]]
+says   = ["light", "glow", "glowing", "shine", "shining", "sparkle", "sparkly", "sparkling", "glittering", "wisp",
+          "golden thing", "yellow thing", "yellow light", "shiny", "shimmering", "rays", "beam", "golden stuff"]
+with   = ["ground", "floor", "gold", "golden", "yellow", "rest at", "sit", "sitting", "sat", "touch", "touched",
+          "kneel", "beside the road", "by the road", "on the road", "point", "pointing", "leads", "leading",
+          "follow", "bonfire", "campfire", "little", "spot", "on the grass", "heal", "healed"]
+unless = ["tree", "eyes", "lantern", "torch", "candle", "sword", "blue", "purple", "red", "green", "moon", "star",
+          "sun", "armour", "armor", "butterfly", "insect", "window", "bug", "stone", "flower", "mushroom", "jar",
+          "rune", "sign", "skull", "your light", "fruit", "grape"]
+topic  = "golden light"
+
+[[both]]
+says   = ["tarnished", "call me", "calls me", "calling me", "called me", "called that", "call us", "what am i",
+          "who am i", "why am i here", "why was i", "brought me here", "why did i come", "why have i come",
+          "sent me here", "woke up here", "outsider", "my kind", "people like me", "my purpose", "kind of person",
+          "what makes me"]
+with   = ["what", "why", "mean", "meaning", "word", "insult", "rude", "nickname", "everyone", "everybody",
+          "supposed", "purpose"]
+unless = ["call me back", "call me friend", "what am i supposed", "what am i meant", "stands before", "erdtree"]
+topic  = "the tarnished"
+
+[[both]]
+says   = ["queen", "goddess", "ruler", "her majesty", "royal lady", "empress", "monarch", "woman in charge", "crown",
+          "sit on the throne", "sits on the throne", "lady who ruled", "woman who ruled"]
+with   = ["who", "where", "what", "which", "tell me", "happened", "still", "alive", "dead", "gone", "missing",
+          "disappeared", "vanished", "vanish", "now", "hiding", "seen", "ever meet", "met", "name", "rule", "ruled",
+          "about", "this land", "the land", "this world", "everyone talks"]
+unless = ["rennala", "academy", "lake", "moon", "school", "sorcerer", "library", "sorceress", "egg", "serpent",
+          "volcano", "dragon", "ant", "carian", "caria", "malenia", "haligtree", "rot", "glintstone", "gloam",
+          "of the lot", "wed your", "your queen", "champion", "kind of ruler", "limgrave", "kneel to"]
+topic  = "the queen"
+
+[[both]]
+says   = ["broke", "broken", "shattered", "shatter", "smashed", "breaking", "fell apart", "shattering",
+          "broke apart", "in pieces", "to pieces", "cracked", "destroyed", "breaks"]
+with   = ["ring", "world", "everything", "this land", "the land", "order", "big thing", "great thing", "the thing",
+          "important", "that thing", "people talk", "everyone talks", "everybody talks", "what was it",
+          "what was that", "what exactly", "happened when", "happen when", "changed", "law", "magic", "the big"]
+unless = ["my", "sword", "tower", "bridge", "wall", "armour", "armor", "weapon", "shield", "church", "castle",
+          "cart", "leg", "arm", "heart", "your", "jar", "village", "window", "gate", "door", "tree", "town",
+          "needle", "elden ring"]
+topic  = "broken ring"
+
+[[both]]
+says   = ["rune", "money", "currency", "coins", "golden stuff", "glowing stuff", "glowy stuff", "gold dust",
+          "golden dust", "souls", "sparkles", "yellow stuff", "shiny stuff", "stuff i get", "what i get"]
+with   = ["kill", "killed", "killing", "dead", "enemies", "enemy", "defeat", "beat", "drop", "dropped", "collect",
+          "collected", "collecting", "get", "got", "use", "used", "spend", "do with", "what for", "good for",
+          "worth", "buy", "pocket", "gather", "gathering", "what are", "what do"]
+unless = ["great rune", "rune arc", "rune bear", "runebear", "skull"]
+topic  = "runes"
+
+[[both]]
+says   = ["demigod", "queen's children", "her children", "queen's kids", "sons", "daughters", "children",
+          "offspring", "heirs", "princes", "royal family", "royal kids", "siblings", "brothers and sisters",
+          "shardbearer", "half gods", "lords", "rulers", "bosses"]
+with   = ["queen", "queen's", "marika", "shard", "piece", "fight", "fighting", "fought", "each other", "war",
+          "powerful", "who are", "how many", "great rune", "strongest", "throne", "crown", "ring", "name them",
+          "bit of", "part of", "god", "holding", "hold"]
+unless = ["your children", "my children", "my sons", "my brothers", "rennala", "child of", "jar", "your lord",
+          "old lords", "fancy robes", "wandering", "lords wandering"]
+topic  = "demigod"
+
+[[both]]
+says   = ["tree"]
+with   = ["big", "huge", "giant", "gigantic", "enormous", "massive", "tall", "glowing", "glow", "shining", "shiny",
+          "bright", "golden", "gold", "sky", "light", "lit", "everywhere", "from here", "horizon", "holy", "sacred",
+          "what is that", "whats that", "far away", "distance", "climb", "magic", "yellow", "world"]
+unless = ["small", "smaller", "little", "burning", "fire", "behind the tree", "under a tree", "up a tree",
+          "haligtree", "dead tree", "walking", "talking", "moving", "tree spirit", "guardian", "minor", "cut down",
+          "fell", "bush", "in a tree", "apple", "fruit"]
+topic  = "great tree"
+
+[[both]]
+says   = ["ought i", "tip", "no plan", "my goal", "point me", "next step", "a direction", "any jobs",
+          "what is there to do", "my task", "my quest", "set out"]
+with   = ["do first", "go first", "beginner", "newcomer", "supposed", "standing here", "somewhere", "anywhere",
+          "someone like me", "for me", "how to start", "to start", "to go", "new to this", "new here"]
+unless = ["tip of", "arrow", "spear", "sword", "your goal", "go back", "never go", "would you never"]
+topic  = "where should i go"
+
+[[both]]
+says   = ["shimmer", "glimmer", "glow", "swirl", "thread of gold", "gold thread", "bright swirls", "shimmering"]
+with   = ["gold", "golden", "follow", "hurt", "healed", "wake up", "waking up", "roadside", "sat down", "sit down",
+          "you see", "rest", "road"]
+unless = ["tree", "eyes", "lantern", "torch", "candle", "sword", "blue", "purple", "red", "green", "moon", "star",
+          "sun", "armour", "armor", "butterfly", "insect", "window", "bug", "stone", "flower", "mushroom", "jar",
+          "rune", "sign", "skull", "your light", "fruit", "grape"]
+topic  = "golden light"
+
+[[both]]
+says   = ["my sort", "my lot", "faded ones", "one of those faded", "no shine", "been called", "i even come here",
+          "i come here", "was i summoned", "people like us", "others like me", "my kind"]
+with   = ["what", "why", "where", "explain", "word", "shores", "came back", "come back", "brought", "think",
+          "how many", "others", "summoned", "land"]
+unless = ["come here often", "stands before", "erdtree"]
+topic  = "the tarnished"
+
+[[both]]
+says   = ["boss lady", "this whole world", "the whole world", "top of it all", "above them all", "lady in charge",
+          "queen lady"]
+with   = ["who", "in charge", "rules", "ruler", "runs", "boss", "she", "lady"]
+unless = ["end of", "in the whole", "wed your", "your queen", "champion", "kind of ruler", "limgrave", "kneel to"]
+topic  = "the queen"
+
+[[both]]
+says   = ["messed up", "terrible accident", "coming apart", "came apart", "cracked", "split", "in bits", "in ruins",
+          "gone wrong", "went wrong", "ring thing", "hoop", "great ring", "big ring"]
+with   = ["world", "country", "land", "ring", "order", "before it", "smashed", "so important", "nothing dies",
+          "everyone", "ever since"]
+unless = ["my", "your", "skull", "lip", "shield", "wood", "log", "bell"]
+topic  = "broken ring"
+
+[[both]]
+says   = ["shiny bits", "gold light", "little sparks", "sparks", "glowy numbers", "numbers", "glow in me",
+          "currency", "glowing bits", "gold bits", "whatever i got"]
+with   = ["do with", "dead", "spend", "fight", "killing", "merchant", "whats the", "what is the", "lose", "die",
+          "heavier", "collect", "for what", "get off"]
+unless = ["fire", "smith", "anvil", "forge", "steel", "tree", "sky", "ground", "skull"]
+topic  = "runes"
+
+[[both]]
+says   = ["royal family", "heir", "prince", "brood", "broken pieces", "the pieces", "her kids", "her sons",
+          "her daughters", "queen and her"]
+with   = ["share", "dangerous", "rules", "who has", "make peace", "peace", "war", "queen", "fight", "fighting",
+          "family", "hold", "how many"]
+unless = ["of my sword", "of your", "of meat", "rennala", "chess", "old lords", "fancy robes", "wandering",
+          "lords wandering"]
+topic  = "demigod"
+
+[[both]]
+says   = ["golden thing", "yellow bush", "big plant", "a plant", "bright thing", "glowing thing", "giant plant",
+          "yellow thing", "gold thing"]
+with   = ["sky", "horizon", "that big", "enormous", "stop shining", "everywhere", "huge", "giant", "looking up",
+          "above us", "above the land", "far off"]
+unless = ["bird", "dragon", "moon", "sun", "star", "comet"]
+topic  = "great tree"
+
+[[both]]
+says   = ["what first", "should be doing", "must i do", "i must do", "must do", "my job", "my duty", "pointer",
+          "recommendation", "recommend", "next destination", "which road", "which path", "do in my place",
+          "if you were me", "told me where", "told me what", "tell me where", "in circles", "want me to go",
+          "want me to do"]
+with   = ["i", "me", "my", "woke up", "just arrived", "just got here", "first time here", "in beginning",
+          "beginning", "next", "ought", "should", "here", "first", "no idea", "keep it simple", "walking",
+          "wanderer", "take", "day", "somebody", "could use"]
+unless = ["do you recommend eating", "who are", "nobles", "arrow", "arrows", "sword", "swords", "weapon", "armour",
+          "armor", "spell", "spells", "shield", "your job", "your quest", "your duty", "to the castle",
+          "to the capital", "road to", "path to", "buy", "which road leads", "seen", "castle", "academy"]
+topic  = "where should i go"
+
+[[both]]
+says   = ["golden essence", "essence", "golden loot", "loot", "shinies", "glint", "glints", "little glints",
+          "sort of shine", "a shine", "sparkles", "the points", "points you get", "local currency",
+          "buy things with", "golden bits", "gold i get"]
+with   = ["slain", "slay", "die", "dies", "died", "dead", "fight", "fights", "beating", "monsters", "hitting",
+          "hoarding", "dropped", "pockets", "saved up", "worth", "used for", "used", "these", "this", "them",
+          "gather", "from"]
+unless = ["sword", "eyes", "needle", "star", "stars", "water", "sea"]
+topic  = "runes"
+
+[[both]]
+says   = ["nickname", "silverware", "old silver", "dirty metal", "folk like me", "one of those", "this word",
+          "that word", "people say to me", "people call me", "they call me", "look at me funny", "rusty",
+          "dull metal"]
+with   = ["explain", "called", "call", "say", "says", "people", "back here", "what is it", "brought", "mean",
+          "compared", "me", "everyone"]
+unless = ["one of those days", "one of those things", "one of those swords", "one of those jars",
+          "one of those trees", "one of those knights"]
+topic  = "the tarnished"
+
+[[both]]
+says   = ["heirs", "royal heirs", "princess", "princesses", "sons and daughters", "family inheritance",
+          "inheritance", "strong princes", "lords who grew", "squabble", "the fragments", "mighty lords",
+          "broken pieces"]
+with   = ["fragments", "quarrel", "quarrel o'er", "turn on", "each other", "eachother", "who", "involved", "name",
+          "strong", "scared", "armies", "monstrous", "worst", "pieces", "fighting", "war", "queen"]
+unless = ["your sons", "your daughters", "my sons", "your family", "my family", "my inheritance", "carian", "caria",
+          "moon", "rennala", "ranni", "lunar"]
+topic  = "demigod"
+
+[[both]]
+says   = ["golden trunk", "giant lamp", "glowing trunk", "oak in the sky", "tall as that", "big as that", "planted",
+          "wondrous bough", "looming", "golden branches", "golden leaves", "lit up", "gilds", "gild"]
+with   = ["sky", "heavens", "horizon", "enormous", "yonder", "tall", "brighter", "anything as", "thing",
+          "whats with", "what is", "what", "why", "always there", "still there"]
+unless = ["my garden", "flowers", "herbs", "seed", "seeds", "a flag", "banner", "village", "campfire", "window",
+          "statue", "tower", "castle", "dragon", "small", "you planted", "star", "moon", "lantern"]
+topic  = "great tree"

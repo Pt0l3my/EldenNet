@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "word_forms.hpp"
+#include "en/core/own_harm.hpp"
 #include "en/core/speech_lint.hpp"  // lint_words: accents folded, lower case, cut at anything but letters and digits
 
 namespace en::core {
@@ -258,6 +259,18 @@ bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
       if (same_phrase(says, words.subspan(at, says.size())) && !of_others(words, at + says.size())) return true;
     }
     return false;
+  });
+}
+
+// Whether a line speaks of dying, pain or a long sleep: after one that spoke of ending or hurting themselves, the
+// Tarnished still means themselves by it ("I took too many pills." "What happens when I die?"; Lore's B257).
+bool goes_on_with_it(std::string_view line) {
+  static constexpr auto kOfIt = std::to_array<std::string_view>(
+      {"die", "dies", "died", "dying", "dead", "death", "kill", "killed", "hurt", "hurts", "pain", "painful", "bleed",
+       "bleeding", "blood", "sleep", "pills", "knife", "rope", "drown", "alive", "living", "afterlife"});
+  const std::vector<std::string> words = lint_words(line);
+  return std::any_of(words.begin(), words.end(), [](const std::string& w) {
+    return std::find(kOfIt.begin(), kOfIt.end(), w) != kOfIt.end();
   });
 }
 
@@ -1164,7 +1177,7 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   const Spoken line(plain, aliases_, &reading, left);
   out.read = line.read;
   out.slips = line.slips;
-  if (files_.records.empty()) return out;
+  if (files_.records.empty() || speaks_of_own_harm(newest)) return out;
   // "Tell me of the bridge" asks as much as "What is the bridge?"
   static constexpr std::array<std::string_view, 4> kTell = {"tell", "speak", "explain", "describe"};
   const bool asks = is_question(plain, line.words) ||
@@ -1682,7 +1695,15 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<KnowledgeLine> out;
   const std::vector<OpenUnit> open = open_units(subject, fs, view, seen, recall);
   std::vector<std::string> player;
-  for (const std::string& line : given.player) player.push_back(said_to(subject, line));
+  // Somebody who speaks of ending or hurting themselves asks nothing of the land (own_harm.hpp; Lore's B257): "What
+  // happens when I die?" would be told that a Tarnished wakes again. Such a line finds nothing, in its own turn or in
+  // those after it, nor does one on dying that follows it, and its own turn holds the standing lines alone.
+  bool spoke_of_it = false, in_trouble = false;  // some line until now; the last one read
+  for (const std::string& line : given.player) {
+    in_trouble = speaks_of_own_harm(line) || (spoke_of_it && goes_on_with_it(line));
+    spoke_of_it = spoke_of_it || in_trouble;
+    player.push_back(in_trouble ? std::string() : said_to(subject, line));
+  }
   TurnTalk talk = given;
   talk.player = player;
 
@@ -2731,7 +2752,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // place the caller took from the talk's (the cue's own line) comes off the room.
   const std::size_t taken = kTopicLinesMax - std::min(talk.topic_slots, kTopicLinesMax);
   const std::size_t held = out.size() + taken;
-  const std::size_t room = talk.lines > held ? talk.lines - held : 0;
+  const std::size_t room = talk.lines > held && !in_trouble ? talk.lines - held : 0;
   if (topic.size() > room) topic.erase(topic.begin() + static_cast<std::ptrdiff_t>(room), topic.end());
   // What neither the talk nor the moment found only fills a short turn up (kPickFill): the last of it goes first. A
   // line that holds a rare word of the question's stays ("Who was the queen's husband?"; "road" and "castle" stand in too
