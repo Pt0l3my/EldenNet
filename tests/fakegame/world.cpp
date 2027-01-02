@@ -1511,6 +1511,26 @@ std::size_t talk_window_now() { return g_windows.at + 1; }
 bool compass_away() { return g_compass_away; }
 bool sheet_changed() { return g_lines.rows != nullptr && g_lines.changed != 0; }
 
+InPicture player_joint(std::uint32_t joint, float radius_m, float width, float height) {
+  const WorldState& w = state();
+  const auto* const eye = static_cast<const FG::EyeRigImp*>(fg_static_eye);
+  if (w.player == nullptr || w.player->a.figure == nullptr || w.player->a.figure->stance == nullptr || eye == nullptr ||
+      eye->view == nullptr || joint >= FG::kStanceJoints) {
+    return {};
+  }
+  const auto& row = w.player->a.figure->stance->joints[joint].row;
+  const float* const m = eye->view->matrix;  // to the right, up, ahead and where it is, four numbers each
+  const auto along = [&](int axis) {
+    float sum = 0.0f;
+    for (int i = 0; i < 3; ++i) sum += (row[i][3] - m[12 + i]) * m[4 * axis + i];
+    return sum;
+  };
+  const float ahead = along(2);
+  if (ahead <= 0.1f) return {};
+  const float pixels = height / 2.0f / std::tan(eye->view->fov / 2.0f) / ahead;  // a metre, at that distance
+  return {true, width / 2.0f + along(0) * pixels, height / 2.0f - along(1) * pixels, radius_m * pixels, ahead};
+}
+
 }  // namespace fakegame
 
 // --- The program's own tasks ------------------------------------------------------------------------------------------------

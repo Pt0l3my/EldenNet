@@ -820,12 +820,22 @@ void report_standing(std::uint64_t frame, HMODULE grace) {
          s.held, s.layouts);
 }
 
+// --joints: where the player's own head and chest are in the same picture, as it was presented.
+void report_outline(std::uint64_t frame) {
+  const auto w = static_cast<float>(g_p.width), h = static_cast<float>(g_p.height);
+  const InPicture head = player_joint(FG::kStanceHead, 0.12f, w, h), chest = player_joint(21, 0.17f, w, h);
+  if (!head.there || !chest.there) return;
+  status("outline frame=%llu head_x=%.1f head_y=%.1f head_r=%.1f chest_x=%.1f chest_y=%.1f chest_r=%.1f",
+         static_cast<unsigned long long>(frame), head.x, head.y, head.radius, chest.x, chest.y, chest.radius);
+}
+
 }  // namespace
 
 void grace_report(std::uint64_t frame) {
   HMODULE grace = reported_copy();
   report_copies(frame, grace);
   report_standing(frame, grace);
+  report_outline(frame);
   const auto get_state = export_of<uint32_t (*)(GraceUiTestState*)>(grace, "GraceUI_Test_GetState");
   const auto get_consumer = export_of<uint32_t (*)(uint32_t, GraceUiTestConsumer*)>(grace, "GraceUI_Test_GetConsumer");
   const auto get_notice = export_of<uint32_t (*)(uint32_t, GraceUiTestNotice*)>(grace, "GraceUI_Test_GetNotice");

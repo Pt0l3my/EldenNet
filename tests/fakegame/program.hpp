@@ -603,6 +603,13 @@ std::uint32_t game_chars() noexcept;
 void type_into(HWND window, const std::wstring& text);
 // What graceui.dll's test exports say (a test build of GraceUI's, GRACEUI_TEST_EXPORTS), as one status line.
 void grace_report(std::uint64_t frame);
+// --joints: where a joint of the player's stands in the picture now, in pixels of it, and how large a ball of
+// `radius_m` metres about it is there; nothing without a table of joints or a camera, or with the joint behind the camera.
+struct InPicture {
+  bool there = false;
+  float x = 0.0f, y = 0.0f, radius = 0.0f, depth = 0.0f;
+};
+InPicture player_joint(std::uint32_t joint, float radius_m, float width, float height);
 // --grace-take-pause: another mod's connection to GraceUI and its hotkey on Pause, with one status line.
 void grace_take_pause();
 // --grace-lan: GraceUI's network listener on 127.0.0.2 alone, with one status line.
