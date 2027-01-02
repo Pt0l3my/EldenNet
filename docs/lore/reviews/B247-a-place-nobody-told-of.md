@@ -38,3 +38,11 @@ The second batch found five slips in the first rule: "the castle in the snow far
 that goes on after a comma, "the mine in the cliffs" read as somebody's own, and "the city in the distance".
 
 Whether the fact does its work in the replies is V134's to say.
+
+## If V134 keeps the fact
+
+B248's and B249's questions showed three forms that find nothing and get no fact yet:
+
+- a land told with a colour or its state: "the castle in the red wastes", "in the rotten land";
+- a place with a word before it: "the ruined city in the clouds";
+- a place told of without a question: "I hear there is a village in the snow."
