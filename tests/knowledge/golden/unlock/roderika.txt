@@ -478,11 +478,11 @@ known topic rumour s0 text lore.customs.war.great_foes
 known topic rumour s0 text lore.customs.war.flying_foes
     What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
 known topic rumour s0 text lore.figures.as_found.gostoc
-    Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers
-    of a side way in.
+    Stormveil Castle's main gate has long had an old keeper, tall and stooped, his left hand gone, humble in his manner,
+    who tells strangers of a side way in.
 known topic rumour s0 text lore.figures.as_found.kale
-    A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
-    plain goods to whoever stops there.
+    A road trader with a donkey has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast
+    road, and sells plain goods to whoever stops there.
 known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
     Set on bringing down the lord of Stormveil Castle, a warrior woman with a pair of axes has been seen inside it.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen

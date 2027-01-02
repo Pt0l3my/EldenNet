@@ -757,8 +757,8 @@ known topic fact s0 text lore.customs.war.too_strong
     A foe who is too strong today need not be fought today: many go another way first, and come back stronger and with a
     better blade.
 known topic fact s0 text lore.figures.as_found.iji
-    A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
-    a traveller's arms, and courteously told strangers to keep away from the manor.
+    A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor, often reading a
+    book. He has worked many a traveller's arms, and courteously told strangers to keep away from the manor.
 known topic fact s0 v0 lore.figures.as_found.rya#seen
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 known topic fact s0 v0 lore.figures.as_found.thops#seen

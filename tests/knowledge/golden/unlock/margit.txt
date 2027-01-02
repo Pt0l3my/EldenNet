@@ -420,11 +420,11 @@ known topic rumour s0 text lore.customs.counsel.general
     It takes a rider, or many at once, to beat Radahn: he is held to be more than a match for any one warrior, and
     shoots great arrows from far across the sands.
 known topic rumour s0 text lore.figures.as_found.gostoc
-    Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers
-    of a side way in.
+    Stormveil Castle's main gate has long had an old keeper, tall and stooped, his left hand gone, humble in his manner,
+    who tells strangers of a side way in.
 known topic rumour s0 text lore.figures.as_found.kale
-    A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
-    plain goods to whoever stops there.
+    A road trader with a donkey has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast
+    road, and sells plain goods to whoever stops there.
 known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
     Set on bringing down the lord of Stormveil Castle, a warrior woman with a pair of axes has been seen inside it.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen

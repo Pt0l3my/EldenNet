@@ -240,8 +240,8 @@ known topic fact s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
 known topic fact s0 text lore.figures.as_found.gostoc
-    Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers
-    of a side way in.
+    Stormveil Castle's main gate has long had an old keeper, tall and stooped, his left hand gone, humble in his manner,
+    who tells strangers of a side way in.
 known topic fact s0 v0 lore.figures.as_found.roderika#seen
     A young noblewoman in a red hood has been seen sitting alone in the Stormhill Shack, grieving for companions who
     went on up to the castle.
@@ -771,8 +771,8 @@ known topic rumour s0 text lore.figures.as_found.tanith
     The lady of Volcano Manor, masked and dressed in white silk, a silent knight beside her, has long received the
     Tarnished who came to her house as guests, gracious to each.
 known topic rumour s0 text lore.figures.as_found.kale
-    A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
-    plain goods to whoever stops there.
+    A road trader with a donkey has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast
+    road, and sells plain goods to whoever stops there.
 known topic rumour s0 v0 lore.figures.as_found.edgar#seen
     Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the castle's
     servants rose.
