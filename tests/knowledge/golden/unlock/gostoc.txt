@@ -777,7 +777,7 @@ known topic rumour s0 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
 known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
-    There is talk among warriors of a festival of arms at Redmane Castle.
+    There is talk among warriors of a festival of arms at Redmane Castle in Caelid.
 known topic rumour s0 v0 lore.places.caelid.talk#now
     The talk in Caelid is, as ever, of the rot, and of the soldiers who try to burn it back.
 known topic rumour s0 text lore.places.caelid.animals
@@ -1141,7 +1141,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -1203,7 +1203,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -1263,7 +1263,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -1382,7 +1382,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.gelmir.talk#now
@@ -1512,7 +1512,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.gelmir.talk#now
@@ -1571,7 +1571,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
-    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+    Fighters from every road are gathering at Redmane Castle in Caelid for a festival of arms, to give Radahn his last
+    battle.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -1725,7 +1726,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v1 lore.places.gelmir.caves#volcano_cave
@@ -1804,7 +1805,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
-    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+    Fighters from every road are gathering at Redmane Castle in Caelid for a festival of arms, to give Radahn his last
+    battle.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
