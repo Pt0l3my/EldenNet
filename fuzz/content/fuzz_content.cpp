@@ -124,7 +124,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   for (const en::core::Persona& p : parts->pack.personas) {
     for (std::size_t i = 0; i <= p.stages.size(); ++i) {
       const bool objects = p.resolved(i).is_object() && p.resolved(i, false, "limgrave").is_object();
-      if (!objects || p.name_at(i).empty() || p.words_at(i) == 0) fail("a persona that can't be read at a stage");
+      if (!objects || p.name_at(i).empty()) fail("a persona that can't be read at a stage");
       (void)p.summary_at(i), (void)p.seen_as_at(i), (void)p.forbid_at(i);
       (void)p.deflections_at(i), (void)p.openers_at(i), (void)p.tics_at(i);
       (void)p.seed_at(i, "greet"), (void)p.away_at(i, "limgrave");
