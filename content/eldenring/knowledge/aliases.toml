@@ -94,6 +94,7 @@ whole_names = [
   "secret medallion", "haligtree medallion", "grand lift of rold",
   "castle in the snow", "castle up in the snow", "castle on the plateau", "castle in the marsh",
   "castle on the coast", "castle on the peninsula", "smith by the lake", "tree in the snow",
+  "manor by the lake", "manor near the lake", "manor on the lake", "manor on the mountain", "manor in the mountain",
 ]
 
 # What stands in every land (B220). Alone, such a word finds no place of another land: asked in the capital who guards
@@ -256,6 +257,38 @@ ordinary = [
   "ya yeah yep yes yo youre youve",
 ]
 
+# Lands told by their look (Lore's sheet B246): "the village in the snow" is none of this land's, and "any caves on the
+# plateau" means the plateau's. `here` names the other lands where the phrase means the one at hand: Limgrave and the
+# Mountaintops have a lake of their own. Only what tells of one land: a swamp and a shore are in many.
+[[land]]
+says    = ["in the snow", "in the snows", "in the snowfields", "in the frozen north", "on the snowy mountain"]
+regions = ["mountaintops", "snowfield"]
+here    = ["haligtree"]
+
+[[land]]
+says    = ["on the plateau", "on that plateau", "up on the plateau"]
+regions = ["altus"]
+here    = ["leyndell"]
+
+[[land]]
+says    = ["in the red land", "in the red lands", "in the red country", "in the red wastes", "under the red sky",
+           "in the rotten land", "in the rotting land", "in the rotten lands"]
+regions = ["caelid", "dragonbarrow"]
+
+[[land]]
+says    = ["on the peninsula", "on that peninsula", "down the peninsula"]
+regions = ["weeping_peninsula"]
+
+[[land]]
+says    = ["on the mountain", "on that mountain", "up the mountain", "on the volcano", "in the volcano"]
+regions = ["gelmir", "volcano_manor"]
+here    = ["mountaintops", "snowfield"]
+
+[[land]]
+says    = ["by the lake", "on the lake", "in the lake", "near the lake", "in the lake country"]
+regions = ["liurnia"]
+here    = ["limgrave", "stormhill", "raya_lucaria", "caelid", "mountaintops", "underground", "depths"]
+
 # "The tree" is the great golden one, which stands in sight of nearly every road; a wood is trees (B112).
 [[alias]]
 says  = ["the tree", "that tree", "gold tree"]
@@ -402,6 +435,16 @@ topic = "Tarnished"
 [[alias]]
 says  = ["capitol", "capitel"]
 topic = "capital"
+
+# Two houses are called "the manor" (B243): said with its land, each is found wherever the two speak.
+[[alias]]
+says  = ["manor by the lake", "manor near the lake", "manor on the lake", "manor above the lake", "manor in liurnia"]
+topic = "caria manor"
+
+[[alias]]
+says  = ["manor on the mountain", "manor in the mountain", "manor on the volcano", "manor in the volcano",
+         "manor on gelmir", "manor on mount gelmir"]
+topic = "volcano manor"
 
 [[alias]]
 says  = ["caria", "carians"]
@@ -601,7 +644,9 @@ says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the
 topic = "old tale"
 
 [[alias]]
-says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital", "ruled the capital", "ruled leyndell"]
+says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital", "ruled the capital", "ruled leyndell",
+         "is the king", "the king still", "the king alive", "the king dead", "the king die", "who is king", "king here",
+         "about the king", "happened to the king", "name of the king", "the king's name"]
 topic = "who rules leyndell"
 
 [[alias]]
