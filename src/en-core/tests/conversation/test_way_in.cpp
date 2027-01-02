@@ -827,6 +827,25 @@ TEST_CASE(
   }
 }
 
+TEST_CASE("\"Buy\" through the core: the goods outlast our talk, and so does their button") {
+  for (const bool in_one_go : {false, true}) {
+    CAPTURE(in_one_go);
+    Stall r(true, "", in_one_go);
+    at_goods(r);
+    (void)r.event(proto::UiEvent{proto::UiEvent::Close{}});
+    for (int i = 0; i < 40 && r.last.ui.chat.state != proto::ConvState::Closed; ++i) r.look(5'000);
+    REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
+    REQUIRE(r.last.ui.person);
+    REQUIRE(r.last.ui.person->open == 4);
+    (void)r.event(proto::UiEvent{proto::UiEvent::Buy{101}});
+    r.look(200);
+    CHECK(r.open_talk.size() == 1);
+    r.talk_opens();
+    CHECK(r.chosen.size() == 1);
+    CHECK(r.buys.size() == (in_one_go ? 1 : 0));
+  }
+}
+
 TEST_CASE(
     "\"Buy\" in one go through the core: what the runes don't reach opens nothing, and what isn't for runes does") {
   {
@@ -979,7 +998,7 @@ TEST_CASE("the way in through the core: what stops it") {
     CHECK(r.open_talk.empty());
     CHECK(r.told("the game doesn't offer the talk from here"));
   }
-  SUBCASE("their list hasn't got it: the box stays for the player") {
+  SUBCASE("their list hasn't got it: the player is told, and the list is theirs, with no box over it") {
     Stall r;
     r.box();
     (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Sell", {}, {}}});
@@ -987,7 +1006,7 @@ TEST_CASE("the way in through the core: what stops it") {
     r.talk_opens(false);
     CHECK(r.chosen.empty());
     CHECK(r.told("isn't on"));
-    CHECK(r.last.ui.chat.offers == std::vector<std::string>{"Buy lamps", "Leave"});
+    CHECK(r.last.ui.chat.view != proto::BoxView::Open);
   }
   SUBCASE("with the switch off, \"Sell\" is said to the person, and \"Buy\" does nothing") {
     Stall r(false);

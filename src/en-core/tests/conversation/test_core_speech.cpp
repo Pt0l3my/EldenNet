@@ -354,6 +354,35 @@ TEST_CASE("the core's own speech: asked the same again, the persona is told so, 
   CHECK(s.toasts.empty());
 }
 
+// The owner's round of 2027-01-02: something more was looked at, with no line said, and the same 27 words came again.
+TEST_CASE("the core's own speech: a reply to a deed is held against what was said before, as one to a line is") {
+  Talk s;
+  const proto::ChrHandle keeper{0x500};
+  const auto shop = [&] {
+    (void)s.feed(CoreInput{CoreInput::Rows{TalkRows{keeper, {{3, "Look at the lamps", TalkRow::Leads::Shop}}}}});
+    (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Ask{keeper, "Look at the lamps"}}});
+  };
+  const std::string first = "Each of them burns a winter long. Choose with care, for I take none of them back.";
+  shop();
+  REQUIRE(s.requests.size() == 1);
+  s.delta(first);
+  s.ended();
+  s.world(40);
+  REQUIRE(s.shown() == std::vector<std::string>{first});
+  shop();
+  REQUIRE(s.requests.size() == 2);
+  CHECK(s.again.empty());  // no line was put again: it is a deed
+  s.delta(first);
+  REQUIRE(s.requests.size() == 3);  // asked for once more
+  CHECK(s.cancels == std::vector<proto::RequestId>{s.requests[1].id});
+  CHECK(s.again == std::vector<std::string>{"anew 1"});
+  s.delta("The blue one is new since you came. Choose with care, for I take none of them back.");
+  s.ended();
+  s.world(40);
+  REQUIRE(s.shown().size() == 2);
+  CHECK(s.shown()[1] == "The blue one is new since you came.");
+}
+
 // Somebody who may mean harm to themselves is told the same as often as it takes (own_harm.hpp).
 TEST_CASE("the core's own speech: one who speaks of their own harm hears the same again, with nothing held against it") {
   Talk s;
@@ -446,7 +475,7 @@ TEST_CASE("the core's own speech: a limit the player gave one character stands i
   s.say("Tell me everything.");
   REQUIRE(s.requests.size() == 1);
   CHECK(s.prompt_of(0).find("in at most 12 words") != std::string::npos);
-  s.delta("The lamp burns all night, and the oil runs low by dawn most days. ");  // thirteen: it fills the reply
+  s.delta("The lamp burns all night, and the oil runs low by dawn most days. Then I wait. ");  // thirteen fill it
   CHECK(s.cancels.size() == 1);
   s.ended();
   s.world(40);

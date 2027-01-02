@@ -455,7 +455,7 @@ class Runner {
     const auto persona = core_->directory().find(s_.persona);
     if (!persona) return proto::Unexpected{std::string("the scenario's persona is not in the content")};
     persona_ = &core_->directory().persona(*persona);
-    run_.words_max = persona_->reply_words_max;
+    run_.words_max = reply_words(*persona_);
     run_.register_name = core::to_string(persona_->reg);
     if (const auto st = persona_->record.find("stages"); st != persona_->record.end() && st->is_array()) {
       for (const nlohmann::json& stage : *st) {
@@ -984,7 +984,7 @@ class Runner {
     }
     if (!st.last.empty()) moment = core_->talk_ended(*who, st.other, st.last);
     const std::size_t stage = host.stage ? host.stage(*who) : 0;
-    core::UnaskedTask task = core::unasked_task(st.motive, beckon, subject, p.words_at(stage), other, st.to);
+    core::UnaskedTask task = core::unasked_task(st.motive, beckon, subject, reply_words(p), other, st.to);
     task.moment = moment;
     auto prompt = host.prompt(*who, kPartner, task);
     if (!prompt) return fail("its prompt does not render");
@@ -1010,7 +1010,7 @@ class Runner {
     const std::size_t stage = core_->own_host().stage(*who);
     const std::optional<core::Passage> passage = core::next_passage(st.ahead, {});
     if (!passage || passage->lines.size() != st.ahead.size()) return fail("its lines are no one passage");
-    const core::TakenTask task = core::taken_task(*passage, st.again, st.after, st.answered, p.words_at(stage));
+    const core::TakenTask task = core::taken_task(*passage, st.again, st.after, st.answered, reply_words(p));
     auto prompt = core_->taken_prompt(*who, kPartner, task);
     if (!prompt) return fail("its prompt does not render");
     EvalUnasked u;
@@ -1238,6 +1238,10 @@ class Runner {
     }
   }
 
+  // The most words of a reply of theirs: everybody's limit, or their own (ReplyLimits).
+  [[nodiscard]] std::uint16_t reply_words(const core::Persona& p) const {
+    return static_cast<std::uint16_t>(p.reply_words(core_->behaviour().replies.words_max));
+  }
   // The persona's stage now; its first while no flag frame is read.
   [[nodiscard]] std::size_t persona_stage() const {
     const auto who = core_->directory().find(s_.persona);
@@ -1246,7 +1250,7 @@ class Runner {
   }
 
   void settle() {
-    run_.words_max = persona_->words_at(persona_stage());  // where the run ends: a stage may set its own (StageSelf)
+    run_.words_max = reply_words(*persona_);
     run_.register_name = core::to_string(persona_->reg_at(persona_stage()));
     const auto deflects = [&](const std::string& reply) {
       const auto in = [&](const std::vector<std::string>& lines) {

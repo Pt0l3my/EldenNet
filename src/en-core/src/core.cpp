@@ -2066,9 +2066,11 @@ bool Core::way_asked(const proto::UiEvent& e, Mono now) {
   const auto* const buy = std::get_if<proto::UiEvent::Buy>(&e.event);
   const std::string* said = words_said(e);
   if (buy == nullptr && said == nullptr) return false;
-  // An entry pressed beside somebody needs no talk of ours with them.
+  // What is pressed beside somebody, an entry or a good of theirs, needs no talk of ours with them.
   const auto* ask = std::get_if<proto::UiEvent::Ask>(&e.event);
-  const proto::ChrHandle with = ask != nullptr ? ask->body : conversation_.body();
+  const proto::ChrHandle with = ask != nullptr                      ? ask->body
+                                : buy != nullptr && rows_ && goods_ ? rows_->body
+                                                                    : conversation_.body();
   if (!behaviour_.features.game_answers || !rows_ || rows_->body.raw == 0 || with != rows_->body) {
     return buy != nullptr;  // a press that comes too late is nobody's
   }

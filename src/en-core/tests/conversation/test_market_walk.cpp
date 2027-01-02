@@ -65,7 +65,6 @@ class Market {
     wait(1'000);
     press_this(101);
     wait(15'000);
-    if (open_) fault("the goods stand over their talk");
     if (counts_["asked"] != before + (shut_[0] ? 0 : 1)) fault("the last press came to nothing, or to too much");
   }
 
@@ -122,6 +121,8 @@ class Market {
       if (!owed_ && *n.end != BuyEnd::Gone) fault("an end with no order");
       if (*n.end == BuyEnd::Wrong || *n.end == BuyEnd::Differs) shut_[n.selling ? 1 : 0] = true;
       say("over " + std::string(to_string(*n.end)));
+      dealt_ = *n.end == BuyEnd::Bought || *n.end == BuyEnd::Shown;
+      if (dealt_) ++counts_["dealt"];
       owed_.reset();
       presses_.clear();  // those made while it lasted are for nothing
     }
@@ -226,7 +227,7 @@ class Market {
   void leave() {
     if (!native()) return;
     say("left");
-    line_ = window_ = page_ = false;
+    line_ = window_ = page_ = dealt_ = false;
     talk_at_ = list_at_ = chosen_at_ = 0;
     feed(CoreInput{CoreInput::Question{}});
   }
@@ -338,6 +339,8 @@ class Market {
       }
       s.ui.talk_window = window_ || page_;
       feed(in(s));
+      // Beside the game's own list they stand again once something was bought or sold there, and over nothing else.
+      if (open_ && native() && !(window_ && dealt_)) fault("the goods stand over their talk");
     }
   }
 
@@ -358,6 +361,7 @@ class Market {
   std::vector<Press> presses_;  // that may still come to an order
   std::optional<BuyGood> owed_;
   bool shut_[2] = {false, false};
+  bool dealt_ = false;  // in the talk that runs, something was bought or sold for the player
 
   std::vector<std::string> faults_;
   std::string trail_;
