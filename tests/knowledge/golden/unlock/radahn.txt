@@ -272,7 +272,7 @@ known topic fact s0 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
 known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
-    There is talk among warriors of a festival of arms at Redmane Castle.
+    There is talk among warriors of a festival of arms at Redmane Castle in Caelid.
 known topic fact s0 text lore.places.caelid.redmane_castle#dunes
     Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 known topic fact s0 text lore.places.caelid.cathedral
@@ -1025,7 +1025,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s0 v0 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s2 v1 lore.places.caelid.redmane_castle#festival
-    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+    Fighters from every road are gathering at Redmane Castle in Caelid for a festival of arms, to give Radahn his last
+    battle.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1159,7 +1160,8 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.liurnia.talk#now
 + known topic fact s2 v1 lore.places.caelid.redmane_castle#festival
-    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+    Fighters from every road are gathering at Redmane Castle in Caelid for a festival of arms, to give Radahn his last
+    battle.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

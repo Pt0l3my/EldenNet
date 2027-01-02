@@ -1088,7 +1088,7 @@ known topic rumour s0 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
 known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
-    There is talk among warriors of a festival of arms at Redmane Castle.
+    There is talk among warriors of a festival of arms at Redmane Castle in Caelid.
 known topic rumour s0 text lore.places.caelid.redmane_castle#dunes
     Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 known topic rumour s0 text lore.places.caelid.cathedral
@@ -1228,7 +1228,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
 known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
     Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
-    The misbegotten servants of Castle Morne rose against their masters and took it.
+    The misbegotten servants of Castle Morne, on the Weeping Peninsula, rose against their masters and took it.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#ailing
@@ -1411,7 +1411,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
@@ -1467,7 +1467,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
@@ -1512,7 +1512,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
@@ -1630,7 +1630,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
@@ -1746,7 +1746,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
@@ -1797,7 +1797,8 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
-    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+    Fighters from every road are gathering at Redmane Castle in Caelid for a festival of arms, to give Radahn his last
+    battle.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -2010,7 +2011,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
     The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
     more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.caves#gaol_cave
     The duellist out of his wits, who was at the back of the Gaol Cave, is there no more. The cave is by the swamp east
     of Fort Gael, and it is full of cells.
@@ -2088,7 +2089,8 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s2 text lore.figures.carian.ranni
     Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
-    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+    Fighters from every road are gathering at Redmane Castle in Caelid for a festival of arms, to give Radahn his last
+    battle.
 
 == sellen @ two_runes
 = as @ fresh

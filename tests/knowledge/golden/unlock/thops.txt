@@ -1081,7 +1081,7 @@ known topic rumour s0 text lore.places.altus.plateau#woodfolk
 known topic rumour s0 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 known topic rumour s0 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+    The Shaded Castle on the Altus Plateau was long the seat of House Marais, headsmen from father to son.
 known topic rumour s0 text lore.places.altus.guard
     Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls. Knights in gilded armour lead
     them, and they take every stranger for an enemy.
