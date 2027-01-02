@@ -5781,6 +5781,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     That night (engine 286a0565f, WHY§2214): 0.1.0-prealpha.26, with GraceUI 0.2.203, has the player's own things as a
     list too, and reads and counts the Tarnished's outline. The screen is cut by it from GraceUI 0.2.204 on. A purchase
     and a sale from our own screen wait for package 79's answers; the steps of both are written, and nothing calls them.
+    The same night (engine wip/b42, GraceUI 0.2.204): the screen is left free where the Tarnished's head, body, arms and
+    legs are nearer to the camera, seen so in the stand-in game. Next to the owner with it: GraceUI's trial, off until it
+    is switched on, that listens to how the game keeps its picture of near and far.
 
 ### S15.2 GraceUI 0.6
 
