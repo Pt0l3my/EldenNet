@@ -81,6 +81,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_goods_deal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_goods_pick.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_goods_taps.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_deal_whole.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_taps.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_open.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_facing.cpp
