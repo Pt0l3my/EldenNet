@@ -38,6 +38,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/player_files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/reader_talk.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/line_pick.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/goods_deal.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/goods_pick.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/goods_taps.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/line_taps.cpp
@@ -77,6 +78,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_settle.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_logline.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_pick.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_goods_deal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_goods_pick.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_goods_taps.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_line_taps.cpp

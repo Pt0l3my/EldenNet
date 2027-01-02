@@ -54,6 +54,8 @@ class GoodsTaps {
   void stop() noexcept;
 
   [[nodiscard]] bool busy() const noexcept { return pick_.busy(); }
+  [[nodiscard]] bool chose() const noexcept { return chose_; }  // the good's own tap was taken
+  [[nodiscard]] std::uint32_t moves() const noexcept { return pick_.taps(); }
   [[nodiscard]] bool spoiled(bool sells = false) const noexcept { return pick_.spoiled(sells); }
   [[nodiscard]] bool trusted(bool sells = false) const noexcept { return pick_.trusted(sells); }
 

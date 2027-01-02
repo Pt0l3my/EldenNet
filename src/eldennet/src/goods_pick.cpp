@@ -12,6 +12,7 @@ std::string_view to_string(GoodsEnd e) noexcept {
     case GoodsEnd::Gone: return "gone";
     case GoodsEnd::Changed: return "changed";
     case GoodsEnd::Lost: return "lost";
+    case GoodsEnd::Far: return "far";
     case GoodsEnd::Unsure: return "unsure";
     case GoodsEnd::Differs: return "differs";
     case GoodsEnd::Player: return "player";
@@ -26,8 +27,18 @@ std::string_view to_string(GoodsEnd e) noexcept {
   return "?";
 }
 
-PageStep page_step(std::uint32_t from, std::uint32_t to, std::uint32_t across) noexcept {
+namespace {
+
+std::uint32_t apart(std::uint32_t a, std::uint32_t b) noexcept { return a < b ? b - a : a - b; }
+std::uint32_t steps(std::uint32_t from, std::uint32_t to, std::uint32_t across, bool along) noexcept {
+  return along ? apart(from, to) : apart(from / across, to / across) + apart(from % across, to % across);
+}
+
+}  // namespace
+
+PageStep page_step(std::uint32_t from, std::uint32_t to, std::uint32_t across, bool along) noexcept {
   if (across == 0 || from == to) return {PageTap::None, from};
+  if (along) return from < to ? PageStep{PageTap::Right, from + 1} : PageStep{PageTap::Left, from - 1};
   const std::uint32_t row = from / across, column = from % across;
   if (row > to / across) return {PageTap::Up, from - across};
   if (column < to % across) return {PageTap::Right, from + 1};
@@ -47,6 +58,7 @@ bool GoodsPick::begin(const GoodWanted& wanted, std::uint32_t runes, std::uint64
   if (sells && (it == 0 || !wanted.left_out.empty())) return false;
   if (!wanted.only_show && (!trusted(sells) || wanted.price == 0 || (!sells && wanted.price > runes))) return false;
   want_ = wanted;
+  along_ = sells || std::ranges::find(wanted.numbers, 0u) != wanted.numbers.end();
   stage_ = Stage::Go;
   runes_ = runes;
   since_ = over_at_ = now;
@@ -115,6 +127,7 @@ void GoodsPick::taken(std::uint64_t now) {
   over_at_ = now;
   if (counted_) return;
   counted_ = true;
+  last_.reset();  // what was seen before a tap that is only put off still counts
   if (asked_ == PageTap::Choose) stage_ = stage_ == Stage::Go ? Stage::Chose : Stage::Count;
   else if (asked_ == PageTap::Back) back_ = true;
   else ++taps_;
@@ -123,7 +136,6 @@ void GoodsPick::taken(std::uint64_t now) {
 GoodsPick::Out GoodsPick::asked(PageTap tap) {
   asked_ = tap;
   counted_ = false;
-  last_.reset();
   return {tap, std::nullopt};
 }
 
@@ -201,17 +213,21 @@ GoodsPick::Out GoodsPick::go(const In& in) {
   if (!told || !ours(*s.place, *s.number)) {
     return again ? ended(told ? GoodsEnd::Differs : GoodsEnd::Unsure) : Out{};
   }
-  if (!from_) from_ = *s.place;
+  if (!from_) {
+    from_ = *s.place;
+    if (steps(*from_, place_, s.across, along_) > kGoodsTaps) return ended(GoodsEnd::Far);
+  }
 
   if (shown_ && *s.place == from_) return ended(GoodsEnd::Shown);
   const bool it = !shown_ && *s.number == want_->numbers[want_->place];
   if ((it || *s.place == place_) && !again) return {};
   if (it && !want_->only_show) return asked(PageTap::Choose);
   if (it && (went_ || places() == 1)) {
+    // Back over a row's end to the left nobody has seen it go, and only the way there is gone again.
+    if (*s.place == from_ || (along_ && *s.place / s.across != *from_ / s.across)) return ended(GoodsEnd::Shown);
     shown_ = true;
     place_ = *from_;
-    if (*s.place == from_) return ended(GoodsEnd::Shown);
-    const PageStep back = page_step(*s.place, *from_, s.across);
+    const PageStep back = page_step(*s.place, *from_, s.across, along_);
     to_ = back.to;
     left_ = s.number;
     return asked(back.tap);
@@ -232,7 +248,7 @@ GoodsPick::Out GoodsPick::go(const In& in) {
     if (place_ >= places()) return ended(GoodsEnd::Unsure);
   }
   if (taps_ >= kGoodsTaps) return ended(GoodsEnd::Lost);
-  const PageStep next = page_step(*s.place, where, s.across);
+  const PageStep next = page_step(*s.place, where, s.across, along_);
   to_ = next.to;
   left_ = s.number;
   return asked(next.tap);
