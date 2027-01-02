@@ -2228,6 +2228,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2210 | 2027-01-01 | The Tarnished's outline is thirteen rods, and it is whole or not there | DECIDED | `#engine` `#gal` `#overlay` |
 | 2211 | 2027-01-01 | News that names nobody is taken for the news of whatever was asked about | FACT | `#lore` `#prompt` `#measuring` |
 | 2212 | 2027-01-01 | A rule that knows the game's words by what was shown misses the first ones said | METHOD | `#engine` `#privacy` `#testing` |
+| 2213 | 2027-01-02 | A sale goes by a purchase's steps, but not by its proof, nor by its trust in the page | DECIDED | `#engine` `#talk` `#testing` |
 
 ## Entries
 
@@ -31657,3 +31658,28 @@ docs/proposals/0018-the-games-talk-taken-over.md
   first.
 - An entry's words are now known as the game's before the line is taken. For a rule of this kind the test begins with the
   shortest way to the line, with nothing shown before it.
+- *Later, 2027-01-01:* there was a second way, found by Quarry by reading: an entry that waited for its turn as the talk
+  ended came back in the next box as the player's draft. Joined with what the player typed behind it, it was no longer
+  the entry word for word, and was kept. An entry now waits only as what it is and is gone with its talk. So a rule that
+  compares whole lines holds only where such a line can't be joined with another before it is asked.
+
+### 2213. A sale goes by a purchase's steps, but not by its proof, nor by its trust in the page
+
+`2027-01-02` · DECIDED · `#engine` `#talk` `#testing` · refs: O286, WHY§2199; feat/support 55d4af8a8 (`goods_pick`, `goods_taps`, `own_goods`), test/own-sold 3d89dca6e (`sale`)
+
+- One piece of a thing of the player's own is sold from our screen by the same steps as a good is bought: to its place by
+  single presses, two looks that agree, the choice, the box that asks how many, and out. Nothing calls it yet, and no
+  package holds it.
+- **The proof is another one.** A purchase is known by its price, for nothing else takes runes while a shop is open. Runes
+  come from elsewhere too, so a sale is known by the list of what the player carries: one piece fewer of it, and less of
+  nothing else. That list is read with the page already up, before anything is chosen, and again from the press on that
+  sells. No list, no choice.
+- **The trust is each page's own.** That the light goes where we think is shown once in a run, without choosing. Shown on
+  the page for buying it says nothing of the page for selling, whose sorts each begin a row and leave empty places (round
+  74). A page found in another order shuts itself alone; a wrong thing bought or sold shuts both.
+- **An empty place has to be told as one.** Our side takes "nothing stands here" (0) and "it couldn't be read" (no number)
+  for two things, and on the second it presses nothing. Whether the game tells them apart is for package 79. Until then
+  also open: whether the page's count holds the empty places; either count is taken.
+- **Nothing is begun while one thing of that page is unknown to us**, for one thing more can push all behind it on by a
+  row. On the buying page a good left out moves the rest by one place, which is allowed for.
+- 36 deliberate faults were put in, one at a time: 32 are caught, and the four others change nothing that can come about.
