@@ -31683,3 +31683,8 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - **Nothing is begun while one thing of that page is unknown to us**, for one thing more can push all behind it on by a
   row. On the buying page a good left out moves the rest by one place, which is allowed for.
 - 36 deliberate faults were put in, one at a time: 32 are caught, and the four others change nothing that can come about.
+- Later (2027-01-02, Quarry, feat/support ba33c09ab): two faults found by reading. From an empty place to a thing the
+  place may come before the number, and an old 0 was taken for another order, which shuts selling; each place's own
+  number is known there, so the old one is told by that. And a wrong or a short sale with the player's hand after the
+  choice shut nothing; the list proves that something went wrong, so it shuts now. A purchase keeps its rule: a player who
+  takes more pieces in the game's box pays another sum rightly.
