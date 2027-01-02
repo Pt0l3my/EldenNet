@@ -93,7 +93,7 @@ TEST_CASE("NPC §4.5: the characters follow the personas in the pack, each a rec
   CHECK(g->character->base == "vulgar_militia");
   CHECK_FALSE(g->character->own_register);
   CHECK(g->reg == Register::Colloquial);
-  CHECK(g->reply_words_max == 30);
+  CHECK_FALSE(g->reply_words_max);
   // Its greeting's fallback, as a persona's.
   CHECK(g->seed_at(0, "greet").size() == 3);
   CHECK(w->seed_at(0, "greet").empty());

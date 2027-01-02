@@ -115,7 +115,7 @@ TEST_CASE("the shipped pack loads: the pilot with its rows, and the test persona
   CHECK(p->title.empty());  // neither the test persona nor the pilot has a title (O196)
   CHECK(pack->persona("kale")->title.empty());
   CHECK(p->reg == Register::Formal);
-  CHECK(p->reply_words_max == 30);
+  CHECK_FALSE(p->reply_words_max);  // everybody's limit, until the player sets one
   CHECK(p->openers == std::vector<std::string>{"Hm."});
   CHECK(p->deflections.size() == 3);
   REQUIRE(p->tics.size() == 1);
@@ -793,16 +793,15 @@ TEST_CASE("a stage's own self (StageSelf): how the persona looks and speaks from
   const Persona& p = pack->personas.at(0);
   using Lines = std::vector<std::string>;
   // The first stage has the persona's own, and the prompt's record what the file holds.
-  CHECK(p.words_at(0) == 30);
+  CHECK_FALSE(p.reply_words_max);  // a profile's own number, its stage's too, is not read (ReplyLimits)
   CHECK(p.reg_at(0) == p.reg);
   CHECK(p.openers_at(0) == p.openers);
   CHECK(p.tics_at(0) == p.tics);
   CHECK(p.deflections_at(0) == p.deflections);
-  CHECK(p.resolved(0).value("reply_words_max", 0) == 30);
+  CHECK_FALSE(p.resolved(0).contains("reply_words_max"));
   // From the stage that sets them on, past one that sets nothing and one that sets another field.
   for (std::size_t i : {1, 2, 3, 9}) {
     CAPTURE(i);
-    CHECK(p.words_at(i) == 10);
     CHECK(p.reg_at(i) == Register::Broken);
     CHECK(p.openers_at(i).empty());  // an empty list says "none"
     CHECK(p.tics_at(i).empty());
@@ -812,19 +811,17 @@ TEST_CASE("a stage's own self (StageSelf): how the persona looks and speaks from
     CHECK(r["voice"]["cadence"] == (i < 3 ? "In scraps." : "Slow and whole."));
     CHECK(r["voice"]["openers"].empty());
     CHECK(r["register"] == "broken");
-    CHECK(r["reply_words_max"] == 10);
+    CHECK_FALSE(r.contains("reply_words_max"));
     CHECK(r.dump().find("Can't.") == std::string::npos);  // the deflections are never in a prompt
   }
   CHECK(p.stages[1].shows);
   CHECK_FALSE(p.stages[2].shows);
   CHECK(p.stages[3].shows);  // never active on an Unknown `when`
-  // The player's own length and register stand everywhere but where the stage sets them.
+  // The player's own register stands everywhere but where the stage sets it.
   Persona q = p;
   q.layer.emplace();
-  q.layer->fields = {{"reply_words_max", 20}, {"register", "colloquial"}};
-  CHECK(q.resolved(0)["reply_words_max"] == 20);
+  q.layer->fields = {{"register", "colloquial"}};
   CHECK(q.resolved(0)["register"] == "colloquial");
-  CHECK(q.resolved(1)["reply_words_max"] == 10);
   CHECK(q.resolved(1)["register"] == "broken");
   // The base stage's is the persona's own; the table is never empty, and holds the caps of the persona's fields.
   const std::string base = with(kWren, "forbid = [\"where the boats went\"]\n",

@@ -206,7 +206,7 @@ std::optional<TakenPerson> Core::taken_person(proto::ChrHandle who) const {
   t.stage = persona_stage(p->index);
   if (t.who->chat_at(t.stage) == ChatMode::Mute) return std::nullopt;
   t.name = shown_name(p->index);
-  t.words = static_cast<std::uint16_t>(t.who->words_at(t.stage));
+  t.words = static_cast<std::uint16_t>(t.who->reply_words(behaviour_.replies.words_max));
   t.voice = voice_of(p->index);
   return t;
 }

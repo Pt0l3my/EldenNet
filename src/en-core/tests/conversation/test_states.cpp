@@ -504,8 +504,9 @@ TEST_CASE("a name that the prompt itself tells of is no name nobody knows (B182)
 }
 
 TEST_CASE("a stage's own self (StageSelf): its lines stand in for an answer, however many they are") {
-  Rig r(std::string(kWrenRecord) + "[[stages]]\nid = \"undone\"\nwhen = \"runes_held >= 1\"\n[stages.self]\n"
-                                   "reply_words_max = 10\ndeflections = [\"Gone.\", \"Can't.\", \"No.\", \"Lost.\"]\n");
+  Rig r(std::string(kWrenRecord) +
+        "[[stages]]\nid = \"undone\"\nwhen = \"runes_held >= 1\"\n[stages.self]\n"
+        "deflections = [\"Gone.\", \"Can't.\", \"No.\", \"Lost.\"]\n");
   r.knowledge.emplace().personas.resize(8);
   r.remove(kKeeper);
   r.add(character(kWren, 4100, 2.0f));

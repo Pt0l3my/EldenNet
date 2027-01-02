@@ -30,7 +30,7 @@ inline const pr::ContentView* content_fixture(std::string_view state) {
         pr::OverrideFile{
             "layers/persona-ferryman.toml",
             pr::OverrideState::Refused,
-            {pr::ContentProblem{0, true, "reply_words_max: refused: Must be a whole number from 10 to 60."}}},
+            {pr::ContentProblem{0, true, "reply_words_max: refused: Must be a whole number from 10 to 80."}}},
         pr::OverrideFile{"layers/persona-weaver.toml", pr::OverrideState::Loaded, {}},
     };
     v.off_personas = {"heron_watcher"};

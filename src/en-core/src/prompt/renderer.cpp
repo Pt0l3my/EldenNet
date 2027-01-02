@@ -12,6 +12,7 @@
 
 #include "en/core/address.hpp"
 #include "en/core/asked_deed.hpp"
+#include "en/core/behaviour.hpp"
 #include "en/core/courtesy.hpp"
 #include "en/core/dialogue_prompt.hpp"
 #include "en/core/own_harm.hpp"
@@ -339,7 +340,6 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   stage["gist"] = r.text("stage.gist");
   const json register_name = r.text("register");
   const json pronoun = r.text("pronouns");
-  const std::optional<std::int64_t> words = r.integer("reply_words_max");
   const json does = r.texts("does");  // the deeds the game itself has it do (asked_deed.hpp)
   if (r.error()) return proto::Unexpected{*r.error()};
 
@@ -368,8 +368,9 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   d["possessive"] = possessive;
   const bool reply = context.unasked == nullptr && context.taken == nullptr && context.question == nullptr;
   const Passage* passage = reply ? context.passage : nullptr;
-  const std::int64_t words_max = std::clamp<std::int64_t>(words.value_or(40), 10, 60);
-  d["words_max"] = passage != nullptr ? words_for(*passage, static_cast<std::uint16_t>(words_max)) : words_max;
+  const auto words_max =
+      static_cast<std::uint16_t>(context.words_max != 0 ? context.words_max : ReplyLimits{}.words_max);
+  d["words_max"] = passage != nullptr ? words_for(*passage, words_max) : words_max;
   d["passage"] = passage != nullptr ? passage->text() : std::string();
   d["standing"] = {{"tied", standing(context.tied)}, {"land", standing(context.land)}};
   d["earlier"] = turns(context.earlier);

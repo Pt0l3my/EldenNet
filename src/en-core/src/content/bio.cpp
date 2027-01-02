@@ -49,7 +49,10 @@ void read_shared(const toml::table& t, const ContentFile& file, const PersonaRow
   }
   if (const auto* bt = t["belongs"].as_table()) p.belongs = read_belongs(*bt, file.path, errors);  // proposal 0009 §2.1
   p.reg = enum_of<Register>(t["register"].value_or(std::string()), kRegisters, Register::Formal);
-  p.reply_words_max = static_cast<std::uint8_t>(t["reply_words_max"].value_or(std::int64_t{40}));
+  // The player's own number for somebody they wrote; a shipped profile's is left aside (behaviour.hpp's ReplyLimits).
+  if (const auto words = t["reply_words_max"].value<std::int64_t>(); words && row.own) {
+    p.reply_words_max = static_cast<std::uint8_t>(*words);
+  }
   p.address_forms = strings_at(t, "address_forms");
   p.deflections = strings_at(t, "deflections");
   if (const auto* voice = t["voice"].as_table()) {

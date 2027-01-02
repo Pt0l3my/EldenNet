@@ -2488,6 +2488,7 @@
             {
               "kind": "settings",
               "keys": [
+                "replies.words_max",
                 "knowledge.lines"
               ]
             }

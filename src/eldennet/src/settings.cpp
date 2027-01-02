@@ -122,6 +122,7 @@ std::optional<CountKey> count_key(core::Behaviour& b, std::string_view key) noex
   if (key == kPoolJobsKey) return CountKey{&b.pools.max_jobs_per_session, core::Pools::kMaxJobs};
   if (key == "knowledge.lines") return CountKey{&b.knowledge.lines, core::KnowledgeLimits::kLines};
   if (key == "memory.lines") return CountKey{&b.memory.lines, core::MemoryLimits::kLines};
+  if (key == "replies.words_max") return CountKey{&b.replies.words_max, core::ReplyLimits::kWords};
   if (core::ReactionSetting* set = reaction_key(b, key, "cooldown_s")) {
     const auto at = static_cast<core::Reaction>(set - b.reactions.by_id.data());
     return CountKey{&set->cooldown_s, core::Reactions::cooldown(at)};
@@ -493,6 +494,18 @@ void read_memory(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
+// replies: the most words of a reply, for everybody without a limit of their own.
+void read_replies(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "replies." + std::string(k.str());
+    if (k.str() == "words_max") {
+      if (const auto n = r.count(v, where, core::ReplyLimits::kWords)) s.behaviour.replies.words_max = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
 void read_knowledge(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string where = "knowledge." + std::string(k.str());
@@ -699,6 +712,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build, core::Tak
           if (const toml::table* t = r.table(v, key)) read_pools(r, *t, s);
         } else if (key == "knowledge") {
           if (const toml::table* t = r.table(v, key)) read_knowledge(r, *t, s);
+        } else if (key == "replies") {
+          if (const toml::table* t = r.table(v, key)) read_replies(r, *t, s);
         } else if (key == "memory") {
           if (const toml::table* t = r.table(v, key)) read_memory(r, *t, s);
         } else if (key == "safety") {
@@ -747,6 +762,7 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   keys.emplace_back(kPoolJobsKey);
   keys.emplace_back("knowledge.lines");
   keys.emplace_back("memory.lines");
+  keys.emplace_back("replies.words_max");
   keys.emplace_back(kSafetyKey);
   for (const std::string_view id : core::kReactionIds) {
     keys.push_back("reactions." + std::string(id) + ".on");

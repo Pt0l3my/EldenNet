@@ -175,6 +175,8 @@ class QuestionBox {
   [[nodiscard]] bool open() const noexcept { return box_.has_value(); }
   // Who asks, or whose list it is, while a window waits.
   [[nodiscard]] std::optional<proto::ChrHandle> body() const { return q_ ? std::optional(q_->body) : std::nullopt; }
+  // Whether what waits is `who`'s own list, and no question of theirs.
+  [[nodiscard]] bool list_of(proto::ChrHandle who) const noexcept { return q_ && q_->list && q_->body == who; }
   // Whose picture stands beside the open box.
   [[nodiscard]] std::optional<std::size_t> persona() const {
     return box_ && who_ ? std::optional(who_->persona) : std::nullopt;

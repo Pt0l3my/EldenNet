@@ -961,6 +961,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.game_answers", false},
                 {"features.buy_here", false},
                 {"features.turns", false},
+                {"replies.words_max", 60},
                 {"knowledge.lines", 10},
                 {"features.self_awareness", true},
                 {"features.status_awareness", true},

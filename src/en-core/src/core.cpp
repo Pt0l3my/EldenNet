@@ -1065,7 +1065,11 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](CoreInput::TalkOpened& o) { way_.opened(o.body, o.end); },
                  [&](CoreInput::WaresNow& w) { (w.own ? sale_ : purchase_).wares(std::move(w.wares)); },
                  [&](CoreInput::BuyOver& b) {
-                   (b.good.selling ? sale_ : purchase_).over(b.good, b.end, std::max(now, clock_));
+                   Purchase& deal = b.good.selling ? sale_ : purchase_;
+                   const bool waited = deal.busy();
+                   deal.over(b.good, b.end, std::max(now, clock_));
+                   // The player who took the shop into their own hands is left in it.
+                   if (waited && !deal.busy()) dealt_ = b.end == BuyEnd::Bought || b.end == BuyEnd::Shown;
                  },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
@@ -1929,6 +1933,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
   w.memory_lines = behaviour_.memory.lines;
+  w.reply_words = behaviour_.replies.words_max;
   w.meaning = meaning_ ? &*meaning_ : nullptr;
   // Proposal 0012 §3.2: the chat box's names in hearing, a line's speech audience as Augur would resolve it now.
   w.hearing = [this](std::optional<std::size_t> partner) {
@@ -2098,14 +2103,19 @@ bool Core::way_asked(const proto::UiEvent& e, Mono now) {
 // What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own
 // is up, or a list or a question of its own by itself, whose window has the same: the two are never there together. A
 // companion with no body has no place for one. Goods that were open are open again once that talk is over, as after
-// something was bought there: it is the player who puts them away (the owner, 2027-01-02).
+// something was bought there: it is the player who puts them away (the owner, 2027-01-02). And after something was
+// bought or sold for the player in that very talk they stand beside the game's own list too, once its page is shut, so
+// that the next "Buy" needs no new talk; not while one is on its way, when the list has to take the choice.
 void Core::person_menu(Outputs& out) {
   std::optional<std::int64_t> open = std::exchange(goods_, std::nullopt);  // held again below, or gone
   if (const auto before = std::exchange(goods_after_, std::nullopt); !open) open = before;
   if (!rows_ || rows_->rows.empty() || !last_ || companion_of(rows_->body)) return;
-  if (augur_.world().world().native_talk_since || last_->ui.talk_window == true) {
+  const bool theirs = augur_.world().world().native_talk_since || last_->ui.talk_window == true;
+  if (theirs) {
     goods_after_ = open;
-    return;
+    if (!open || !dealt_ || !question_.list_of(rows_->body) || way_.body() || purchase_.busy() || sale_.busy()) return;
+  } else {
+    dealt_ = false;
   }
   proto::PersonMenu m;
   m.body = rows_->body;
@@ -2118,7 +2128,8 @@ void Core::person_menu(Outputs& out) {
   m.at_hand = last_->ui.offer_at_hand == m.body;
   m.way_in = behaviour_.features.game_answers;
   m.leads = way_.body() == m.body;
-  m.covered = last_->ui.hud != proto::HudState::Default || last_->ui.menu_page == true;
+  // The game's own list hides its bars and is no page.
+  m.covered = (!theirs && last_->ui.hud != proto::HudState::Default) || last_->ui.menu_page == true;
   m.fight = conversation_.danger();
   m.turns = behaviour_.features.turns &&
             std::any_of(last_->chars.begin(), last_->chars.end(),

@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "c7e332ce46025a45"
+    "hash": "be8ff0c9f152e9c1"
   },
   "settings": [
     {
@@ -1107,6 +1107,29 @@
       ],
       "home": "behaviour.conversation",
       "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "replies.words_max",
+      "type": "integer",
+      "default": 60,
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "label": "Longest reply, in words",
+      "help": "The most words a reply may have, whoever speaks. They still say less where less is enough. To give one character a limit of their own, open them on Characters and turn on \"A limit of their own\" under Your notes. Takes effect from the next reply.",
+      "synonyms": [
+        "length",
+        "long",
+        "short",
+        "words",
+        "limit",
+        "reply",
+        "answers"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_request",
       "availability": "live",
       "locked": false
     },

@@ -761,6 +761,72 @@ TEST_CASE("\"Buy\" in one go through the core: the way in, then the shell is ask
   CHECK(r.bought[1].end == BuyEnd::Bought);
 }
 
+// The list of the game's stands again as its page is shut: the shell reads it anew.
+namespace {
+void list_again(Stall& r, std::uint32_t id) {
+  r.window = true;
+  GameQuestion q;
+  q.body = kKeeper;
+  q.id = id;
+  q.list = true;
+  q.answers = {{4, "Buy lamps", TalkRow::Leads::Shop, true},
+               {6, "Sell", TalkRow::Leads::Other, true},
+               {9, "Leave", TalkRow::Leads::Leave, true}};
+  q.whole = true;
+  (void)r.feed(CoreInput{CoreInput::Question{std::move(q)}});
+  r.look(200);
+}
+}  // namespace
+
+TEST_CASE(
+    "\"Buy\" in one go through the core: the goods stand beside the game's list, and the next one goes from there") {
+  Stall r(true, "", true);
+  at_goods(r);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Buy{101}});
+  r.look(200);
+  r.talk_opens();
+  REQUIRE(r.buys.size() == 1);
+  CHECK_FALSE(r.last.ui.person);
+  (void)r.feed(CoreInput{CoreInput::Chosen{11, ChoiceEnd::Done}});
+  (void)r.feed(CoreInput{CoreInput::Question{}});  // the game's page stands there
+  r.window = false;
+  const auto back = [&](BuyEnd end) {
+    (void)r.feed(CoreInput{CoreInput::BuyOver{r.buys.back(), end}});
+    r.look(300);
+    CHECK_FALSE((r.last.ui.person && !r.last.ui.person->covered));  // not over that page
+    list_again(r, 12);
+  };
+  SUBCASE("bought, or the way was only found") {
+    BuyEnd end = BuyEnd::Bought;
+    SUBCASE("bought") {}
+    SUBCASE("found") { end = BuyEnd::Shown; }
+    back(end);
+    REQUIRE(r.last.ui.person);
+    CHECK(r.last.ui.person->open == 4);
+    CHECK_FALSE(r.last.ui.person->covered);
+    CHECK(r.last.ui.person->buys);
+    CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+    (void)r.event(proto::UiEvent{proto::UiEvent::Buy{101}});
+    r.look(300);
+    CHECK_FALSE(r.last.ui.person);   // the list takes the choice
+    CHECK(r.open_talk.size() == 1);  // no talk is opened anew
+    REQUIRE(r.chosen.size() == 2);
+    CHECK(r.chosen.back().id == 12);
+    REQUIRE(r.buys.size() == 2);
+    CHECK(r.buys.back().ware == 101);
+  }
+  SUBCASE("put away by the player: it stays away, in the talk and after it") {
+    back(BuyEnd::Bought);
+    (void)r.event(proto::UiEvent{proto::UiEvent::PutAway{}});
+    r.look(300);
+    CHECK_FALSE(r.last.ui.person);
+  }
+  SUBCASE("the player took the shop over: nothing of ours over their list until the talk ends") {
+    back(BuyEnd::Player);
+    CHECK_FALSE(r.last.ui.person);
+  }
+}
+
 TEST_CASE(
     "\"Buy\" in one go through the core: what the runes don't reach opens nothing, and what isn't for runes does") {
   {

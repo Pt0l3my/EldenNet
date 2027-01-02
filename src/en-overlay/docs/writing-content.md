@@ -56,7 +56,7 @@ Your notes are a layer over EldenNet's profile of a character: four fields, each
 | instructions | Notes on how the character speaks and behaves, last in their voice | 35 words and 210 characters |
 | subjects | What they like to talk about, in place of EldenNet's list | 8 at most, each 10 words and 50 characters |
 | register | Their way of speaking: one of the five below | One choice |
-| reply_words_max | The longest reply, in words | 10 to 60 |
+| reply_words_max | A limit of their own on the longest reply, in words. Left out, everybody's counts | 10 to 80 |
 
 The five ways of speaking, as the editor names them: `archaic-regal` (Old and stately), `formal` (Formal and
 measured), `colloquial` (Everyday, old idiom), `broken` (Broken, in fragments) and `chant` (Chanting, in
@@ -112,6 +112,9 @@ subjects = ["the river in flood", "knots, and the rope that holds them", "travel
 register = "colloquial"
 reply_words_max = 30
 ```
+
+Everybody's limit is Longest reply under Behaviour › Conversation, 60 words as shipped. On the page, `reply_words_max`
+is the number beside the switch "A limit of their own", which is off until you turn it on.
 
 For a type of fighter, the file is `layers/card-<id>.toml`, its target is `card:<id>`, and `bark_words_max` stands in
 `reply_words_max`'s place.

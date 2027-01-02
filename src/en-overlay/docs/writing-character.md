@@ -121,9 +121,11 @@ questions. Three or four that belong to this person alone do more than eight tha
 - the worst meal you ever ate as a soldier
 - how to tell weather from smoke
 
-### Longest reply, in words
+### A limit of their own, and longest reply
 
-From 10 to 60. Left unset, it is 40. The charcoal burner has 25: it is the surest way to a character of few words.
+Everybody's replies have one limit, Longest reply under Behaviour › Conversation: 60 words as shipped. Turn on "A limit
+of their own" to give this character another, from 10 to 80 words. The charcoal burner has 25: it is the surest way to a
+character of few words.
 
 ## Then talk with them
 
@@ -141,7 +143,7 @@ Change one field at a time. If you change three, you will not know which one hel
 | You see | Look at |
 |---|---|
 | Everyone you write sounds alike | The rhythm of their speech: a different length of sentence for each. |
-| They talk too long | Longest reply, and a number of sentences in the rhythm of their speech. |
+| They talk too long | A limit of their own, and a number of sentences in the rhythm of their speech. |
 | They make things up | What they know. Something there is half told, or has no reason to it. |
 | They repeat a phrase | Your notes, and the words they choose. A line is quoted there, or words are listed. |
 | They bring up the same matter in every answer | It stands in more than one field. Leave it in one. |
