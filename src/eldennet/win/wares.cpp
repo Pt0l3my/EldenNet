@@ -24,6 +24,7 @@
 #include "en/shell/for_sale.hpp"
 #include "en/shell/own_goods.hpp"
 #include "en/shell/page_check.hpp"
+#include "en/shell/page_order.hpp"
 #include "en/shell/wares_order.hpp"
 
 namespace eldennet {
@@ -259,7 +260,14 @@ void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds
   if (!own.news && own.list.unread()) w.own_unread(now);
 }
 
-// The game's own page of goods, held against what we have for it: one line when it has gone (page_check.hpp).
+// Whether the game's own page of goods sells or buys, by the entry of the person's list that led to it.
+en::shell::PageCheck::Side page_side(const en::proto::Ui* ui) {
+  using Side = en::shell::PageCheck::Side;
+  if (ui == nullptr || !ui->talk_entry) return Side::Unknown;
+  return rows_sell(*ui->talk_entry) ? Side::Sell : rows_shop(*ui->talk_entry) ? Side::Buy : Side::Unknown;
+}
+
+// That page, held against what we have for it: one line when it has gone (page_check.hpp).
 void page_step(const Wares* w, const en::proto::WorldSnapshot* snapshot, std::uint64_t now) {
   using en::shell::PageCheck;
   const en::proto::Ui* const ui = snapshot != nullptr ? &snapshot->ui : nullptr;
@@ -269,11 +277,7 @@ void page_step(const Wares* w, const en::proto::WorldSnapshot* snapshot, std::ui
   }
   PageCheck& page = *g_page;
   if (!page.up() && (ui == nullptr || !ui->shop_page)) return;
-  auto side = PageCheck::Side::Unknown;
-  if (ui != nullptr && ui->talk_entry) {
-    if (rows_sell(*ui->talk_entry)) side = PageCheck::Side::Sell;
-    else if (rows_shop(*ui->talk_entry)) side = PageCheck::Side::Buy;
-  }
+  const PageCheck::Side side = page_side(ui);
   const bool was_up = page.up();
   PageCheck::Ours ours;
   std::vector<en::proto::OwnThing> goods;
@@ -307,6 +311,43 @@ void page_step(const Wares* w, const en::proto::WorldSnapshot* snapshot, std::ui
 }
 
 #if EN_PROBE
+// What that page is in order by, where our leads say otherwise (page_order.hpp): asked about once it has gone.
+using en::shell::PageOrder;
+constinit PageOrder* g_sorted = nullptr;  // made with the first page, never destroyed
+
+Line page_line(const char* what, const PageOrder::Of& of) {
+  Line l("wares");
+  l.word("what", what).word("side", of.sells ? "sell" : "buy").num("tab", of.tab)
+      .word("of", kKinds[static_cast<std::size_t>(of.thing)]);
+  return l;
+}
+
+void sorted_step(Shell& s, const en::proto::WorldSnapshot* snapshot, const std::vector<en::proto::WaresTold>& tolds) {
+  using Side = en::shell::PageCheck::Side;
+  const en::proto::Ui* const ui = snapshot != nullptr ? &snapshot->ui : nullptr;
+  const bool up = ui != nullptr && ui->shop_page;
+  if (g_sorted == nullptr) {
+    if (!up) return;
+    g_sorted = new PageOrder;
+  }
+  PageOrder& p = *g_sorted;
+  const Side side = page_side(ui);
+  if (!up || side != Side::Unknown) p.look(ui, side == Side::Sell);
+  for (const en::proto::WaresTold& t : tolds) p.told(t);
+  if (s.wares_asks.size() != 0) return;  // a shop's question goes first
+  if (auto a = p.ask()) (void)s.wares_asks.try_push(*a);
+  for (const PageOrder::Note& n : p.notes()) {
+    log(page_line("sorted", n.of).num("things", n.things).num("pairs", n.pairs).num("lines", n.lines)
+            .num("order_rises", n.by_order.rises).num("order_falls", n.by_order.falls)
+            .num("number_rises", n.by_number.rises).num("number_falls", n.by_number.falls).num("group_off", n.group_off));
+  }
+  for (const PageOrder::Sorted& n : p.sorted()) {
+    log(page_line("sorted_by", n.of).num("place", n.place).num("wide", n.wide).num("rises", n.run.rises)
+            .num("falls", n.run.falls).flag("down", n.down));
+  }
+  for (const PageOrder::Lined& n : p.lined()) log(page_line("lined_by", n.of).num("place", n.place).num("off", n.off));
+}
+
 // Where the things' pictures stand (wares_census.hpp): once a session, from when the reader is open, for a layout that has
 // them as leads only. The rows it asks for go over the wares' own ring, so only while no shop waits for its goods.
 struct Census {
@@ -417,6 +458,7 @@ WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en
     if (g_order != nullptr || (in_world && (kSearch || g_wares != nullptr))) order_step(s, tolds);
 #if EN_PROBE
     if (reader != nullptr && g_order_over) census_step(s, *reader, tolds);
+    sorted_step(s, in_world ? snapshot : nullptr, tolds);
     if (g_wares == nullptr && GetEnvironmentVariableW(L"ELDENNET_TEST_WARES", nullptr, 0) != 0) g_wares = new Wares;
 #endif
     write_tables(s);

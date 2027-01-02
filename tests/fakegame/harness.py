@@ -7100,6 +7100,13 @@ def check_wares_page(r):
          [("0", "1", "0", "1"), (None,) * 4],
          "what is between each page and ours: %s" % pages, failures)
     need(all(e.get("untold") == "0" and int(e.get("looks", 0)) >= 20 for e in pages), "the looks: %s" % pages, failures)
+    # And what each is in order by (page_order.hpp): once it has gone, in a line for each kind of things that it had two
+    # of whose rows can be read. Of four goods the last stands on another shelf; too few pairs to name a place.
+    by = [e for e in r.events("ELDENNET", "wares") if str(e.get("what", "")).startswith(("sorted", "lined"))]
+    print("the pages' order: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items() if kv[0] != "_rest") for e in by))
+    need([tuple(e.get(k) for k in ("what", "side", "tab", "of", "things", "pairs", "lines", "order_rises", "order_falls",
+                                   "number_rises", "number_falls", "group_off")) for e in by] ==
+         [("sorted", "buy", "0", "goods", "4", "2", "0", "2", "0", "2", "0", "0")], "the pages' order: %s" % by, failures)
     return failures + en_log_is_clean(r)
 
 

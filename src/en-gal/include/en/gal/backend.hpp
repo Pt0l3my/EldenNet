@@ -941,7 +941,9 @@ class ErBackend final : public proto::GameBackend {
   // One row told. False where a read failed and the next reading tries it again.
   bool read_good(const proto::GameThread& gt, std::uint32_t row, proto::WaresTold& out);
   // What a thing is by itself, in a shop or out of one. False likewise.
-  bool read_thing(const proto::GameThread& gt, proto::ItemKind of, std::uint32_t number, proto::WaresTold& out);
+  // `raw`: with the bytes of its own row.
+  bool read_thing(const proto::GameThread& gt, proto::ItemKind of, std::uint32_t number, proto::WaresTold& out,
+                  bool raw = false);
   // The flags from `id` on, the first in the highest bit: nothing where they can't be read or stand in two groups.
   std::optional<std::uint8_t> flag_bits(const proto::GameThread& gt, std::uint32_t id);
   // The first text of these tables under that number, on one line: Read, or None, or Unread.

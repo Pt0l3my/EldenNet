@@ -286,6 +286,19 @@ TEST_CASE("things that stand in no shop: what each is, in the order asked, and w
   CHECK(got[6].number == 300);
   CHECK(got[8].text.view() == "Tin Whistle");
   CHECK(got[8].sell == 10);
+  // With the bytes of their own rows, where a build asks for them: of a stronger one the plain one's.
+  for (const WaresTold& t : got) CHECK(t.bytes == 0);
+  auto with = things_of({{ItemKind::Goods, 310}, {ItemKind::Weapon, 1001007}, {ItemKind::Goods, 999}}, 10);
+  with.raw = true;
+  const auto rows = s.told(with);
+  REQUIRE(rows.size() == 4);
+  CHECK(rows[0].text.view() == "Bent Spoon");
+  CHECK(rows[0].bytes >= 0x20);
+  CHECK(rows[1].bytes >= 0x20);
+  CHECK(rows[0].bytes != rows[1].bytes);
+  CHECK(std::ranges::any_of(rows[0].raw, [](std::byte b) { return b != std::byte{0}; }));
+  CHECK(rows[2].bytes == 0);
+  CHECK(rows[3].what == What::End);
   // As many as an ask has room for, whatever it says; and none.
   auto many = things_of(std::vector<proto::WareThing>(proto::kWareThings, {ItemKind::Goods, 300}));
   many.how_many = 5000;

@@ -62,6 +62,12 @@ void sort_out(const Thing& of, std::uint32_t number, std::span<const std::byte> 
   out.tab = tab != groups.end() ? tab->second : of.layout->tab;
 }
 
+// As many bytes of a row as an answer holds.
+void put_row(std::span<const std::byte> row, WaresTold& out) {
+  out.bytes = static_cast<std::uint32_t>(std::min(row.size(), out.raw.size()));
+  std::ranges::copy(row.first(out.bytes), out.raw.begin());
+}
+
 }  // namespace
 
 bool ErBackend::ask_wares(const WaresAsk& ask) noexcept {
@@ -276,7 +282,7 @@ bool ErBackend::read_good(const GameThread& gt, std::uint32_t row, WaresTold& ou
   return whole;
 }
 
-bool ErBackend::read_thing(const GameThread& gt, ItemKind of, std::uint32_t number, WaresTold& out) {
+bool ErBackend::read_thing(const GameThread& gt, ItemKind of, std::uint32_t number, WaresTold& out, bool raw) {
   auto& t = *wares_->things[static_cast<std::size_t>(of)];
   out.thing = of;
   out.number = number;
@@ -293,6 +299,7 @@ bool ErBackend::read_thing(const GameThread& gt, ItemKind of, std::uint32_t numb
     }
   }
   sort_out(t, number, own_row, out);
+  if (raw) put_row(own_row, out);
   const auto& names = d_.layout().fmg()->item_names[static_cast<std::size_t>(of)];
   return ware_text(gt, names, name, out.text) != WareText::Unread && whole;
 }
@@ -315,7 +322,7 @@ void ErBackend::read_ware_things(const GameThread& gt) {
     const auto k = static_cast<std::size_t>(thing.kind);
     if (k < proto::kItemKinds && wares_->things[k]) {  // one that the layout doesn't have is told as not read
       quiet_hurt_ = false;
-      const bool read = read_thing(gt, thing.kind, thing.number, t);
+      const bool read = read_thing(gt, thing.kind, thing.number, t, wares_ask_.raw);
       if (!read && ++wares_tries_ < kTries) {
         --wares_told_n_;
         return;
@@ -356,8 +363,7 @@ void ErBackend::read_ware_rows(const GameThread& gt) {
     t.row = row;
     t.got = read && seen == RowSeen::Found ? WaresTold::Got::Read : WaresTold::Got::Unread;
     if (t.got == WaresTold::Got::Read) {
-      t.bytes = static_cast<std::uint32_t>(std::min(bytes.size(), t.raw.size()));
-      std::ranges::copy(bytes.first(t.bytes), t.raw.begin());
+      put_row(bytes, t);
       sort_out(*thing, row, bytes, t);
     }
     wares_at_ += static_cast<std::uint32_t>(step);

@@ -16,9 +16,11 @@
 #include <cstdlib>
 #include <map>
 #include <optional>
+#include <set>
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -26,6 +28,7 @@
 
 #include "en/shell/for_sale.hpp"
 #include "en/shell/own_goods.hpp"
+#include "en/shell/page_order.hpp"
 #include "en/shell/wares.hpp"
 #include "en/shell/wares_census.hpp"
 #include "en/shell/wares_order.hpp"
@@ -703,12 +706,94 @@ void order(In in) {
   }
 }
 
+// And what a page is in order by: whatever pages come and whatever is answered, one question at a time and none while a
+// page is up, no more told than there is, each page's kind once, and it comes to its end.
+void sorted(In in) {
+  PageOrder o;
+  proto::Ui ui;
+  std::set<std::tuple<bool, std::uint8_t, proto::ItemKind>> been;
+  std::optional<WaresAsk> asked;
+  bool up = false;
+  // Once nothing comes any more, what is left is asked about: thirty pages of 400 things, 32 at a time.
+  for (std::size_t left = 30 * 14; left != 0; left -= in.left == 0 ? 1 : 0) {
+    const std::uint32_t what = in.left == 0 ? 255 : in.byte();
+    if (what % 4 == 0) {  // a page, and its things
+      const std::uint32_t n = in.byte(), from = in.byte(), step = in.byte(), many = in.byte();
+      proto::Ui::Page& page = ui.shop_page.emplace();
+      page.across = static_cast<std::uint8_t>(what % 32 == 0 ? in.byte() : 5);
+      page.tab = static_cast<std::uint8_t>(many % 16 == 15 ? 0xFF : many % 16);
+      ui.page_things.clear();
+      for (std::uint32_t i = 0; i < n + (many / 16) * 10; ++i) {
+        const std::uint32_t thing = from + i * step;
+        const auto kind = static_cast<proto::ItemKind>(what % 64 == 4 ? thing % 9 : 4);
+        (void)ui.page_things.try_push_back({thing % 13 == 1 ? 0 : proto::page_thing(kind, thing % 251), i});
+      }
+      o.look(&ui, many % 32 < 16);
+      up = true;
+    } else {
+      o.look(nullptr, false);
+      up = false;
+    }
+    if (const auto a = o.ask()) {
+      if (up) fail("a question while the page is up");
+      if (asked) fail("two questions at once");
+      if ((a->ref & kSortedRefs) == 0 || a->ref >= 2 * kSortedRefs) fail("a question's number like another's");
+      if (a->kind != WaresAsk::Kind::Things || !a->raw || a->how_many == 0 || a->how_many > a->some.size()) {
+        fail("an odd question");
+      }
+      asked = a;
+    }
+    if (asked && what % 2 == 1) {
+      WaresTold t;
+      t.ref = asked->ref;
+      const std::uint32_t seed = in.left == 0 ? 3 : in.byte();
+      for (std::uint32_t i = 0; i < asked->how_many + seed % 3; ++i) {
+        const std::uint32_t is = asked->some[i % asked->some.size()].number;
+        t.what = WaresTold::What::Good;
+        t.row = i;
+        t.got = is % 17 == 16 ? WaresTold::Got::Unread : WaresTold::Got::Read;
+        t.order = is % 5 == 4 ? std::nullopt : std::optional(is * seed);
+        t.group = is % 7 == 6 ? std::nullopt : std::optional(is / 16);
+        t.bytes = seed % 32 == 31 ? ~0u : is % 11 == 10 ? is : 40;
+        for (std::uint32_t b = 0; b < 40; ++b) {
+          t.raw[b] = static_cast<std::byte>(b % 4 == 0 ? is : b % 4 == 1 ? is / 16 : is * seed + b);
+        }
+        o.told(t);
+      }
+      t.what = WaresTold::What::End;
+      o.told(t);
+      asked.reset();
+    }
+    for (const auto& n : o.notes()) {
+      if (!been.insert({n.of.sells, n.of.tab, n.of.thing}).second) fail("a page's kind told twice");
+      if (n.things < 2 || n.things > proto::kMostPageThings || n.pairs + n.lines >= n.things) {
+        fail("more pairs than there are");
+      }
+      if (n.by_order.rises + n.by_order.falls > n.pairs || n.by_number.rises + n.by_number.falls > n.pairs ||
+          n.group_off > n.pairs + n.lines || (n.lines != 0 && !n.of.sells)) {
+        fail("more counted of a page than there is");
+      }
+    }
+    for (const auto& n : o.sorted()) {
+      if (n.run.falls > n.run.rises || n.place % n.wide != 0 || n.place + n.wide > proto::kWareRow) {
+        fail("a place that is none");
+      }
+    }
+    for (const auto& n : o.lined()) {
+      if (!n.of.sells || n.place >= proto::kWareRow) fail("a line where none is drawn");
+    }
+  }
+  if (o.ask() || asked) fail("a page's order that never ends");
+}
+
 }  // namespace
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
   if (size == 0) return 0;
   const In in{data + 1, size - 1};
-  if (data[0] % 8 == 7) {
+  if (data[0] % 16 == 13) {
+    sorted(in);
+  } else if (data[0] % 8 == 7) {
     count(in);
   } else if (data[0] % 8 == 6) {
     order(in);

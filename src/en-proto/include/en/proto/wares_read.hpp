@@ -74,7 +74,8 @@ struct OwnThing {
 
 struct WaresAsk {
   // Rows: the bytes of a kind's own rows, for a probe build that finds out what stands where (eldennet's wares_census).
-  // Things: what `how_many` of `some` are, wherever they are: no shop has to have them. Own: what the player carries.
+  // Things: what `how_many` of `some` are, wherever they are: no shop has to have them; `raw`, for the same build: with
+  // the bytes of each one's own row. Own: what the player carries.
   // Words: of `thing` and `number`, or, where `how_many` isn't 0, of each of `some`.
   enum class Kind : std::uint8_t { Goods, Words, Rows, Things, Own };
   std::uint32_t ref = 0;
@@ -84,6 +85,7 @@ struct WaresAsk {
   std::uint32_t number = 0;
   std::array<WareThing, kWareThings> some{};
   std::uint32_t how_many = 0;  // more than there is room for: as many as there is
+  bool raw = false;
 
   friend constexpr bool operator==(const WaresAsk&, const WaresAsk&) = default;
 };
@@ -121,7 +123,7 @@ struct WaresTold {
   // order, the lower the earlier, as its row has it. Whether that is one, eldennet's WaresOrder finds out in play.
   std::optional<std::uint32_t> group, order;
 
-  std::uint32_t bytes = 0;                 // of Raw and of Own, and what they are
+  std::uint32_t bytes = 0;                 // of Raw, of Own and of a Good asked for with them, and what they are
   std::array<std::byte, kWareRow> raw{};
 
   FixedString<kWareText> text;             // of Good the name; of Short and Long the words
