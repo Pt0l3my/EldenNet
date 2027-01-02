@@ -100,9 +100,12 @@ constexpr std::array<Carried, 8> kThings{{{12, 0xB000'0834, 0x4000'0834, 14},
 constexpr std::size_t kInHand = 6, kOnHead = 7;  // of kThings: worn, and on no page that sells
 // The selling page's cells: three of the first kind, two empty ones to the row's end, and the weapons.
 constexpr std::array<std::int8_t, 8> kOnPage{0, 1, 2, -1, -1, 3, 4, 5};
-constexpr std::uint32_t kBuying = 301, kSelling = 401, kStallPage = 501;  // --list-marker's lines for a page's first cell
-// The page that shows goods of make_table_vault's first eight, which a person has for sale: by their place among them.
-constexpr std::array<std::uint32_t, 5> kOnStall{0, 1, 2, 7, 3};
+// --list-marker's lines for a page's first cell.
+constexpr std::uint32_t kBuying = 301, kSelling = 401, kStallPage = 501, kStallMore = 511;
+// The page that shows goods of make_table_vault's first eight, which a person has for sale: by their place among them, in
+// the order of their sheet's numbers for that. The other one has the one that is sold out as well.
+constexpr std::array<std::uint32_t, 4> kOnStall{0, 1, 6, 2};
+constexpr std::array<std::uint32_t, 5> kOnStallMore{0, 1, 4, 6, 2};
 
 struct WorldState {
   std::vector<std::pair<void**, void*>> held;  // --late-statics: the statics that hold nothing now, and their objects
@@ -2574,10 +2577,12 @@ namespace {
 // what the player carries.
 void show_page(std::uint8_t* window, std::uint32_t line, bool made) {
   using fakegame::kBuying, fakegame::kSelling, fakegame::kOnPage, fakegame::kThings, fakegame::Carried;
-  using fakegame::kOnStall, fakegame::kStallPage;
+  using fakegame::kStallPage, fakegame::kStallMore;
   const bool stall = line >= kStallPage, sells = line >= kSelling && !stall;
-  const std::uint32_t cell = line - (stall ? kStallPage : sells ? kSelling : kBuying);
-  const std::uint32_t cells = static_cast<std::uint32_t>(stall ? kOnStall.size() : sells ? kOnPage.size() : 18);
+  const std::span<const std::uint32_t> on_stall =
+      line >= kStallMore ? std::span<const std::uint32_t>(fakegame::kOnStallMore) : fakegame::kOnStall;
+  const std::uint32_t cell = line - (line >= kStallMore ? kStallMore : stall ? kStallPage : sells ? kSelling : kBuying);
+  const std::uint32_t cells = static_cast<std::uint32_t>(stall ? on_stall.size() : sells ? kOnPage.size() : 18);
   auto& w = fakegame::state();
   const auto put = [](std::uint8_t* to, const auto& v) { std::memcpy(to, &v, sizeof v); };
   // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
@@ -2588,7 +2593,7 @@ void show_page(std::uint8_t* window, std::uint32_t line, bool made) {
   };
   const auto shown = [&](std::uint32_t c) {
     Shown one;
-    if (stall) return c < cells ? Shown{0, 100 + kOnStall[c], 0x4000'0000 + 2100 + kOnStall[c], 1} : one;
+    if (stall) return c < cells ? Shown{0, 100 + on_stall[c], 0x4000'0000 + 2100 + on_stall[c], 1} : one;
     if (!sells) return Shown{0, 300 + 7 * (42 + c), 0x4000'0000 + 2100 + 42 + c, 1};  // (make_table_vault's shops)
     if (c >= cells || kOnPage[c] < 0) return one;
     const Carried& thing = kThings[static_cast<std::size_t>(kOnPage[c])];
@@ -2616,7 +2621,7 @@ void show_page(std::uint8_t* window, std::uint32_t line, bool made) {
       put(list + std::size_t{0x20} * c, one.at);
       put(list + std::size_t{0x20} * c + 0x8, one.number);
       put(list + std::size_t{0x20} * c + 0x10, one.thing);
-      put(list + std::size_t{0x20} * c + 0x14, one.many);
+      put(list + std::size_t{0x20} * c + 0x18, one.many);  // (right behind the number the two would be an address)
     }
   }
   const Shown one = shown(cell);

@@ -7011,6 +7011,102 @@ case("launcher-eldennet-graceui-wares-sell", LGAME + ["--dll", "{eldennetdll}", 
      what="What the player has to sell, as they come to it: the merchant's entry for that pressed in the chat box, then "
           "their own goods on the screen beside the merchant, with their pictures and with the input, until the screen's "
           "own key")
+# The game's own page of goods held against EldenNet's (page_check.hpp): one where the player buys, with the light on each
+# of the four goods in turn; the same with one more, which is sold out and is none of ours; and one where they sell, with
+# the light on three things of theirs and an empty cell. The log has one line for each, in counts alone.
+PAGE_WAYS = """
+[class.windows]
+copy_size = 0x60
+status = "lead"
+[class.windows.fields]
+window = { off = 0x10, ty = "ptr", group = "ui" }
+up = { off = 0x40, ty = "u32", group = "ui" }
+choice = { off = 0x48, ty = "i32", group = "ui" }
+[class.window]
+copy_size = 0x8
+status = "lead"
+[class.window.fields]
+kind = { off = 0x0, ty = "ptr", group = "ui", enum = "talk_window" }
+goods = { off = 0x28, ty = "ptr", far = true, group = "ui" }
+kinds = { off = 0x48, ty = "ptr", far = true, group = "ui" }
+[class.window_goods]
+copy_size = 0x28
+status = "lead"
+[class.window_goods.fields]
+cells = { off = 0x10, ty = "ptr", group = "ui" }
+things = { off = 0x20, ty = "ptr", group = "ui" }
+[class.goods_cells]
+copy_size = 0x28
+status = "lead"
+[class.goods_cells.fields]
+lit = { off = 0x18, ty = "i32", group = "ui" }
+columns = { off = 0x1C, ty = "i32", group = "ui" }
+count = { off = 0x24, ty = "i32", group = "ui" }
+[class.window_kinds]
+copy_size = 0x10
+status = "lead"
+[class.window_kinds.fields]
+row = { off = 0x8, ty = "ptr", group = "ui" }
+[class.kinds_row]
+copy_size = 0x10
+status = "lead"
+[class.kinds_row.fields]
+lit = { off = 0x4, ty = "i32", group = "ui" }
+[class.page_things]
+copy_size = 0x28
+status = "lead"
+[class.page_things.fields]
+first = { off = 0x18, ty = "ptr", group = "ui" }
+end = { off = 0x20, ty = "ptr", group = "ui" }
+[class.page_thing]
+stride = 0x20
+status = "lead"
+[class.page_thing.fields]
+handle = { off = 0x8, ty = "u32", group = "ui" }
+thing = { off = 0x10, ty = "u32", group = "ui" }
+many = { off = 0x18, ty = "u32", group = "ui" }
+"""
+
+
+def install_wares_page(paths):
+    install_wares_beside(paths, [WARES_ASK[0], dict(SELL_ASK[0], entry=2)], SACK_SHEET + PAGE_WAYS)
+    layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui" }'
+    assert body.count(kinds) == 1, "the layout's open_kinds was not found"
+    at = {e["name"]: e["static_rva"] for e in paths["truth"]["fd4"]["singletons"]}
+    with open(layout, "w") as f:
+        f.write(body.replace(kinds, kinds + ', windows = { off = 0x208, ty = "ptr", far = true, group = "ui", status = "lead" }'
+                             ', npc_menu = { off = 0x210, ty = "u32", far = true, group = "ui", status = "lead" }', 1) +
+                '\n[enum.talk_window]\nvalues = { %d = "shop" }\n' % at["GaugeBoard"])
+
+
+def check_wares_page(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    pages = [e for e in r.events("ELDENNET", "wares") if e.get("what") == "page"]
+    print("the pages: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items() if kv[0] != "_rest") for e in pages))
+    told = [tuple(e.get(k) for k in ("side", "cells", "things", "counted", "count_ours", "lit", "ours", "in_order", "empty",
+                                     "strange", "unheld", "tabs", "boxes")) for e in pages]
+    need(told == [("buy", "4", "4", "1", "1", "4", "4", "4", "0", "0", "0", "1", "0"),
+                  ("buy", "5", "4", "1", "0", "5", "4", "2", "0", "1", "0", "1", "0"),
+                  ("sell", "8", "308", "2", "0", "4", "3", "0", "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
+    need(all(e.get("untold") == "0" and int(e.get("looks", 0)) >= 20 for e in pages), "the looks: %s" % pages, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-wares-page", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--wide-sheet", "--own-things", "9000,9001,9002",
+          "--list-marker", "150,501,160,502,170,503,180,504,190,0,200,511,210,512,220,513,230,514,240,515,250,0,"
+          "260,401,270,402,280,404,290,406,300,0", "--swap-size", "1280x720", frames=2640),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_ROWS="{rows}",
+              ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=240,
+     prepare=install_eldennet(WARES_SETTINGS, probe=True, then=install_wares_page), check=check_wares_page,
+     what="The game's own pages where the player buys and sells, held against EldenNet's goods: a line each, in counts alone")
 # And asked for in the player's own words (proposal 0024 §5): the same screen, the same way out.
 case("launcher-eldennet-graceui-wares-said", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--shop", "--swap-size", "1920x1080",

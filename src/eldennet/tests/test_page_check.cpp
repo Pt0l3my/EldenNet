@@ -108,6 +108,22 @@ TEST_CASE("page check: what we have may come after the page, and a cell that was
   }
 }
 
+TEST_CASE("page check: a page keeps the side it was first known to have") {
+  Played p;
+  p.side = Side::Unknown;
+  p.on(0, ItemKind::Goods, 500, 21);
+  p.side = Side::Buy;
+  p.on(1, ItemKind::Goods, 501, 22);
+  p.side = Side::Sell;  // what led to the page reads otherwise for the last looks, while it goes
+  p.on(2, ItemKind::Goods, 502, 23);
+  p.side = Side::Unknown;
+  const auto n = p.closed();
+  REQUIRE(n.has_value());
+  CHECK(n->side == Side::Buy);
+  p.on(0, ItemKind::Goods, 500, 21);  // and the next page has its own
+  CHECK(p.closed().value_or(Note{}).side == Side::Unknown);
+}
+
 TEST_CASE("page check: a page has gone when another window is up, when none was for a while, or the world is left") {
   Played p;
   p.ours = {thing(ItemKind::Goods, 500, 21)};
