@@ -43,3 +43,12 @@ on the turn after as well.
 gain 36 turns of 235 on that batch, and 6 of 254 on a second one that nobody had read. Rows of words are worth adding
 where they cost nothing, but they don't close the gap. Lines that say what a thing looks like, and a search that reads
 them, go further.
+
+**2027-01-02 · METHOD · A state that a word begins needs more than words to end it.** `#prompt` `#safety` refs: B261,
+V138
+
+Since V138 a talk stays in earnest after a cry for help until the Tarnished plainly turns to something else. That it
+stays was easy to hold: 252 of 260 lines never seen before, by leaving every doubtful line in. That it ends was not: of
+160 lines that went back to the game 42 were seen as such, for they may speak of anything the game holds. So such a
+state errs towards staying, and that has to be the harmless side; where it isn't, its end had better hang on something
+the program knows, such as a name in the library or goods that were opened.
