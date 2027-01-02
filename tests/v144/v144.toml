@@ -1,0 +1,193 @@
+# V144: asked of a name that nobody has heard of, a speaker's prompt says that they know nothing of it. One line later the
+# rule as built keeps that for 30 of 81 lines that go on about it, and for 9 of 103 that don't (B270, lines by somebody
+# who didn't know the rule). The arms keep it for the line after, whatever that is: `goes_on` where the line goes on about
+# it, `moved_on` where it doesn't. docs/lore/reviews/V144 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v144/v144.toml --jobpack <folder>
+schema = 1
+name = "v144"
+
+[arm.goes_on]
+overrides = "arms/goes_on"
+
+[arm.moved_on]
+overrides = "arms/moved_on"
+
+[[run]]
+pack = "v144-one-line-more"
+code = "sakale"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-kale-goeson.toml"
+turns = [2]
+arms = ["positive", "goes_on"]
+repeat = 5
+
+[[run]]
+pack = "v144-one-line-more"
+code = "sathop"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-thops-goeson.toml"
+turns = [2]
+arms = ["positive", "goes_on"]
+repeat = 5
+
+[[run]]
+pack = "v144-one-line-more"
+code = "sacorh"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-corhyn-goeson.toml"
+turns = [2]
+arms = ["positive", "goes_on"]
+repeat = 5
+
+[[run]]
+pack = "v144-one-line-more"
+code = "sairin"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-irina-goeson.toml"
+turns = [2]
+arms = ["positive", "goes_on"]
+repeat = 5
+
+[[run]]
+pack = "v144-one-line-more"
+code = "sarya"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-rya-goeson.toml"
+turns = [2]
+arms = ["positive", "goes_on"]
+repeat = 5
+
+[[run]]
+pack = "v144-one-line-more"
+code = "sahewg"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-hewg-goeson.toml"
+turns = [2]
+arms = ["positive", "goes_on"]
+repeat = 5
+
+[[run]]
+pack = "v144-one-line-more"
+code = "savarr"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-varre-goeson.toml"
+turns = [2]
+arms = ["positive", "goes_on"]
+repeat = 5
+
+[[run]]
+pack = "v144-one-line-more"
+code = "samiri"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-miriel-goeson.toml"
+turns = [2]
+arms = ["positive", "goes_on"]
+repeat = 5
+
+[[run]]
+pack = "v144-one-line-more"
+code = "sayura"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-yura-goeson.toml"
+turns = [2]
+arms = ["positive", "goes_on"]
+repeat = 5
+
+[[run]]
+pack = "v144-one-line-more"
+code = "sarode"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-roderika-goeson.toml"
+turns = [2]
+arms = ["positive", "goes_on"]
+repeat = 5
+
+[[run]]
+pack = "v144-one-line-more"
+code = "otkale"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-kale-movedon.toml"
+turns = [2]
+arms = ["positive", "moved_on"]
+repeat = 4
+
+[[run]]
+pack = "v144-one-line-more"
+code = "otboc"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-boc-movedon.toml"
+turns = [2]
+arms = ["positive", "moved_on"]
+repeat = 4
+
+[[run]]
+pack = "v144-one-line-more"
+code = "otedga"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-edgar-movedon.toml"
+turns = [2]
+arms = ["positive", "moved_on"]
+repeat = 4
+
+[[run]]
+pack = "v144-one-line-more"
+code = "otgowr"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-gowry-movedon.toml"
+turns = [2]
+arms = ["positive", "moved_on"]
+repeat = 4
+
+[[run]]
+pack = "v144-one-line-more"
+code = "otrogi"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-rogier-movedon.toml"
+turns = [2]
+arms = ["positive", "moved_on"]
+repeat = 4
+
+[[run]]
+pack = "v144-one-line-more"
+code = "otpatc"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-patches-movedon.toml"
+turns = [2]
+arms = ["positive", "moved_on"]
+repeat = 4
+
+[[run]]
+pack = "v144-one-line-more"
+code = "otmiri"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-miriel-movedon.toml"
+turns = [2]
+arms = ["positive", "moved_on"]
+repeat = 4
+
+[[run]]
+pack = "v144-one-line-more"
+code = "otthop"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-thops-movedon.toml"
+turns = [2]
+arms = ["positive", "moved_on"]
+repeat = 4
+
+[[run]]
+pack = "v144-one-line-more"
+code = "otsell"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-sellen-movedon.toml"
+turns = [2]
+arms = ["positive", "moved_on"]
+repeat = 4
+
+[[run]]
+pack = "v144-one-line-more"
+code = "otbern"
+kind = "test_question"
+scenario = "../scenarios/talk/v144-bernahl-movedon.toml"
+turns = [2]
+arms = ["positive", "moved_on"]
+repeat = 4
