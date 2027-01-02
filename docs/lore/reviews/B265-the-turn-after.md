@@ -41,6 +41,6 @@ another.
 
 ## Seen beside it
 
-The batch's first lines name 120 made-up things, and the program sees 46 of them. Most of the rest are a name one or two
-letters off one that we hold, or everyday words with capitals ("the Singing Stone"). Both are left out on purpose: a
-name that is only misspelled must never count as unknown. The second kind may be worth a look.
+The batch's first lines name 120 made-up things, and the program sees 46 of them. This sheet first gave as the reason
+that most of the rest are near a name we hold, or everyday words with capitals. That was not checked, and holds for a
+part only: B266 looked at each, and mends the rest.
