@@ -5,11 +5,11 @@
 #include <exception>
 #include <map>
 #include <memory>
+#include <nlohmann/json.hpp>
 #include <utility>
 #include <vector>
 
-#include <nlohmann/json.hpp>
-
+#include "en/core/spelling.hpp"  // plain_letters
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
 
@@ -18,8 +18,10 @@ namespace {
 
 using Words = std::vector<std::string>;
 
-// Small letters and digits; an apostrophe joins ("don't" is "dont"), all else parts.
-Words words_of(std::string_view text) {
+// Small letters and digits, without accents, as players type a name ("yes kale"); an apostrophe joins ("don't" is
+// "dont"), all else parts.
+Words words_of(std::string_view typed) {
+  const std::string text = plain_letters(typed);
   Words out;
   std::string word;
   const auto end = [&] {
@@ -33,9 +35,9 @@ Words words_of(std::string_view text) {
       word += static_cast<char>(c - 'A' + 'a');
     } else if (c == '\'') {
       continue;
-    } else if (text.substr(i, 3) == "\xE2\x80\x99" || text.substr(i, 3) == "\xE2\x80\x98") {  // curly ones
+    } else if (text.compare(i, 3, "\xE2\x80\x99") == 0 || text.compare(i, 3, "\xE2\x80\x98") == 0) {  // curly ones
       i += 2;
-    } else if (text.substr(i, 2) == "\xE2\x80" || text.substr(i, 2) == "\xE2\x81") {  // dashes, dots, quotes
+    } else if (text.compare(i, 2, "\xE2\x80") == 0 || text.compare(i, 2, "\xE2\x81") == 0) {  // dashes, dots, quotes
       end();
       i += 2;
     } else if (static_cast<unsigned char>(c) >= 0x80) {

@@ -2004,8 +2004,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
 }
 
 // Whose own list is wanted now (O285): the one's with whom a talk of the game's runs, the partner's while a talk of
-// ours is open, else that of the one the talk key would open on. What is known of anybody else's is let go: it may have
-// changed by the time they are asked again.
+// ours is open, the one's whose goods are open while they are near, else that of the one the talk key would open on.
+// What is known of anybody else's is let go: it may have changed by the time they are asked again.
 void Core::want_rows(Outputs& out) {
   const Features& f = behaviour_.features;
   const bool here = content_loaded_ && state_.phase == Phase::InWorld;
@@ -2014,6 +2014,11 @@ void Core::want_rows(Outputs& out) {
   } else if (here && f.offers) {
     if (const proto::ChrHandle body = conversation_.body(); body.raw != 0) {
       out.rows_want = body;
+    } else if (goods_ && rows_ && last_ &&
+               std::any_of(last_->chars.begin(), last_->chars.end(), [&](const proto::Chr& c) {
+                 return c.handle == rows_->body && c.dist_m <= ConversationTimes::kWalkAwayM;
+               })) {
+      out.rows_want = rows_->body;  // the camera may be turned from them, and the key would open on nobody
     } else if (out.ui.hint && out.ui.hint->verb != proto::HintVerb::CallOut) {
       out.rows_want = out.ui.hint->target;
     }
@@ -2036,7 +2041,10 @@ const std::string* words_said(const proto::UiEvent& e) noexcept {
 void Core::ask_goods(const proto::UiEvent* ui) {
   const std::string* said = ui != nullptr ? words_said(*ui) : nullptr;
   if (said == nullptr || !rows_ || conversation_.body() != rows_->body) return;
-  if (const TalkRow* row = goods_row(*said, rows_->rows)) goods_ = row->entry;
+  // "Kalé, sell" asks for what "sell" does.
+  const auto who = knowledge_.subject(conversation_.partner().value_or(std::string()));
+  const std::string plain = who ? knowledge_.said_to(*who, *said) : *said;
+  if (const TalkRow* row = goods_row(*said, rows_->rows, plain)) goods_ = row->entry;
 }
 
 // Whether the player asked for a page of the game's own (way_in.hpp): "Buy" on the goods that are open, which may buy
@@ -2082,7 +2090,9 @@ void Core::person_menu(Outputs& out) {
   proto::PersonMenu m;
   m.body = rows_->body;
   m.talking = conversation_.body() == m.body;
-  m.name = m.talking ? out.ui.chat.partner : out.ui.hint ? out.ui.hint->name : std::string();
+  const bool hinted = out.ui.hint && out.ui.hint->target == m.body;
+  // Goods that are open are the last menu's, and so is the name.
+  m.name = m.talking ? out.ui.chat.partner : hinted ? out.ui.hint->name : open ? beside_ : std::string();
   if (m.name.empty()) return;
   beside_ = m.name;
   m.at_hand = last_->ui.offer_at_hand == m.body;
@@ -2095,7 +2105,8 @@ void Core::person_menu(Outputs& out) {
   for (const TalkRow& row : rows_->rows) {
     m.entries.push_back(row.words);
     const bool own = row.leads == TalkRow::Leads::Sell;
-    if (!m.talking || !open || row.entry != *open || !(own || row.leads == TalkRow::Leads::Shop)) continue;
+    // They stay as the talk ends: the chat box has nothing to do with this screen (the owner, 2027-01-02).
+    if (!open || row.entry != *open || !(own || row.leads == TalkRow::Leads::Shop)) continue;
     goods_ = m.open = open;
     m.selling = own;
   }

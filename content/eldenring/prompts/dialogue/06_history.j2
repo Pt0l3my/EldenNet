@@ -1,5 +1,6 @@
 {# Block 6, earlier and now (NPC §7.3): the previous conversation's last shown lines under a fixed header, then this
-   conversation's completed exchanges, the Tarnished's words quoted as user, the persona's shown words as assistant.
+   conversation's completed exchanges, the Tarnished's words quoted as user, the persona's shown words as assistant; a
+   turn of theirs that opened goods is told as what they did, for no word went with it (the owner, 2027-01-02).
    The header says things have moved on when the persona's stage then differs from now (MEM §4.3).
    At most 900 tokens; trimmed first, oldest first, keeping the last two exchanges. #}
 {% if not empty(earlier) %}
@@ -16,7 +17,7 @@ Earlier, when you last spoke with the Tarnished:
 {% for turn in history %}
 {% if turn.tarnished %}
 [ user ]
-The Tarnished: {{ quote(turn.text) }}
+{% if turn.trade == "buy" %}The Tarnished looked through your wares, to buy.{% else if turn.trade == "sell" %}The Tarnished turned out their own pack, to sell to you.{% else %}The Tarnished: {{ quote(turn.text) }}{% endif %}
 {% else %}
 [ assistant ]
 {{ turn.text }}

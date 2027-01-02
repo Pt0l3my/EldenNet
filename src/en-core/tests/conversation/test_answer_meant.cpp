@@ -169,3 +169,14 @@ TEST_CASE("the answer meant: the call has each answer under its number, and none
   CHECK_FALSE(answer_of("none", 2).has_value());
   CHECK_FALSE(answer_of("", 2).has_value());
 }
+
+TEST_CASE("the answer meant: the asker's name may be typed without its accent") {
+  const char* kale = "Kal\xC3\xA9";
+  const Texts shop = {"Buy", "Sell", "Leave"};
+  for (const char* line : {"yes kale", "Yes, Kal\xC3\xA9", "kale, yes"}) {
+    CHECK_MESSAGE(answer_meant(line, kPlain, kale, "Will you do it?") == std::size_t{0}, std::string(line));
+  }
+  CHECK(en::core::words_meant("kale i want to sell", shop, kale) == std::size_t{1});
+  CHECK(en::core::words_meant("sell, kale", shop, kale) == std::size_t{1});
+  CHECK_FALSE(en::core::words_meant("sell boc", shop, kale).has_value());
+}

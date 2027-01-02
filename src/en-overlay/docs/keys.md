@@ -38,15 +38,18 @@ metres away. If several do, EldenNet takes your words, whom you look at and whom
 you mean: type **@** and a name to choose for yourself. If nobody hears you, your line stays in the box.
 
 Over the line you type stand the entries of the character's own menu in the game, as they are at that moment. Click one
-to say it, or ask in your own words: they know of it either way, and answer in theirs. **What you can ask of them**, on
-**Settings › Interface**, turns this off.
+to say it, or ask in your own words: they know of it either way, and answer in theirs. One that opens a trader's goods,
+or another page of the game's, is not said aloud in your voice. **What you can ask of them**, on **Settings ›
+Interface**, turns this off.
 
-The same entries stand on a floating screen beside them while you talk. **N** shows it near them and puts it away again,
-and the hint on the screen names both keys for those who have such a menu. While it is up you have the mouse pointer:
-click an entry, with the chat box open or without it. Your keys still move you, and the right mouse button, held, turns
-the camera. The screen stands on the side they can look to, so walk round to them if you have lost sight of it. It goes
-while the game's own menu is open. **Beside them in the world**, on the same page, shows the screen whenever the game
-offers you a talk with them, only with the key, or never, and **Size beside them** sets how large it is.
+The same entries stand on a floating screen beside them. **N** shows it near them and puts it away again, and the hint
+on the screen names both keys for those who have such a menu. It and the chat box have nothing to do with each other:
+either opens and closes by its own key and leaves the other as it is. While it is up you have the mouse pointer: click
+an entry, with the chat box open or without it. Your keys still move you, and the right mouse button, held, turns the
+camera, as the hint says. The screen stands on the side they can look to, so walk round to them if you have lost sight
+of it. It goes while the game's own menu is open. On the same page, **Beside them in the world** shows the screen
+whenever the game offers you a talk with them, only with the key, or never, **Size beside them** sets how large it is,
+and **Always turned to me** has it face you wherever you stand.
 
 Click an entry that opens a trader's wares, and that screen shows the goods: their pictures, their prices and how many
 are left, as they are for sale at that moment, with the words on the one you look at. They are to look at: you buy in
@@ -60,7 +63,8 @@ how many of each, what one brings where EldenNet can tell, and what you use now.
 | Look at another of the goods | The arrows, or the mouse | D-pad |
 | The next kind of goods, or the one before | E or Q | RB or LB |
 | Look around | The right mouse button, held | None |
-| Put them away | Esc | B |
+| Put the goods away | Esc | B |
+| Put the screen away | N | None |
 
 **Answer the game's lists and questions in your own words** is a switch on the same page, off at first and in test
 builds alone for now. With it on, the chat box opens when someone's own list or question waits for you in the game, and

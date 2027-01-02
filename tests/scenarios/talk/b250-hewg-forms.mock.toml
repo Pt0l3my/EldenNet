@@ -1,0 +1,23 @@
+# The replies of b250-hewg-forms.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I know of no such city."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nor of a town in the snow."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will find out soon enough."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That is as much as anyone could say."
+first_token_ms = 600
+chunk_ms = 40

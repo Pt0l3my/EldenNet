@@ -45,7 +45,7 @@ bool shows(When when, const proto::PersonMenu& m, std::optional<bool> asked) noe
   if (when == When::Never || m.covered) return false;
   if (m.open) return true;  // the player asked for what they sell
   if (asked) return *asked;
-  return m.talking ? when != When::Key : when == When::Near && m.at_hand;
+  return when == When::Near && m.at_hand;
 }
 
 void Asked::look(const std::optional<proto::PersonMenu>& m, std::uint64_t now) noexcept {

@@ -42,6 +42,9 @@ known topic fact s1 text lore.figures.carian.pidia
 known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
+known topic fact s0 v0 lore.figures.carian.manor_shade#rider
+    A shade of the knight Loretta rides behind Caria Manor, on a horse as pale as herself, and lets no one go on to the
+    towers.
 known topic fact s0 v0 lore.figures.dragons.adula#seen
     About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
     Adula.
@@ -508,6 +511,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == rennala @ late_on
 = as @ fresh
+- known topic fact s0 v0 lore.figures.carian.manor_shade#rider
 - known topic fact s0 v0 lore.figures.dragons.adula#seen
 - known topic rumour s0 v0 lore.figures.as_found.thops#seen
 - known topic rumour s0 v0 lore.places.liurnia.caves#stillwater
@@ -526,6 +530,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
     You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
++ known topic fact s1 v1 lore.figures.carian.manor_shade#rider
+    The shade of the knight Loretta, who rode behind Caria Manor and let no one go on to the towers, is gone.
 + known topic fact s3 v1 lore.figures.dragons.adula#seen
     The crystal dragon Adula, which long hunted about the three towers behind Caria Manor, is seen there no more. Its
     breath was cold.

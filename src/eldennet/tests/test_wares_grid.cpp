@@ -1,11 +1,13 @@
 // A merchant's goods as GraceUI's grid (O285; wares.hpp): what stands for sale, the tabs, the words and the pictures as
-// they come in, and that nothing of them stays once it is closed. The goods are invented.
+// they come in, and that they are read once in a start of the game. The goods are invented.
 #include <doctest.h>
 
 #include <algorithm>
 #include <functional>
 #include <iterator>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -56,7 +58,13 @@ struct Stall {
   std::vector<Wares::PictureAsk> pictures;
   std::vector<json> bodies;
   std::vector<WareSheet> sheets;
-  bool answers = true, draws = true;
+  bool answers = true, draws = true, words = true;
+  std::uint32_t slow = 0;  // steps that an answer takes more than one
+  std::optional<WaresAsk> waiting;
+  std::uint32_t waits = 0;
+  std::uint32_t side = 64;                // of the reader's pictures
+  std::size_t at_once = 100;              // that it makes in one step
+  std::vector<Wares::PictureAsk> queue;  // what it has yet to make
 
   static WarePicture plain(std::uint32_t side, char shade) {
     return {side, side, std::string(std::size_t{4} * side * side, shade)};
@@ -89,13 +97,18 @@ struct Stall {
         REQUIRE(t.text.try_assign(x.name));
         w.told(t, now);
       }
-    } else {
-      t.what = WaresTold::What::Short;
-      REQUIRE(t.text.try_assign("Words of " + std::to_string(a.number) + "."));
-      if (a.number % 2 != 0) w.told(t, now);
-      t.what = WaresTold::What::Long;
-      REQUIRE(t.text.try_assign("The long tale of " + std::to_string(a.number) + "."));
-      w.told(t, now);
+    } else if (words) {
+      REQUIRE(a.how_many != 0);
+      REQUIRE(a.how_many <= a.some.size());
+      for (t.row = 0; t.row < a.how_many; ++t.row) {
+        const std::uint32_t number = a.some[t.row].number;
+        t.what = WaresTold::What::Short;
+        REQUIRE(t.text.try_assign("Words of " + std::to_string(number) + "."));
+        if (number % 2 != 0) w.told(t, now);
+        t.what = WaresTold::What::Long;
+        REQUIRE(t.text.try_assign("The long tale of " + std::to_string(number) + "."));
+        w.told(t, now);
+      }
     }
     t = {};
     t.ref = a.ref;
@@ -105,11 +118,18 @@ struct Stall {
     now += ms;
     if (const auto a = w.ask()) {
       asks.push_back(*a);
-      if (answers) answer(*a);
+      if (answers) waiting = *a;
+      waits = slow;
     }
-    if (const auto p = w.picture()) {
+    if (waiting && waits-- == 0) answer(*std::exchange(waiting, std::nullopt));
+    while (const auto p = w.picture()) {
       pictures.push_back(*p);
-      if (draws) w.drawn(p->ref, p->icon == 11 ? std::nullopt : std::optional(plain(64, static_cast<char>(p->icon))), now);
+      queue.push_back(*p);
+    }
+    for (std::size_t n = 0; draws && n < at_once && !queue.empty(); ++n) {
+      const Wares::PictureAsk p = queue.front();
+      queue.erase(queue.begin());
+      w.drawn(p.ref, p.icon == 11 ? std::nullopt : std::optional(plain(side, static_cast<char>(p.icon))), now);
     }
     w.tick(now);
     if (auto s = w.sheet()) sheets.push_back(std::move(*s));
@@ -117,6 +137,12 @@ struct Stall {
   }
   void run(std::uint64_t ms) {
     for (const std::uint64_t end = now + ms; now < end;) step();
+  }
+  // Things whose words were asked for.
+  [[nodiscard]] std::size_t worded() const {
+    std::size_t n = 0;
+    for (const WaresAsk& a : asks) n += a.kind == WaresAsk::Kind::Words ? a.how_many : 0;
+    return n;
   }
   const json& last() {
     REQUIRE_FALSE(bodies.empty());
@@ -456,7 +482,7 @@ TEST_CASE("wares: a shop that can't be read is asked for again only while it is 
   CHECK(s.w.notes().size() == 1);
 }
 
-TEST_CASE("wares: once closed the pictures are taken away, and nothing of the words is left") {
+TEST_CASE("wares: once closed the pictures leave the screen, and stand there at once the next time, as the words do") {
   Stall s;
   s.w.open(100, 199, "Tinker's wares", s.now);
   s.w.show(true, s.now);
@@ -473,15 +499,214 @@ TEST_CASE("wares: once closed the pictures are taken away, and nothing of the wo
   CHECK(notes[1].pictures == 3);
   CHECK(notes[1].blank == 1);
   CHECK(notes[1].turns == 0);
-  // Shown again, everything is asked for again: nothing was kept.
+  // Shown again, all of it is there with the first body, and only what didn't come is asked for again.
+  const std::size_t read = s.worded();
   s.w.show(true, s.now);
-  s.run(3000);
-  CHECK(s.pictures.size() == 2 * asked);
+  s.step();
+  const std::size_t bodies = s.bodies.size();
+  REQUIRE(s.sheets.size() == sheets + 2);
+  const json& rows = s.last().at("rows");
+  CHECK(rows[0].at("picture") == 0);
+  CHECK(rows[3].at("picture") == 3);
+  for (const json& row : rows) CHECK(row.contains("note"));
+  s.run(2000);
+  CHECK(s.sheets.size() == sheets + 2);
+  CHECK(s.bodies.size() == bodies);
+  CHECK(s.pictures.size() == asked + 1);
+  CHECK(s.pictures.back().icon == 11);
+  CHECK(s.worded() == read);
+  // Another merchant's same things, likewise.
+  s.w.open(101, 103, "Another stall", s.now);
+  s.w.show(true, s.now);
+  s.step();
+  s.step();
+  CHECK(s.last().at("title") == "Another stall");
+  CHECK(s.last().at("rows").size() == 3);
+  for (const json& row : s.last().at("rows")) CHECK((row.contains("picture") && row.contains("note")));
+  CHECK(s.pictures.size() == asked + 1);
   s.w.close(s.now);
   s.step();
   CHECK(s.sheets.back().rgba.empty());
   CHECK(s.w.goods().empty());
   CHECK(s.w.chosen("g101") == nullptr);
+}
+
+TEST_CASE("wares: a few pictures are asked for ahead, those of the open tab first, and after a turn the new tab's") {
+  Stall s;
+  s.things.clear();
+  for (std::uint32_t i = 0; i < 60; ++i) {
+    s.things.push_back({.row = 100 + i, .name = "Thing " + std::to_string(i),
+                        .tab = i < 40 ? WareTab::Tools : WareTab::Head, .icon = 200 + i});
+  }
+  s.draws = false;
+  s.w.open(100, 199, "Stall", s.now);
+  s.run(200);
+  s.w.show(true, s.now);
+  CHECK_FALSE(s.w.soon());
+  s.step();
+  CHECK(s.w.soon());
+  s.step();
+  const auto icons = [&] {
+    std::vector<std::uint32_t> out;
+    for (const auto& p : s.pictures) out.push_back(p.icon);
+    return out;
+  };
+  REQUIRE(s.pictures.size() == kWaresAtOnce);
+  for (std::uint32_t i = 0; i < kWaresAtOnce; ++i) CHECK(icons()[i] == 200 + i);
+  s.run(1000);
+  CHECK(s.pictures.size() == kWaresAtOnce);  // nothing more before one has come
+  s.w.turn("armour");
+  s.draws = true;
+  s.at_once = 1;
+  s.step();
+  s.step();
+  s.step();
+  REQUIRE(s.pictures.size() == kWaresAtOnce + 2);
+  CHECK(icons()[kWaresAtOnce] == 240);
+  CHECK(icons()[kWaresAtOnce + 1] == 241);
+  s.at_once = 100;
+  s.run(1000);
+  auto all = icons();
+  CHECK(all.size() == 60);
+  std::ranges::sort(all);
+  CHECK(std::ranges::adjacent_find(all) == all.end());  // each once
+  CHECK_FALSE(s.w.soon());
+}
+
+TEST_CASE("wares: a picture that comes once the goods are put away is kept, and one that nobody asked for isn't") {
+  Stall s;
+  s.draws = false;
+  s.w.open(100, 199, "Stall", s.now);
+  s.w.show(true, s.now);
+  s.step();
+  s.step();
+  REQUIRE(s.queue.size() == 4);
+  const std::size_t sheets = s.sheets.size();
+  s.w.show(false, s.now);
+  s.draws = true;
+  s.step();
+  CHECK(s.queue.empty());
+  CHECK(s.sheets.size() == sheets);
+  s.w.drawn(77, Stall::plain(64, 1), s.now);
+  s.w.drawn(0, Stall::plain(64, 1), s.now);
+  s.w.show(true, s.now);
+  s.step();
+  CHECK(s.sheets.size() == sheets + 1);
+  CHECK(s.last().at("rows")[0].contains("picture"));
+  s.run(500);
+  CHECK(s.pictures.size() == 4);  // that there is none of 11 has come meanwhile
+  // What wasn't given out yet when it closed is asked for anew.
+  Stall t;
+  t.w.open(100, 199, "Stall", t.now);
+  t.run(200);
+  t.w.show(true, t.now);
+  t.w.tick(t.now);
+  t.w.show(false, t.now);
+  CHECK_FALSE(t.w.picture());
+  t.w.show(true, t.now);
+  t.run(500);
+  CHECK(t.pictures.size() == 4);
+}
+
+TEST_CASE("wares: a thing of which no words came is asked for once more the next time that it is shown") {
+  Stall s;
+  s.words = false;
+  s.w.open(101, 103, "Stall", s.now);
+  s.w.show(true, s.now);
+  s.run(3000);
+  CHECK(s.worded() == 3);
+  CHECK_FALSE(s.last().at("rows")[0].contains("note"));
+  s.w.show(false, s.now);
+  s.words = true;
+  s.w.show(true, s.now);
+  s.run(3000);
+  CHECK(s.worded() == 6);
+  for (const json& row : s.last().at("rows")) CHECK(row.contains("note"));
+}
+
+TEST_CASE("wares: with a slow reader the sheets come at longer and longer intervals, and after a turn soon again") {
+  for (const bool turns : {false, true}) {
+    Stall s;
+    s.things.clear();
+    for (std::uint32_t i = 0; i < 200; ++i) s.things.push_back({.row = 100 + i, .name = "Thing", .icon = 200 + i});
+    s.w.open(100, 299, "Stall", s.now);
+    s.run(3'000);
+    s.w.show(true, s.now);
+    std::vector<std::uint64_t> at;  // of each sheet, in ms from the first
+    std::uint64_t first = 0;
+    for (std::uint32_t i = 0; i < 620; ++i) {
+      s.at_once = i % 3 == 0 ? 1 : 0;
+      if (turns && i == 420) s.w.turn("tools");
+      const std::size_t before = s.sheets.size();
+      s.step();
+      if (s.sheets.size() == before) continue;
+      if (first == 0) first = s.now;
+      at.push_back(s.now - first);
+    }
+    CHECK(s.pictures.size() == 200);
+    for (const json& row : s.last().at("rows")) CHECK(row.contains("picture"));
+    const std::vector<std::uint64_t> wanted = {0, 500, 1'500, 3'500, 7'500, 11'500, 15'500, 19'500};
+    REQUIRE(at.size() > wanted.size());
+    for (std::size_t i = 0; i < wanted.size(); ++i) CHECK(at[i] - wanted[i] <= 300);
+    CHECK(at.size() == (turns ? 13 : 11));  // the last once all of them were there
+  }
+}
+
+TEST_CASE("wares: while nothing comes but words the list is told anew once in a while, and the words have a bound") {
+  Stall s;
+  s.things.clear();
+  for (std::uint32_t i = 0; i < 2'200; ++i) s.things.push_back({.row = 1'000 + i, .name = "Thing"});
+  const auto look = [&](std::uint32_t shop, std::uint32_t slow = 0) {
+    s.w.open(1'000 + 200 * shop, 1'199 + 200 * shop, "Stall", s.now);
+    s.run(200);
+    s.slow = slow;
+    s.w.show(true, s.now);
+    const std::size_t before = s.worded();
+    s.run(6'000);
+    for (const json& row : s.last().at("rows")) REQUIRE(row.contains("note"));
+    s.slow = 0;
+    return s.worded() - before;
+  };
+  CHECK(look(0, 7) == 200);
+  // As many things' as one question takes, and a body each second for answers that come each 400 ms.
+  CHECK(std::ranges::count(s.asks, WaresAsk::Kind::Words, &WaresAsk::kind) == 7);
+  CHECK(s.bodies.size() >= 4);
+  CHECK(s.bodies.size() <= 6);
+  CHECK(look(1) == 200);
+  CHECK(look(0) == 0);
+  for (std::uint32_t i = 2; i < 10; ++i) CHECK(look(i) == 200);
+  CHECK(look(0) == 0);
+  static_assert(kWaresWords > 2'000 && kWaresWords < 2'200);
+  CHECK(look(10) == 200);
+  CHECK(look(0) == 200);
+}
+
+TEST_CASE("wares: the pictures kept have a bound: those longest not wanted go, and never one of the goods shown") {
+  Stall s;
+  s.things.clear();
+  s.side = kWaresCell;
+  for (std::uint32_t i = 0; i < 600; ++i) s.things.push_back({.row = 1000 + i, .name = "Thing", .icon = 2000 + i});
+  const auto look = [&](std::uint32_t shop) {
+    const std::size_t before = s.pictures.size();
+    s.w.open(1000 + 200 * shop, 1199 + 200 * shop, "Stall", s.now);
+    s.run(500);
+    s.w.show(true, s.now);
+    s.run(2000);
+    for (const json& row : s.last().at("rows")) REQUIRE(row.contains("picture"));
+    return s.pictures.size() - before;
+  };
+  constexpr std::size_t kRoom = kWaresKept / (std::size_t{4} * kWaresCell * kWaresCell);  // 512
+  CHECK(look(0) == 200);
+  CHECK(look(1) == 200);
+  CHECK(look(0) == 0);
+  CHECK(look(2) == 200);
+  CHECK(look(2) == 0);
+  CHECK(look(0) == 0);
+  CHECK(look(1) == 600 - kRoom);  // the one longest away
+  CHECK(look(0) == 0);
+  CHECK(look(1) == 0);
+  CHECK(look(2) == 600 - kRoom);  // for which the first's had to go, though the second's came in later
+  CHECK(look(1) == 0);
 }
 
 TEST_CASE("wares: another merchant's pictures never stand under the numbers of the one before") {
@@ -558,7 +783,7 @@ TEST_CASE("wares: a body is never longer than GraceUI takes, and a word's cut st
       t.ref = a->ref;
       t.what = WaresTold::What::Long;
       REQUIRE(t.text.try_assign(std::string(390, 'w')));
-      s.w.told(t, s.now);
+      for (t.row = 0; t.row < a->how_many + 1; ++t.row) s.w.told(t, s.now);  // one of them about nothing that was asked
       t.what = WaresTold::What::End;
       s.w.told(t, s.now);
     } else if (a) {

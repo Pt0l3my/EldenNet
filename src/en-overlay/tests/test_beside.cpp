@@ -56,23 +56,29 @@ GraceUiStatus take(GraceUiConsumer consumer, std::uint64_t panel, const GraceUiP
 TEST_CASE("beside: the screen shows when the player asked for it") {
   proto::PersonMenu m = lampwright();
   const auto all = [&](std::optional<bool> asked) {
-    return std::vector<bool>{beside::shows(When::Near, m, asked), beside::shows(When::Talk, m, asked),
-                             beside::shows(When::Key, m, asked), beside::shows(When::Never, m, asked)};
+    return std::vector<bool>{beside::shows(When::Near, m, asked), beside::shows(When::Key, m, asked),
+                             beside::shows(When::Never, m, asked)};
   };
-  CHECK(all({}) == std::vector<bool>{false, false, false, false});  // some way off, and no key
-  CHECK(all(true) == std::vector<bool>{true, true, true, false});
+  CHECK(all({}) == std::vector<bool>{false, false, false});  // some way off, and no key
+  CHECK(all(true) == std::vector<bool>{true, true, false});
   m.at_hand = true;
-  CHECK(all({}) == std::vector<bool>{true, false, false, false});
-  CHECK(all(false) == std::vector<bool>{false, false, false, false});  // put away by the key
-  m.at_hand = false;
-  m.talking = true;
-  CHECK(all({}) == std::vector<bool>{true, true, false, false});
-  CHECK(all(false) == std::vector<bool>{false, false, false, false});
+  CHECK(all({}) == std::vector<bool>{true, false, false});
+  CHECK(all(false) == std::vector<bool>{false, false, false});  // put away by the key
+  // The chat box has no part in it: neither its opening nor its closing changes anything (the owner, 2027-01-02).
+  for (const bool at_hand : {true, false}) {
+    m.at_hand = at_hand;
+    for (const std::optional<bool> asked : {std::optional<bool>{}, std::optional{true}, std::optional{false}}) {
+      m.talking = false;
+      const auto before = all(asked);
+      m.talking = true;
+      CHECK(all(asked) == before);
+    }
+  }
   m.open = 3;  // their goods, which the player asked to see: only "never" holds them back
-  CHECK(all({}) == std::vector<bool>{true, true, true, false});
-  CHECK(all(false) == std::vector<bool>{true, true, true, false});
+  CHECK(all({}) == std::vector<bool>{true, true, false});
+  CHECK(all(false) == std::vector<bool>{true, true, false});
   m.covered = true;  // and the game's own menu
-  CHECK(all(true) == std::vector<bool>{false, false, false, false});
+  CHECK(all(true) == std::vector<bool>{false, false, false});
 }
 
 TEST_CASE("beside: the key shows it and puts it away, for as long as the person is there") {

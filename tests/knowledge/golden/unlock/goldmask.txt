@@ -776,6 +776,9 @@ known topic fact s1 text lore.customs.counsel.gate_rider
 known topic fact s0 text lore.customs.daily.painters
     Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here
     and a castle there.
+known topic fact s0 text lore.customs.daily.pastimes
+    Hardly anyone makes merry since the war. The travelling merchants still play music by their fires, and warriors once
+    fought one another in the great arenas.
 known topic fact s0 text lore.customs.daily.unwelcome
     Folk are wary of the Tarnished, who are outlanders to them. But most who attack one lost their wits long ago, or are
     soldiers who still hold their post.
@@ -1004,9 +1007,10 @@ known topic fact s0 text lore.places.altus.plateau#woodfolk
 known topic fact s0 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 known topic fact s0 text lore.places.altus.shaded_castle#lords
-    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+    The Shaded Castle on the Altus Plateau was long the seat of House Marais, headsmen from father to son.
 known topic fact s0 v0 lore.places.altus.shaded_castle#holder
-    The hall of the Shaded Castle is held now by a knight wound about with red briars. His name is Elemer.
+    The hall of the Shaded Castle, on the Altus Plateau, is held now by a knight wound about with red briars. His name
+    is Elemer.
 known topic fact s0 text lore.places.altus.guard
     Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls. Knights in gilded armour lead
     them, and they take every stranger for an enemy.
@@ -1088,6 +1092,8 @@ known topic fact s0 text lore.powers.erdtree.tree#keepers
     nobody near.
 known topic fact s0 text lore.powers.erdtree.light
     All that gold comes from the Erdtree, which shines over nearly every part of the land.
+known topic fact s0 text lore.powers.erdtree.light#holy
+    Gold is the colour of the Erdtree's light and of its blessing, and so the faithful of the Golden Order hold it holy.
 known topic fact s0 text lore.powers.gods.greater_will
     The Greater Will is held to be the power behind the Erdtree and its Order. No one has seen it: it speaks through the
     Fingers alone.
@@ -1168,6 +1174,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#woken
     again.
 known topic fact s0 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
+known topic fact s0 text lore.powers.ring_and_runes.mending
+    It is told that whoever wins enough Great Runes and becomes Elden Lord can mend the Elden Ring. Nobody has done so
+    yet.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
 known topic fact s0 text lore.powers.writings.books_of_fire#fire_monks
@@ -1492,6 +1501,7 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1648,6 +1658,7 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1825,6 +1836,7 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 text lore.powers.erdtree.light
+- known topic fact s0 text lore.powers.erdtree.light#holy
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1932,7 +1944,7 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 v1 lore.places.altus.shaded_castle#holder
-    Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead.
+    Elemer, the knight in red briars who held the hall of the Shaded Castle on the Altus Plateau, is dead.
 + known topic fact s1 v1 lore.places.altus.caves#grotto
     The one who hunted Omen for a living, and kept with the perfumers in the Perfumer's Grotto, is there no more. The
     grotto is below the great bridge on the way to the capital, and perfumers grow their flowers there.

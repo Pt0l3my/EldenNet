@@ -1,0 +1,447 @@
+# The library: places / altus (proposal 0006 §3; B11, the lands further on). Our own words, written from the
+# research note docs/authoring/lore/places/altus.md and never from the game's text. Places are named as the map
+# names them (O191). Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply so, waits on
+# nothing: its audience says who knows it.
+schema = 1
+
+[[entry]]
+id      = "lore.places.altus.plateau"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["altus", "plateau", "windmill", "golden leaves", "leaves golden", "leaves gold", "yellow leaves", "golden wood", "like autumn", "autumn here"]
+near    = ["these trees", "those trees", "these leaves", "leaves fall", "woods"]
+see     = ["lore.places.liurnia.lift", "lore.places.leyndell.capital"]
+src     = ["lore-note:places.altus.plateau"]
+lexicon = ["Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden leaf the whole year, with windmill villages and old battlefields."
+
+  [[entry.part]]
+  id      = "ways"
+  topics  = ["way up", "precipice", "mine in the cliff"]
+  near    = ["lift", "cliff"]
+  lexicon = ["Ruin-Strewn", "Precipice"]
+  text    = "Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the cliffs north of Liurnia's lake."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "dominula"
+  topics  = ["dominula", "windmill village", "women dancing", "people dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing", "celebrant", "mad women", "women with the flowers"]
+  near    = ["village", "dance", "dancing"]
+  lexicon = ["Dominula"]
+  text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and dance without end. Strangers are warned away."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "second_church"
+  topics  = ["second church", "church of marika"]
+  near    = ["church"]
+  lexicon = ["Second", "Church", "Marika"]
+  text    = "The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north."
+
+# B27: the castle in the marsh, and whose seat it long was; its last lord is his own profile's.
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "lux"
+  topics  = ["lux ruins"]
+  near    = ["ruins"]
+  lexicon = ["Lux", "Ruins"]
+  text    = "The Lux Ruins lie by the western cliffs of the Altus Plateau, in country that swarms with demi-humans."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "wyndham"
+  topics  = ["wyndham ruins", "wyndham"]
+  near    = ["ruins", "mountain", "volcano"]   # B158: Mount Gelmir is seen from the plateau
+  lexicon = ["Wyndham", "Ruins", "Mount", "Gelmir"]
+  text    = "The Wyndham Ruins lie at the foot of Mount Gelmir, half sunk in water, and the dead rise there."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "stormcaller"
+  topics  = ["stormcaller church", "stormcaller", "lightning strikes"]
+  near    = ["church", "lightning"]
+  lexicon = ["Stormcaller", "Church"]
+  text    = "The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "woodfolk"
+  topics  = ["woodfolk ruins", "woodfolk"]
+  near    = ["ruins"]
+  lexicon = ["Woodfolk", "Ruins"]
+  text    = "The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them."
+
+
+[[entry]]
+id      = "lore.places.altus.shaded_castle"
+audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["shaded castle", "castle in the marsh", "castle in the swamp", "castle on the plateau", "poison marsh", "castellan's hall"]
+near    = ["castle", "into the castle", "marsh", "swamp"]
+see     = ["lore.places.altus.plateau"]
+src     = ["lore-note:places.altus.shaded_castle"]
+lexicon = ["Shaded", "Castle", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison."
+
+  [[entry.part]]
+  id      = "lords"
+  audience = ["home:altus", "kind:noble~rumour", "kind:learned~rumour"]
+  topics  = ["marais", "headsman", "executioner"]
+  lexicon = ["House", "Marais"]
+  text    = "The Shaded Castle was long the seat of House Marais, headsmen from father to son."
+
+  # B172: who holds it now. That he hunted sellers for their bells is not here.
+  [[entry.part]]
+  id      = "holder"
+  audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:hunter~rumour"]
+  topics  = ["elemer", "holds the shaded castle", "knight in briars", "briar knight", "red briars", "red thorns"]
+  lexicon = ["Elemer"]
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The hall of the Shaded Castle is held now by a knight wound about with red briars. His name is Elemer."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.shaded_lord')"]
+    spoiler = 2
+    text    = "Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead."
+
+# B140: the soldiers in gold, whom one meets on every road up here.
+[[entry]]
+id      = "lore.places.altus.guard"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["soldiers in gold", "knights in gold", "gold armour", "capital's soldiers", "capital's knights", "leyndell's soldiers", "leyndell's knights", "outer wall battleground"]
+near    = ["the soldiers", "these soldiers", "those soldiers", "the knights", "these knights", "the guards", "city", "whose soldiers"]
+see     = ["lore.places.altus.plateau", "lore.places.leyndell.capital"]
+src     = ["lore-note:places.altus.guard"]
+lexicon = ["Leyndell", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B140-what-is-that-castle"
+text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls. Knights in gilded armour lead them, and they take every stranger for an enemy."
+
+  # B159: the bridge that everybody who goes to the capital crosses.
+  [[entry.part]]
+  id      = "bridge"
+  topics  = ["bridge to the capital", "bridge on the plateau"]
+  near    = ["bridge", "the road", "this road", "that road", "which road", "further on", "road go", "beyond here"]
+  text    = "In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge."
+
+# B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.altus.caves"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["caves of altus", "caves in altus", "mines of altus", "mines in altus"]
+src     = ["lore-note:places.altus.caves"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "sages"
+  topics  = ["sage's cave", "sages cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
+  lexicon = ["Sage", "Cave", "Altus"]
+  text    = "Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are no walls at all."
+
+  [[entry.part]]
+  id      = "grotto"
+  topics  = ["perfumer's grotto"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
+  lexicon = ["Perfumer", "Grotto", "Omen"]
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and one who hunts Omen for a living keeps with them."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.grotto_hunter')"]
+    spoiler = 1
+    text    = "The one who hunted Omen for a living, and kept with the perfumers in the Perfumer's Grotto, is there no more. The grotto is below the great bridge on the way to the capital, and perfumers grow their flowers there."
+
+  [[entry.part]]
+  id      = "altus_tunnel"
+  topics  = ["altus tunnel"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
+  lexicon = ["Altus", "Tunnel", "Erdtree", "Plateau"]
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "South of the lesser Erdtree on the Altus Plateau is a mine, the Altus Tunnel. Miners still dig glintstone and both kinds of smithing stone there, and two warriors made of crystal guard the end."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.altus_mine_crystals')"]
+    spoiler = 1
+    text    = "The two warriors made of crystal are gone from the end of the Altus Tunnel. The tunnel is a mine south of the lesser Erdtree on the Altus Plateau, and miners still dig glintstone and both kinds of smithing stone there."
+
+  [[entry.part]]
+  id      = "old_tunnel"
+  topics  = ["old altus tunnel"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
+  lexicon = ["Old", "Altus", "Tunnel"]
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "In the west of Altus, behind an imp's seal, is an old mine, the Old Altus Tunnel. Miners still dig both kinds of smithing stone there, and a troll holds the deepest chamber."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.old_mine_troll')"]
+    spoiler = 1
+    text    = "The troll that held the deepest chamber of the Old Altus Tunnel is gone. The tunnel is an old mine in the west of Altus, and miners still dig both kinds of smithing stone there."
+
+  [[entry.part]]
+  id      = "sealed_tunnel"
+  topics  = ["sealed tunnel"]
+  lexicon = ["Sealed", "Tunnel"]
+  text    = "The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall is not really there."
+
+  [[entry.part]]
+  id      = "perfumers"
+  topics  = ["perfumer's ruins"]
+  lexicon = ["Perfumer", "Ruins", "Altus", "Omen"]
+  text    = "The Perfumer's Ruins lie in the west of Altus. Perfumers grow great poison flowers there, and one who hunts Omen for a living guards the place."
+
+  [[entry.part]]
+  id      = "writheblood"
+  topics  = ["writheblood ruins", "writheblood"]
+  lexicon = ["Writheblood", "Ruins", "Altus", "Windmill", "Village"]
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go about there, and a killer who works blood sorcery keeps to the cellar."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.writheblood_killer')"]
+    spoiler = 1
+    text    = "The killer who worked blood sorcery in the cellar of the Writheblood Ruins is there no more. The ruins are in the north of Altus, near the Windmill Village, and stray dogs with the rot go about there."
+
+# B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.altus.tombs"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["tombs of altus", "tombs in altus", "catacombs of altus", "catacombs in altus"]
+src     = ["lore-note:places.altus.tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "unsightly"
+  topics  = ["unsightly catacombs", "unsightly"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
+  lexicon = ["Unsightly", "Catacombs", "Perfumer", "Ruins", "Altus", "Omen"]
+  text    = "The Unsightly Catacombs are in the cliff below the Perfumer's Ruins, in the west of Altus. Misbegotten and Omen are kept there out of sight, and a perfumer stays to look after them."
+
+  [[entry.part]]
+  id      = "wyndham_tomb"
+  topics  = ["wyndham catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
+  lexicon = ["Wyndham", "Catacombs", "Ruins"]
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a great stone cat guards the last hall."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.wyndham_cat')"]
+    spoiler = 1
+    text    = "The great stone cat is gone from the last hall of the Wyndham Catacombs. The catacombs open in the cliff at the top of the Wyndham Ruins, and the dead do not lie quiet in them."
+
+  [[entry.part]]
+  id      = "auriza"
+  topics  = ["auriza hero's grave", "auriza"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
+  lexicon = ["Auriza", "Hero", "Grave", "Godfrey"]
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its passages, and two knights who served Godfrey guard the tomb."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.ordovis')"]
+    spoiler = 2
+    text    = "The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the outskirts of the capital, on the east side, and great chariots thunder along its passages."
+
+  [[entry.part]]
+  id      = "side_tomb"
+  topics  = ["auriza side tomb", "side tomb"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
+  lexicon = ["Auriza", "Side", "Tomb"]
+  text    = "The Auriza Side Tomb is in the outskirts of the capital. Chests in it carry off whoever opens them, from one part of the tomb to another."
+
+  [[entry.part]]
+  id      = "sainted"
+  topics  = ["sainted hero's grave", "sainted"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
+  lexicon = ["Sainted", "Hero", "Grave", "Altus", "Plateau"]
+  text    = "The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can only be hurt where light falls on it."
+
+  [[entry.part]]
+  id      = "lineage_gaol"
+  topics  = ["golden lineage evergaol", "golden lineage"]
+  near    = ["any evergaols", "evergaols are there", "are there evergaols", "evergaols around", "evergaols nearby", "is there an evergaol", "find an evergaol", "nearest evergaol"]
+  lexicon = ["Golden", "Lineage", "Evergaol", "Altus", "Grand", "Lift", "Dectus", "Godrick"]
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's own family is held in it, who grafted as he did."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.godefroy')"]
+    spoiler = 2
+    text    = "The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus."
+
+# B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
+[[entry]]
+id      = "lore.places.altus.rule"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["lord of the plateau", "rules the plateau", "king of the plateau", "rules altus", "king of altus", "ruled the plateau", "ruled altus", "lord of altus"]
+near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge", "whose land"]
+src     = ["lore-note:places.altus.rule"]
+lexicon = ["Altus", "Plateau", "Leyndell"]
+content = "base"
+drafted = "assisted"
+review  = "B164-who-rules-here"
+
+  [[entry.part]]
+  id      = "lord"
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Altus Plateau is Leyndell's own land, and one unseen king rules them both."
+    [[entry.part.version]]
+    when    = ["world('capital_king_fallen')"]
+    spoiler = 2
+    text    = "The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died."
+
+# B165: where the land's traders are to be found.
+[[entry]]
+id      = "lore.places.altus.traders"
+audience = ["home:altus", "home:leyndell", "home:gelmir~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["traders of altus", "trader by the greatbridge", "hermit merchant's shack"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
+src     = ["lore-note:places.altus.traders"]
+lexicon = ["Altus", "Plateau", "Forest-Spanning", "Greatbridge", "Hermit", "Merchant", "Shack"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who trades keeps the Hermit Merchant's Shack, on a cliff behind the first of the capital's walls."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.altus.wayside"
+audience = ["home:altus", "home:leyndell", "home:gelmir~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.altus.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "pastures"
+  topics  = ["windmill pasture", "village windmill pasture", "west windmill pasture", "east windmill pasture"]
+  near    = ["pasture", "windmills", "mills"]
+  lexicon = ["Dominula", "Altus", "Plateau"]
+  text    = "Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the one beside the village, and burning dead walk the eastern one."
+
+  [[entry.part]]
+  id      = "lookout"
+  topics  = ["highway lookout tower", "lookout tower"]
+  near    = ["lookout", "watchtower"]
+  lexicon = ["Highway", "Lookout", "Tower", "Dominula", "Leyndell"]
+  text    = "A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's soldiers hold the fields before it."
+
+# B188: what to watch out for, for one who stands there. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.altus.peril"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["dangers of the plateau", "dangers of altus"]
+near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here", "who else lives"]
+src     = ["lore-note:places.altus.peril"]
+lexicon = ["Altus", "Plateau", "Lux", "Ruins"]
+content = "base"
+drafted = "assisted"
+review  = "B188-what-to-watch-out-for"
+text    = "On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs."
+
+# B192: the ways out, told from inside, as B191 has it for other lands.
+[[entry]]
+id      = "lore.places.altus.way_out"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["out of altus", "leave the plateau", "down from the plateau"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+src     = ["lore-note:places.altus.way_out"]
+lexicon = ["Altus", "Plateau", "Liurnia", "Grand", "Lift", "Dectus", "Leyndell", "Gelmir"]
+content = "base"
+drafted = "assisted"
+review  = "B192-directions-that-hold-everywhere"
+text    = "The way down from the Altus Plateau is south, into Liurnia, by the Grand Lift of Dectus or a steep path through the cliffs. Leyndell, the capital, lies east of the plateau, and the burnt mountain of Gelmir west of it."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.altus.talk"
+subjects = ["region:leyndell"]
+audience = ["home:altus", "home:leyndell", "home:gelmir", "kind:traveller~rumour", "kind:tarnished~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of the plateau", "talk on the plateau"]
+near    = ["news.", "what's new.", "what is new.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.altus.talk"]
+lexicon = ["Altus", "Plateau", "Leyndell", "Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of the plateau"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk on the Altus Plateau is, as ever, of Leyndell, and of the king there whom no one sees."
+    [[entry.part.version]]
+    when    = ["world('capital_king_fallen')"]
+    spoiler = 2
+    text    = "The talk on the Altus Plateau is of the king's death, and of who will hold Leyndell now."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk on the Altus Plateau, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.altus.animals"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "kind:traveller~rumour", "kind:tarnished~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of the plateau", "animals on the plateau"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.altus.animals"]
+lexicon = ["Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "The tortoises and hares of the Altus Plateau are harmless, but its bears are not."

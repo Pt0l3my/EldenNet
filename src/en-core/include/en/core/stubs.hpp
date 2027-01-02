@@ -170,6 +170,8 @@ class StubPrompt final : public PromptRenderer {
   mutable std::vector<std::string> settled;  // its block 8's `settled`
   mutable std::vector<std::string> facts;    // its block 8's `facts`
   mutable std::vector<std::string> unknown;  // block 7's `asked.unknown`
+  mutable std::vector<std::string> recap_lines;  // block 10's lines
+  mutable Trade trade = Trade::None;             // and what was done in the place of one
 
   [[nodiscard]] proto::Expected<RenderedPrompt, PromptError> render(const DialogueContext& context) const override {
     history.assign(context.history.begin(), context.history.end());
@@ -179,12 +181,15 @@ class StubPrompt final : public PromptRenderer {
     settled = context.tarnished != nullptr ? context.tarnished->settled : std::vector<std::string>();
     facts = context.tarnished != nullptr ? context.tarnished->facts : std::vector<std::string>();
     unknown.assign(context.asked_unknown.begin(), context.asked_unknown.end());
+    recap_lines.assign(context.recap.begin(), context.recap.end());
+    trade = context.trade;
     if (refuse) return proto::Unexpected{PromptError{*refuse, "the stub was told to refuse"}};
     std::string recap;
     for (const std::string& line : context.recap) {
       if (!recap.empty()) recap += '\n';
       recap += "The Tarnished: \"" + line + "\"";
     }
+    if (trade != Trade::None) recap += "(" + std::string(to_string(trade)) + ")";
     RenderedPrompt p;
     p.messages = {proto::Message::system("An invented frame for the stub.", true), proto::Message::user(recap)};
     std::size_t bytes = 0;

@@ -40,11 +40,12 @@
 #include <utility>
 #include <vector>
 
+#include "en/core/address.hpp"
 #include "en/core/content.hpp"
-#include "en/core/name_asked.hpp"
-#include "en/core/spelling.hpp"
 #include "en/core/identity.hpp"  // Realm
-#include "en/core/prompt.hpp"    // Standing
+#include "en/core/name_asked.hpp"
+#include "en/core/prompt.hpp"  // Standing
+#include "en/core/spelling.hpp"
 #include "en/core/step_watch.hpp"
 #include "en/core/units.hpp"
 #include "en/core/word_slips.hpp"
@@ -334,6 +335,7 @@ struct KnowledgePersona {
     }
     bool dead = false;  // inherited: `state = "senseless"`, so nobody meets it any more (Lore's B167)
   };
+  CalledBy called;  // its names (Persona::names), for what is said to it
   std::vector<StageInfo> stages;
   std::vector<std::string> home;
   struct TieInfo {
@@ -516,6 +518,11 @@ inline constexpr double kLooksSum = 1.0;
 // So many words of a line's looks make it what was asked about: in a turn full of what the talk named, the
 // best such line takes the last place.
 inline constexpr std::size_t kLooksSure = 3;
+// "Who is the man with the donkey?" asks for a person (Lore's B251): a word gives one by the square root of the people
+// whose lines or looks hold it, whatever else in the library does, and a person's words must come to this.
+inline constexpr double kWhoSum = 1.0;
+// Another who comes this near the best of all the library's people is told of as well, and nobody who doesn't.
+inline constexpr double kWhoNear = 0.8;
 inline constexpr int kPickFloor = 2;
 
 // The turn's situation (proposal 0010 §2.2 points 1 and 4, §2.3), in the game's own ids: the knowledge model maps them
@@ -580,6 +587,16 @@ struct ToldLand {
   std::vector<std::vector<std::string>> says;  // split by topic_words when the file is loaded
   std::vector<std::string> regions;
   std::vector<std::string> here;
+};
+
+// The `[[both]]` of knowledge/words.toml (Lore's B254): a topic that two words tell of together, in any order. One of
+// `says` and one of `with` stand near each other, and none of `unless` stands in the line. Split by topic_words when
+// it is loaded.
+struct BothWords {
+  std::vector<std::vector<std::string>> says;
+  std::vector<std::vector<std::string>> with;
+  std::vector<std::vector<std::string>> unless;
+  std::vector<std::string> topic;
 };
 inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
 inline constexpr std::string_view kWordsPath = "knowledge/words.toml";  // everyday words, read as they stand (B200)
@@ -862,6 +879,8 @@ class Knowledge {
   // The names of knowledge/aliases.toml and the words that are none (spelling.hpp), for a line typed in a hurry.
   [[nodiscard]] const NameSpelling& spelling() const noexcept { return spelling_; }
   [[nodiscard]] const WordsHeld& words_held() const noexcept { return held_; }
+  // A line said to `subject`, without what is only said to them (address.hpp): "Kalé, what do you sell, friend?".
+  [[nodiscard]] std::string said_to(std::size_t subject, std::string_view line) const;
   // `leave`: the words that are never read as another, those of the names of everybody near and of the player.
   [[nodiscard]] LineRead line_read(std::string_view line, std::span<const std::string> leave = {}) const;
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
@@ -955,6 +974,20 @@ class Knowledge {
   // The looks (Lore's B142) by stem: the units, as LibraryText counts them, ascending. Apart from the texts' own words, so
   // that no word of theirs weighs less for being somebody's look as well.
   std::vector<std::pair<std::string, std::vector<std::size_t>>> looks_with_;
+  // The people the library tells of, for a question that asks for one by what was seen of them (Lore's B251).
+  struct Person {
+    std::string id;    // its entries' `about`, or the one entry's id
+    bool he = false;   // what their lines call them; both or neither where that leaves it open
+    bool she = false;
+  };
+  struct TellsOf {
+    std::size_t person = 0;
+    bool look = false;  // one of their looks, and not merely a word of their lines or of what these are searched by
+  };
+  std::vector<Person> people_;
+  std::vector<std::size_t> person_of_;                                      // by unit; kNoPart where it is no person's
+  std::vector<std::pair<std::string, std::vector<TellsOf>>> people_with_;  // by stem: each person once, ascending
+  std::vector<BothWords> both_;  // topics that two words tell of together (B254)
   void index_texts();
   NameSpelling spelling_;
   void index_names();  // the words that are no misspelled name: what the library writes small, and every search word

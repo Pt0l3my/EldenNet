@@ -819,27 +819,37 @@ TEST_CASE("chat: what somebody can be asked stands beside them when the player w
   stand.frame(feed);
   CHECK(screen()->place->beside[2] == 2.5f);
 
-  // In a talk with them it stands without the key, and what has changed on the list is given. But put away is put away,
-  // until they were gone for a while.
+  // A talk with them brings it no more than it takes it away: the chat box is another thing (the owner, 2027-01-02).
   m.person->talking = true;
+  show(m);
+  CHECK_FALSE(up());
+  s.g.press("their-menu");
+  (void)s.poll();
+  show(m);
+  CHECK(up());
+  m.person->talking = false;
   m.person->entries.pop_back();
+  show(m);
+  CHECK(up());  // and what has changed on the list is given
+  CHECK(screen()->list.find("Ask after the ford") == std::string::npos);
+  s.o->surfaces()->beside(When::Never);
+  show(m);
+  CHECK_FALSE(up());
+  // Whenever the game offers a talk with them. But put away is put away, until they were gone for a while.
+  s.o->surfaces()->beside(When::Near);
+  s.g.press("their-menu");  // as it stood, by the key: shown, and put away
+  (void)s.poll();
+  show(m);
+  s.g.press("their-menu");
+  (void)s.poll();
+  show(m);
+  CHECK_FALSE(up());
+  m.person->at_hand = true;
   show(m);
   CHECK_FALSE(up());
   const proto::UiModel there = std::exchange(m, {});
   for (int i = 0; i < 31; ++i) show(m);
   m = there;
-  show(m);
-  CHECK(up());
-  CHECK(screen()->list.find("Ask after the ford") == std::string::npos);
-  s.o->surfaces()->beside(When::Never);
-  show(m);
-  CHECK_FALSE(up());
-  // Whenever the game offers a talk with them.
-  s.o->surfaces()->beside(When::Near);
-  m.person->talking = false;
-  show(m);
-  CHECK_FALSE(up());
-  m.person->at_hand = true;
   show(m);
   CHECK(up());
   m.person.reset();  // walked away
@@ -863,6 +873,7 @@ TEST_CASE("chat: the goods stand where the entries stood, with the input, until 
   beside::Stand stand;
   auto& sf = *s.o->surfaces();
   sf.stand(&stand);
+  sf.beside(beside::When::Near);
   REQUIRE(sf.goods_work());
   sf.keys(true);
   std::vector<std::string> tabs;
@@ -934,6 +945,22 @@ TEST_CASE("chat: the goods stand where the entries stood, with the input, until 
   s.g.end_input(GRACEUI_CLOSED_DANGER);
   CHECK(find<proto::UiEvent::PutAway>(s.poll()));
 
+  // Its own key puts the goods away with the screen, and shows the entries the next time.
+  (void)show(m);
+  (void)show(m);
+  REQUIRE(sf.goods_shown());
+  s.g.press("their-menu");
+  CHECK(find<proto::UiEvent::PutAway>(s.poll()));
+  m.person->open.reset();
+  (void)show(m);
+  CHECK(list() == "none");
+  CHECK_FALSE(s.g.holding);
+  s.g.press("their-menu");
+  CHECK_FALSE(find<proto::UiEvent::PutAway>(s.poll()));
+  (void)show(m);
+  CHECK(list().find("See the lamps") != std::string::npos);
+  m.person->open = 1;
+
   // Somebody else has the input: they show, and ask again until it is theirs.
   s.g.input_answer = GRACEUI_INPUT_REFUSED;
   (void)show(m);
@@ -957,6 +984,7 @@ TEST_CASE("chat: the goods have a button where the game's page may be opened, an
   beside::Stand stand;
   auto& sf = *s.o->surfaces();
   sf.stand(&stand);
+  sf.beside(beside::When::Near);
   sf.keys(true);
   proto::RenderFeed feed;
   feed.seq = 1;
@@ -1009,6 +1037,7 @@ TEST_CASE("chat: the mouse chooses on the screen beside somebody, and the keys s
   beside::Stand stand;
   auto& sf = *s.o->surfaces();
   sf.stand(&stand);
+  sf.beside(beside::When::Near);
   sf.keys(true);
   proto::RenderFeed feed;
   feed.seq = 1;
@@ -1102,6 +1131,7 @@ TEST_CASE(
   beside::Stand stand;
   auto& sf = *s.o->surfaces();
   sf.stand(&stand);
+  sf.beside(beside::When::Near);
   sf.keys(true);
   proto::RenderFeed feed;
   feed.seq = 1;
@@ -1137,15 +1167,17 @@ TEST_CASE(
   CHECK(s.g.holder_wants == kKeysMousePad);
   CHECK(s.g.generation == hold);  // one and the same: the mouse was never the game's in between
   CHECK(sf.beside_holds() == 0);
+  // A press is the screen's own affair: the box stays as it is, with what is typed in it.
+  s.g.type("And the");
   s.g.click_beside("e0");
   const std::vector<proto::UiEvent> got = s.poll();
-  const auto said = find<proto::UiEvent::Submit>(got);
+  CHECK_FALSE(find<proto::UiEvent::Submit>(got));
   const auto ask = find<proto::UiEvent::Ask>(got);
-  REQUIRE((said.has_value() || ask.has_value()));
-  CHECK((said ? said->text : ask->words) == "See the lamps");
+  REQUIRE(ask);
+  CHECK(ask->words == "See the lamps");
 
   // Written and left with Escape: back to the screen, with the mouse alone.
-  s.g.type("And the ferry");
+  s.g.type(" ferry");
   s.g.key(VK_ESCAPE, true);
   const auto shut = find<proto::UiEvent::Close>(s.poll());
   REQUIRE(shut);

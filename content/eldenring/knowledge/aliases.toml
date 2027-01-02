@@ -150,6 +150,7 @@ idioms = [
   "the gods know", "by the gods", "for god's sake", "swear to god", "god forbid", "gods forbid",
   "gave the order", "give the order", "gave that order", "gave orders", "on whose order", "on whose orders",
   "in order to",
+  "these days", "as well", "right now", "all right", "one more thing", "though",
 ]
 
 # What the Tarnished tells of their own life asks for nothing of the land (B225): "My mother was a tailor" had the
@@ -223,7 +224,7 @@ ordinary = [
   "hermit hollows hound",
   "incarnation incarnations indentation indentations irish",
   "landmarks layed lioness lust lusts",
-  "magnum magnums maidens margin margins marina marinas mattering medallist medallists midas mira",
+  "magnum magnums maidens margin margins marina marinas mattering medallist medallists midas mira mending",
   "moines monogram monograms morn morse mount mountable mountainous mourne mushrooms",
   "nattering newfield nomadic numerous",
   "octahedral ordinal",
@@ -460,7 +461,7 @@ topic = "carian"
 
 [[alias]]
 says  = ["forest", "these trees", "among trees", "all trees", "many trees", "trees around",
-  "among the trees", "trees gold"]
+  "among the trees", "trees gold", "mistwood"]
 topic = "woods"
 
 [[alias]]
@@ -543,10 +544,6 @@ topic = "uprising"
 
 # Place names as the map has them (O191). Since N1 the texts carry the names themselves; these tables stay so that
 # a name finds a line whose topic is the plain word (the castle, the woods, the church).
-
-[[alias]]
-says  = ["mistwood"]
-topic = "woods"
 
 [[alias]]
 says  = ["elleh"]
@@ -906,7 +903,8 @@ topic = "over the sea"
 
 [[alias]]
 says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look out for", "I beware of",
-         "any dangers", "any advice", "any tips", "hardest area", "hard area", "dangerous area"]
+         "any dangers", "any advice", "any tips", "hardest area", "hard area", "dangerous area",
+         "I be afraid of.", "should I fear.", "most dangerous place", "the worst place", "dangerous around here"]
 topic = "fear on the road"
 
 [[alias]]
@@ -1304,8 +1302,10 @@ topic = "people talk about"
 
 # B207: what somebody new to the land asks first.
 [[alias]]
-says  = ["I be afraid of.", "should I fear.", "most dangerous place", "the worst place", "dangerous around here"]
-topic = "fear on the road"
+says  = ["trying to kill me", "tried to kill me", "want to kill me", "wanted to kill me",
+         "trying to murder me", "tried to murder me", "soldiers attack me", "man just attack me", "woman just attack me",
+         "swing at me", "they leave me alone"]
+topic = "people attack me"
 
 [[alias]]
 says  = ["so many ruins", "all these ruins", "all the ruins", "ruins everywhere", "everything in ruins"]

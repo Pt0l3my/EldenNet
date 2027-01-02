@@ -212,16 +212,18 @@ void TalkScripts::nothing(Asked asked) {
   }
 }
 
+static_assert(TalkScripts::kPicturesAhead < msg::kMostWaiting);  // and room for one thing else behind them
+
 void TalkScripts::forget() {
-  if (asked_) nothing(*asked_);
+  for (const Asked& a : asked_) nothing(a);
   if (next_) nothing({Of::Lines, next_->ref});
   if (next_rows_) nothing({Of::Rows, next_rows_->ref});
-  if (next_picture_) nothing({Of::Picture, next_picture_->ref});
+  for (const Wares::PictureAsk& p : next_pictures_) nothing({Of::Picture, p.ref});
   if (next_pictured_) nothing({Of::Pictured, next_pictured_->ref});
-  asked_.reset();
+  asked_.clear();
   next_.reset();
   next_rows_.reset();
-  next_picture_.reset();
+  next_pictures_.clear();
   next_pictured_.reset();
 }
 
@@ -267,32 +269,44 @@ void TalkScripts::step(bool wanted, std::uint64_t now_ms) {
   if (!off_ && !reader_.runs() && (!stopped_ || now_ms - stopped_ms_ >= kAgainMs)) start(now_ms);
   read(now_ms);
   if (!reader_.runs()) return forget();  // nobody is there to ask
-  if (!reader_.open() || asked_) return;
+  while (reader_.open() && ask_next(now_ms)) {
+  }
+}
+
+// One question more, where the reader may have it now. True when another may go after it.
+bool TalkScripts::ask_next(std::uint64_t now_ms) {
+  if (!asked_.empty() && asked_.back().of != Of::Picture) return false;  // nothing goes behind it
+  const bool pictures = !next_ && !next_rows_ && !next_pictures_.empty();
+  if (pictures && asked_.size() >= kPicturesAhead) return false;
+  if (!drew_ && now_ms - told_ms_ < kBetweenMs) return false;
   Asked now;
   std::optional<msg::Question> question;
-  const auto put = [&](auto& next, Of of) {
-    now = {of, next->ref};
-    question = message_of(*next, reader_.next_id());
-    next.reset();
+  const auto put = [&](const auto& next, Of of) {
+    now = {of, next.ref};
+    question = message_of(next, reader_.next_id());
   };
-  const bool picture = !next_ && !next_rows_;
-  if (now_ms - told_ms_ < (picture && drew_ ? kPicturesMs : kBetweenMs)) return;
   if (next_) {
-    put(next_, Of::Lines);
+    put(*std::exchange(next_, std::nullopt), Of::Lines);
   } else if (next_rows_) {
-    put(next_rows_, Of::Rows);
-  } else if (next_picture_) {
-    put(next_picture_, Of::Picture);
+    put(*std::exchange(next_rows_, std::nullopt), Of::Rows);
+  } else if (pictures) {
+    put(next_pictures_.front(), Of::Picture);
+    next_pictures_.pop_front();
   } else if (next_pictured_) {
-    put(next_pictured_, Of::Pictured);
+    put(*std::exchange(next_pictured_, std::nullopt), Of::Pictured);
   } else {
-    return;
+    return false;
   }
-  if (!question) return nothing(now);
-  asked_ = now;
+  if (!question) {
+    nothing(now);
+    return true;
+  }
+  asked_.push_back(now);
   if (const ReaderTalk::Said said = reader_.ask(*question, kAnswerMs, now_ms); said.what == Said::What::Ended) {
     stopped(said, now_ms);
+    return false;
   }
+  return true;
 }
 
 void TalkScripts::read(std::uint64_t now_ms) {
@@ -322,15 +336,17 @@ bool TalkScripts::take(ReaderTalk::Said& said, std::uint64_t now_ms) {
   auto* choices = std::get_if<msg::ChoicesFound>(&said.answer);
   auto* drawn = std::get_if<msg::SmallDrawn>(&said.answer);
   const auto* pictured = std::get_if<msg::PicturedFound>(&said.answer);
-  const bool fits = asked_ && (fault != nullptr || (asked_->of == Of::Lines     ? found != nullptr
-                                                    : asked_->of == Of::Rows    ? choices != nullptr
-                                                    : asked_->of == Of::Picture ? drawn != nullptr
-                                                                                : pictured != nullptr));
+  const Of of = asked_.empty() ? Of::Lines : asked_.front().of;
+  const bool fits = !asked_.empty() && (fault != nullptr || (of == Of::Lines     ? found != nullptr
+                                                             : of == Of::Rows    ? choices != nullptr
+                                                             : of == Of::Picture ? drawn != nullptr
+                                                                                 : pictured != nullptr));
   if (!fits) {
     stopped(reader_.refuse(now_ms), now_ms);
     return false;
   }
-  const Asked asked = *std::exchange(asked_, std::nullopt);
+  const Asked asked = asked_.front();
+  asked_.pop_front();
   drew_ = asked.of == Of::Picture;
   if (drew_) {
     told_ms_ = now_ms;

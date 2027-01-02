@@ -772,18 +772,23 @@ TEST_CASE("settings: Floating Text's size, height, names and boldness, within th
 }
 
 TEST_CASE("settings: when the screen beside somebody shows, and back from the pages' edit (proposal 0024 §4)") {
-  CHECK(kOffersScreen[parse_settings("", false).settings.offers_screen] == "talk");
+  CHECK(kOffersScreen[parse_settings("", false).settings.offers_screen] == "key");
+  // What a file of before says: with the chat box. It is with its key now, and no fault of the file's.
+  const LoadedSettings before = parse_settings("[offers]\nscreen = \"talk\"\nsize = 75\n", false);
+  CHECK(before.problems.empty());
+  CHECK(kOffersScreen[before.settings.offers_screen] == "key");
+  CHECK(before.settings.offers_size == 75);
   for (std::size_t i = 0; i < kOffersScreen.size(); ++i) {
     const LoadedSettings s = parse_settings("[offers]\nscreen = \"" + std::string(kOffersScreen[i]) + "\"\n", false);
     REQUIRE(s.problems.empty());
     CHECK(s.settings.offers_screen == i);
   }
   for (const char* wrong : {"screen = \"always\"", "screen = true", "window = \"near\"", "size = 49", "size = 201",
-                            "size = \"large\""}) {
+                            "size = \"large\"", "faces_me = 1"}) {
     CAPTURE(std::string(wrong));
     const LoadedSettings s = parse_settings(std::string("[offers]\n") + wrong + "\n", false);
     CHECK(s.refused);
-    CHECK(kOffersScreen[s.settings.offers_screen] == "talk");
+    CHECK(kOffersScreen[s.settings.offers_screen] == "key");
   }
   const auto edited = edit_settings("", {SettingsEdit{"offers.screen", true, false, "never", false, 0}}, false);
   REQUIRE(edited.ok);
@@ -796,6 +801,12 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
   CHECK(parse_settings(sized.text, false).settings.offers_size == 75);
   CHECK(parse_settings("[offers]\nscreen = \"near\"\nsize = 200\n", false).settings.offers_size == 200);
   CHECK_FALSE(is_behaviour_key(kOffersSizeKey));
+  // And whether it turns to the player wherever they stand (the owner, 2027-01-02).
+  CHECK_FALSE(parse_settings("", false).settings.offers_faces_me);
+  const auto faces = edit_settings("", {SettingsEdit{"offers.faces_me", false, true, {}, false, 0}}, false);
+  REQUIRE(faces.ok);
+  CHECK(parse_settings(faces.text, false).settings.offers_faces_me);
+  CHECK_FALSE(is_behaviour_key(kOffersFacesKey));
 }
 
 TEST_CASE("settings: the spoken voices, on once a server is given, and back from the pages' edits (O260)") {
