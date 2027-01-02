@@ -1242,7 +1242,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         k.every_land_but_ = strings_at(*t, "every_land_but");
         k.described_ = static_cast<std::size_t>((*t)["described"].value_or(std::int64_t{0}));
         for (const std::string& name : strings_at(*t, "names")) {
-          for (const std::string& w : topic_words(name)) k.spelling_.add_name(w);
+          for (const std::string& w : topic_words(name)) {
+            k.spelling_.add_name(w);
+            k.held_.add_listed(w);
+          }
         }
         for (const std::string& some : strings_at(*t, "ordinary")) {
           for (const std::string& w : topic_words(some)) k.spelling_.add_known(w);

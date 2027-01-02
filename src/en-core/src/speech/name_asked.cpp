@@ -459,10 +459,14 @@ void WordsHeld::add_name(std::string_view name) {
   if (whole.size() >= 2) wholes_.push_back(std::move(whole));
 }
 
+void WordsHeld::add_listed(std::string_view word) { listed_.push_back(plain_letters(word)); }
+
 void WordsHeld::settle() {
   sort_once(words_);
   sort_once(names_);
   sort_once(small_);
+  sort_once(listed_);
+  std::erase_if(listed_, [&](const std::string& w) { return std::binary_search(small_.begin(), small_.end(), w); });
   std::set_difference(names_.begin(), names_.end(), small_.begin(), small_.end(), std::back_inserter(proper_));
   small_ = {};
   std::sort(wholes_.begin(), wholes_.end());
@@ -489,6 +493,10 @@ bool WordsHeld::near_name(std::string_view word) const {
          (typed.size() >= kLong && std::any_of(words_.begin(), words_.end(), [&](const std::string& w) {
             return w.size() >= kLong && off(w);
           }));
+}
+
+bool WordsHeld::listed(std::string_view word) const {
+  return std::binary_search(listed_.begin(), listed_.end(), plain_letters(word));
 }
 
 bool WordsHeld::near_proper(std::string_view word) const {

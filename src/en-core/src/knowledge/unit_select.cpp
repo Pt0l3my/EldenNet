@@ -1018,6 +1018,54 @@ bool holds_of(const KnowledgePersona& who, std::size_t stage, std::span<const Op
   });
 }
 
+// The first name in a question's words, by aliases.toml's list, that none of what the speaker holds has. What
+// everybody's prompt may name is none, nor is one that somebody has told of before in the talk: a name that the
+// Tarnished has only asked for is not told of by that, nor by the answer that takes it up.
+std::optional<std::string> strange_name(const KnowledgePersona& who, std::size_t stage, std::span<const OpenUnit> open,
+                                        std::span<const std::string> words, std::span<const SaidBefore> before,
+                                        std::span<const std::string> leave, const WordsHeld& held,
+                                        std::span<const std::string> everybodys) {
+  const auto is_name = [&](const std::string& w) {
+    return w.size() >= 4 && held.listed(w) && std::ranges::find(leave, w) == leave.end() &&
+           std::ranges::find(who.called.words, w) == who.called.words.end() &&
+           std::ranges::none_of(everybodys, [&w](const std::string& p) {
+             const std::vector<std::string> in = topic_words(p);
+             return std::ranges::find(in, w) != in.end();
+           });
+  };
+  for (std::size_t at = 0; at < words.size(); ++at) {
+    if (!is_name(words[at])) continue;
+    std::size_t end = at + 1;
+    while (end < words.size() && is_name(words[end])) ++end;
+    const std::span<const std::string> name = words.subspan(at, end - at);
+    const auto has_it = [&name](const std::string& text) {
+      const std::vector<std::string> in = topic_words(text);
+      return std::ranges::any_of(name, [&in](const std::string& w) { return std::ranges::find(in, w) != in.end(); });
+    };
+    bool asked = false, told = false;
+    for (const SaidBefore& b : before) {
+      if (!has_it(std::string(b.text))) continue;
+      asked = asked || (b.tarnished && is_question(b.text, topic_words(b.text)));
+      told = told || !asked;
+    }
+    const bool known = told ||
+        (stage < who.stages.size() && (has_it(who.stages[stage].road) || has_it(who.stages[stage].where))) ||
+        std::ranges::any_of(who.others, has_it) || std::ranges::any_of(open, [&](const OpenUnit& u) {
+          return has_it(u.text) || has_it(u.named) || std::ranges::any_of(u.topics, has_it);
+        });
+    if (!known) {
+      std::string out;
+      for (std::string w : name) {
+        if (w.front() >= 'a' && w.front() <= 'z') w.front() = static_cast<char>(w.front() - 'a' + 'A');
+        out += (out.empty() ? "" : " ") + w;
+      }
+      return out;
+    }
+    at = end;
+  }
+  return std::nullopt;
+}
+
 }  // namespace
 
 std::vector<std::string> topic_words(std::string_view text) {
@@ -1202,6 +1250,16 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
   // A name that is no record's, and that no text of the content holds: nobody has a word on it (V94, V95).
   if (out.unknown.size() < kAskedMax) {
     if (auto name = name_asked(plain, held_, left, before)) out.unknown.push_back(std::move(*name));
+  }
+  // "What is Farum Azula?" A name that the content holds and this speaker has no word on, where no record goes by it
+  // as it was typed (Lore's B262). Without the fact the prompt says nothing of it at all, and a model that knows the
+  // game answers from that.
+  if (asks && out.unknown.empty() && out.told.empty()) {
+    if (!open) open = open_units(subject, fs, view, seen, recall);
+    const std::size_t stage = subject < view.personas.size() ? view.personas[subject] : 0;
+    if (auto name = strange_name(*who, stage, *open, line.words, before, left, held_, public_lexicon_)) {
+      out.unknown.push_back(std::move(*name));
+    }
   }
   // "Who lives in the castle in the marsh?" The news of another castle's lord is no answer (V133).
   if (picked != nullptr && out.unknown.empty() && out.told.empty()) {

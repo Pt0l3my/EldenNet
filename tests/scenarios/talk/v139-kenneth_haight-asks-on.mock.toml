@@ -1,0 +1,13 @@
+# The replies of v139-kenneth_haight-asks-on.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I know of no such town, and I am not asked such things."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It was long ago, all of it."
+first_token_ms = 600
+chunk_ms = 40

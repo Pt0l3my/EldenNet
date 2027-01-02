@@ -1,0 +1,53 @@
+# v139: a question that hangs on one they had no answer to. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v139-thops-asks-on"
+persona = "thops"
+overrides = "pilot-overrides"
+mock = "v139-thops-asks-on.mock.toml"
+
+[world]
+param = 81427
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where is Tarrow Abbey?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You know nothing of this yourself: Tarrow Abbey"]
+
+[[step]]
+do = "say"
+text = "What do they teach there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0

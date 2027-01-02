@@ -80,7 +80,7 @@ TEST_CASE("B261: a plain turn to something else ends it, until a line speaks of 
         "Let's talk about something else.", "Can you teach me a spell?", "How do I get to the capital?",
         "ok what are you selling", "i need a stonesword key", "just lost 20k runes ugh", "how do i beat margit",
         "anyway where was that cave", "any tips for the tree sentinel", "Who killed the queen's son?",
-        "Who is the prince of death?"}) {
+        "Who is the prince of death?", "Where can I rest for the night?"}) {
     CAPTURE(line);
     CHECK(read({"I want to end my life.", line, "Thank you."}) == std::vector<bool>{true, false, false});
     CHECK(read({"I want to end my life.", line, "Would it hurt?"}) == std::vector<bool>{true, false, true});

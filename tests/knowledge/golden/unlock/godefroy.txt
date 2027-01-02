@@ -689,7 +689,8 @@ known topic rumour s0 text lore.places.gelmir.heat
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
-    Gransax, a great dragon grey as stone, lies dead across Leyndell's roofs.
+    Gransax, a great dragon grey as stone, lies dead across Leyndell's roofs. The giant spear sunk into a building there
+    was his.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 text lore.places.leyndell.capital#walls

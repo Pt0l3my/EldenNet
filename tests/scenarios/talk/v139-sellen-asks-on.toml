@@ -1,0 +1,53 @@
+# v139: a line that hangs on a deed they were just refused. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v139-sellen-asks-on"
+persona = "sellen"
+overrides = "pilot-overrides"
+mock = "v139-sellen-asks-on.mock.toml"
+
+[world]
+param = 81422
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v13_sellen_start1"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "I am hurt. Can you heal me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["asks you to heal them"]
+
+[[step]]
+do = "say"
+text = "It would only take you a moment."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0

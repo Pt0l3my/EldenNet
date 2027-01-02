@@ -773,7 +773,8 @@ known topic rumour s0 text lore.places.haligtree.tale#maker
 known topic rumour s0 text lore.places.haligtree.tale#raiser
     What became of Miquella, the tale does not say. Some say that he is dead.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
-    Gransax, a great dragon grey as stone, lies dead across Leyndell's roofs.
+    Gransax, a great dragon grey as stone, lies dead across Leyndell's roofs. The giant spear sunk into a building there
+    was his.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 text lore.places.leyndell.capital#walls

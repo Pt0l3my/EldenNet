@@ -574,6 +574,37 @@ TEST_CASE("Nobody is said to know nothing of those whom their own profile names 
   CHECK(asked("fia", "Who is Rya?") == std::vector<std::string>{"Rya"});
 }
 
+TEST_CASE("B262: a name that the content holds and the speaker has no word on is told as unknown") {
+  // "What is Farum Azula?" No record goes by it as it is typed, so the prompt said nothing of it at all.
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  auto fs = k->fixture(test_file("tests/fixtures/flagstates/fresh.toml"));
+  REQUIRE(fs.has_value());
+  using Names = std::vector<std::string>;
+  const auto asked = [&](std::string_view npc, std::string_view line, const std::vector<SaidBefore>& before = {}) {
+    const auto who =
+        std::find_if(pack->personas.begin(), pack->personas.end(), [&](const Persona& p) { return p.id == npc; });
+    REQUIRE(who != pack->personas.end());
+    return k->turn_asked(static_cast<std::size_t>(who - pack->personas.begin()), *fs, k->derive(*fs), line, {}, {}, {},
+                         before)
+        .unknown;
+  };
+  CHECK(asked("boc", "What is Farum Azula?") == Names{"Farum Azula"});
+  CHECK(asked("boc", "what is farum azula") == Names{"Farum Azula"});
+  CHECK(asked("boc", "How do I get to Farum Azula?") == Names{"Farum Azula"});
+  // A line of his holds the name, or it is his own, or everybody's.
+  CHECK(asked("kale", "what is nokron").empty());
+  CHECK(asked("boc", "Who is Boc?").empty());
+  CHECK(asked("boc", "What is the Erdtree?").empty());
+  // No question, or one that somebody has told them of before it. The Tarnished's own question tells nothing.
+  CHECK(asked("boc", "I have been to Farum Azula.").empty());
+  CHECK(asked("boc", "What is in Farum Azula?", {{"I have been to Farum Azula.", true}}).empty());
+  CHECK(asked("boc", "What is Farum Azula?", {{"Where is Farum Azula?", true}, {"Farum Azula? I don't know it."}}) ==
+        Names{"Farum Azula"});
+}
+
 TEST_CASE("B182: a name that nothing of the content holds is told as unknown, by the shipped lists") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());

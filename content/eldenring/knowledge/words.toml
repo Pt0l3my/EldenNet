@@ -810,3 +810,9 @@ with   = ["their shield", "their shields", "his shield", "the shield", "shields"
           "banners", "tabard"]
 unless = ["hawk", "castle"]
 topic  = "cuckoo"
+
+# B264: what a stranger calls the rot where it lies.
+[[both]]
+says   = ["goo", "red water", "red swamp", "red mud", "red muck", "red slime", "red liquid", "red pool", "red pools"]
+with   = ["ground", "floor", "bar", "meter", "step", "walk", "stand", "wade", "swim", "touch", "sick", "hurts"]
+topic  = "safe to drink"

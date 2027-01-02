@@ -1,0 +1,13 @@
+# The replies of v139-patches-asks-on.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Lend? Not a one, friend. I've a trade to run."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It was long ago, all of it."
+first_token_ms = 600
+chunk_ms = 40

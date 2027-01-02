@@ -136,7 +136,7 @@ constexpr auto kGame = std::to_array<std::string_view>(
      "dual wield", "parry", "frostbite", "smithing stone", "smithing stones", "evergaol", "cookbook", "cookbooks",
      "phases", "second phase", "controller", "keyboard", "dlc", "questline", "side quest", "soup", "jerky", "cheese",
      "bandits", "merchants", "gargoyles", "haggle", "sharpen", "sell me", "ill take two", "ill take one", "maps",
-     "greatswords", "katanas", "staff"});
+     "greatswords", "katanas", "staff", "for the night"});
 
 // The line without the small words that only lead to it ("ok", "anyway", "nvm"), a space still before its first.
 std::string_view led(std::string_view text) {
