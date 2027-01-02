@@ -37,6 +37,7 @@ struct Game {
   std::vector<WaresOrder::Worth> worths;
   std::array<Table, proto::kItemKinds> tables;
   std::function<std::uint32_t(std::uint32_t)> told_order;  // else the table's
+  std::function<std::uint32_t(std::uint32_t)> price;       // else one that has nothing to do with the sorts
   std::uint32_t rows = kOrderRows;
   std::vector<WaresAsk> asks;
   std::vector<Note> notes;
@@ -81,7 +82,7 @@ struct Game {
       put(0, t.row);
       put(4, x.order);
       put(8, 2 * x.order);
-      put(12, 50 + i * 37 % 64);
+      put(12, price ? price(i) : 50 + i * 37 % 64);
       put(16, x.mark);
       if (sells) put(20, static_cast<std::uint32_t>(sells(i)));
       if (sells && told_sells) t.sell = sells(i);
@@ -192,6 +193,37 @@ TEST_CASE("wares order: other places that could be it are told beside the layout
   CHECK(wrong.notes[1].place == 4);
   CHECK(wrong.notes[2].place == 8);
   CHECK(wrong.held.empty());
+}
+
+TEST_CASE("wares order: where the sorts are wrong, a byte that fits a place is told with it, and nothing is put in order") {
+  Game g;
+  // The ashes as seen in play: the layout's place has no number, and the sort is the same for all. The true sort stands at
+  // 16, and the number at 12 puts it together.
+  const auto ash = [](std::uint32_t i) { Thing t{0, 3}; t.mark = static_cast<std::uint8_t>(1 + i % 8); return t; };
+  g.tables[4] = ash;
+  g.price = [](std::uint32_t i) { return 100 * (8 - i % 8) + i / 8; };
+  WaresOrder o(only(ItemKind::Ash), true);
+  g.run(o);
+  REQUIRE(g.notes.size() == 2);
+  CHECK(g.notes[0].own);
+  CHECK(g.notes[0].held == 0);
+  CHECK(g.notes[0].by == 0);
+  CHECK(g.notes[1] == Note{.thing = ItemKind::Ash, .place = 12, .rows = 64, .held = 64, .numbers = 64, .sorts = 8,
+                           .runs = 8, .chance = 57, .back = 7, .by = 16, .holds = true});
+  CHECK(g.held.empty());
+
+  // A build for players looks for none; and where no byte fits, as with a price, none is told.
+  Game plain;
+  plain.tables[4] = ash;
+  plain.price = g.price;
+  WaresOrder p(only(ItemKind::Ash), false);
+  plain.run(p);
+  CHECK(plain.notes.size() == 1);
+  Game none;
+  none.tables[4] = ash;
+  WaresOrder q(only(ItemKind::Ash), true);
+  none.run(q);
+  CHECK(none.notes.size() == 1);
 }
 
 TEST_CASE("wares order: the byte by which things stand apart is found once they are in order, and a build for players looks for none") {

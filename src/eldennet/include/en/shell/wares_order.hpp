@@ -33,6 +33,7 @@ inline constexpr std::uint32_t kOrderRows = 64;   // of a kind's table
 inline constexpr std::uint32_t kOrderLeast = 24;  // read, or nothing is said of it
 inline constexpr std::uint32_t kOrderRefs = 0x4000'0000;  // its questions' numbers have this bit, a shop's never
 inline constexpr std::size_t kOrderTold = 3;  // other places that could be it, the best first, where they are looked for
+inline constexpr std::size_t kPairsTold = 6;  // places with a byte of their own for the sort, likewise
 inline constexpr std::size_t kApartTold = 5;  // bytes that could be what the lines are drawn by, likewise
 inline constexpr std::uint32_t kWorthAsks = 12;  // questions of kOrderRows each at most, for the sums of one kind
 inline constexpr std::size_t kWorthTold = 3;  // places that could be what things sell for, likewise
@@ -58,6 +59,7 @@ class WaresOrder {
     std::uint32_t runs = 0;     // stretches of one sort, once they are in order: as many as sorts, if each stands together
     std::uint32_t chance = 0;   // and as many as there would be if the number had nothing to do with it
     std::uint32_t back = 0;     // neighbours then that the table has the other way round: 0, and it changes nothing
+    std::uint32_t by = 0;       // the byte that told the sorts, where the layout's own tells none that fit (pairs)
     bool holds = false;
     friend bool operator==(const Note&, const Note&) = default;
   };
@@ -119,8 +121,10 @@ class WaresOrder {
   // Runs, sorts and what chance would give, of numbered things. Given back: the pairs of one sort, each counted both ways.
   static std::uint64_t count(std::vector<Numbered>& of, Note& out);
   [[nodiscard]] Note look(std::uint32_t place, bool own) const;
+  [[nodiscard]] Note note_of(std::vector<Numbered>& of, std::uint32_t place, bool own) const;
   [[nodiscard]] Worth look_worth(std::uint32_t place, bool own) const;
   void gather_order();
+  [[nodiscard]] std::vector<Note> pairs(std::size_t bytes) const;
   void gather_worth();
   [[nodiscard]] bool few_sums() const;
   void apart(std::uint32_t by, std::size_t bytes);
