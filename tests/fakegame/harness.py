@@ -21402,9 +21402,10 @@ JOB_CASES = {
                         "50,1,100,2,200,5,245,1,255,100,295,1,305,5,315,0,510,201,550,202,562,0,600,201,615,0",
                         "--prompt", "--prompt-spans", "11,900"], 6900, job_visit),
     # (The view as in package 70; then the HUD is set, away in the ninth row's time, there in the eleventh's, away in the
-    # thirteenth's and as it was in the fifteenth's; the map is up in the last.)
+    # thirteenth's and as it was in the fifteenth's; the map is up in the middle of the last: at its very start, a
+    # slower program has the map up before the row begins, and the row waits for a change that has been.)
     "p77-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
-                          "--compass-switch", "1", "--hud-off", "470,590,710,830", "--own-menu", "5850,5910"], 7600, job_drawn),
+                          "--compass-switch", "1", "--hud-off", "470,590,710,830", "--own-menu", "6050,6110"], 7600, job_drawn),
     "p77-steps": ("5", ["--sets", "1", "--near-ring", "--view-turns", "0,100", "--compass-switch", "1",
                         "--quick-turns", ",".join(map(str, QUICK_TURNS))], 5700, job_steps),
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
