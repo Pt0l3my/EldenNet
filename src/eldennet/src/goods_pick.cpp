@@ -189,7 +189,9 @@ GoodsPick::Out GoodsPick::go(const In& in) {
   const bool looked = s.at > over_at_ && in.now <= s.at + kPickFreshMs;
   if (moved_) {
     // The number has to come along: with a new place alone it may still be the one before it.
-    const bool behind = !s.number || (s.number == left_ && stands_once(*s.number));
+    // To sell, each place's own is known, so the old one is told from it, an empty place's 0 as well.
+    const bool same = s.number == left_;
+    const bool behind = !s.number || (same && (want_->sells ? want_->numbers[to_] != *left_ : stands_once(*s.number)));
     if (!looked || s.place != to_ || behind) return in.now < over_at_ + kPickLookMs ? Out{} : ended(GoodsEnd::Lost);
     moved_ = false;
     went_ = true;
@@ -264,15 +266,13 @@ GoodsPick::Out GoodsPick::sold(const In& in) {
     return leave(in);
   }
   if (in.sale || in.now >= over_at_ + kGoodsProofMs) {
+    // What went wrong shuts it, whoever's hand came after the choice: nobody can say that it wasn't ours.
+    if (in.sale == SaleEnd::Short) return ended(GoodsEnd::Short);
+    if (in.sale == SaleEnd::Wrong) return ended(GoodsEnd::Wrong);
     if (hands_off_) return ended(GoodsEnd::Player);
     const bool box = in.seen.kind == PageSeen::Kind::Pieces && stage_ == Stage::Chose;
-    switch (in.sale.value_or(SaleEnd::Untold)) {
-      case SaleEnd::Sold: break;
-      case SaleEnd::Short: return ended(GoodsEnd::Short);
-      case SaleEnd::Wrong: return ended(GoodsEnd::Wrong);
-      case SaleEnd::Nothing: return ended(box ? GoodsEnd::Asks : GoodsEnd::Nothing);
-      case SaleEnd::Untold: return ended(!in.sale && box ? GoodsEnd::Asks : GoodsEnd::Untold);
-    }
+    if (in.sale == SaleEnd::Nothing) return ended(box ? GoodsEnd::Asks : GoodsEnd::Nothing);
+    return ended(!in.sale && box ? GoodsEnd::Asks : GoodsEnd::Untold);
   }
   return accept(in);
 }
