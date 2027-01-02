@@ -3556,6 +3556,8 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
   Page with = second;
   with.box = true;
   CHECK(look() == Told(with));
+  w.mem.put<std::uint32_t>(menus + 0x204, 2);  // (no more than a mark that is there or isn't)
+  CHECK(look() == Told(second));
   w.mem.put<std::uint32_t>(menus + 0x204, 0);
   for (const std::uint32_t none : {0u, 33u, 0xFFFF'FFFFu}) {
     w.mem.put<std::uint32_t>(cells + 0x18, none);
@@ -3622,6 +3624,20 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
   CHECK(look() == Told());
   w.mem.put<std::uint32_t>(windows + 0x58, 1);
   CHECK(look() == Told(second));
+  // The light that moves on, or another list in the page, while the entry is read: then this look doesn't say.
+  auto& copier = w.sys->fake_copier();
+  copier.before_copy = [&](std::uint64_t address) {
+    if (address == list + kStep) w.mem.put<std::uint32_t>(cells + 0x14, 0);
+  };
+  CHECK(look() == Told(page(5, 1, 5)));
+  w.mem.put<std::uint32_t>(cells + 0x14, 1);
+  copier.before_copy = [&](std::uint64_t address) {
+    if (address == list + kStep) w.mem.put<std::uint64_t>(things + 0x18, list + kStep);
+  };
+  CHECK(look() == Told(page(5, 1, 5)));
+  w.mem.put<std::uint64_t>(things + 0x18, list);
+  copier.before_copy = nullptr;
+  CHECK(look() == Told(second));
   // How many of its cells hold a thing is told once the whole list was looked through, a piece a look.
   const auto counted = [&]() -> std::optional<std::uint32_t> {
     REQUIRE(backend.snapshot(gt, snap).has_value());
@@ -3656,6 +3672,17 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
   CHECK(counted() == std::nullopt);
   CHECK(counted() == std::nullopt);
   CHECK(counted() == Count(301));
+  // The same list with fewer, and another list with as many: each from the beginning.
+  w.mem.put<std::uint64_t>(things + 0x20, more + 200 * kStep);
+  put(200, 1);
+  CHECK(counted() == std::nullopt);
+  CHECK(counted() == Count(200));
+  const std::uint64_t other = w.mem.alloc(200 * kStep);
+  for (std::uint32_t i = 0; i < 50; ++i) w.mem.put<std::uint32_t>(other + i * kStep + 0xC, 0x4000'1000u + i);
+  w.mem.put<std::uint64_t>(things + 0x18, other);
+  w.mem.put<std::uint64_t>(things + 0x20, other + 200 * kStep);
+  CHECK(counted() == std::nullopt);
+  CHECK(counted() == Count(50));
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 
