@@ -555,3 +555,10 @@ selling in one go are built on it. What the owner asked for:
 And what was settled beside them: after something was bought or sold for the player in one go, the goods stand beside
 the game's own list once its page is shut, so that the next "Buy" needs no new talk. They stay away while the player
 has taken the shop into their own hands, and while a purchase is on its way, since the list has to take the choice.
+
+*2027-01-02, beside the round.* The game's page for buying has 18 rows where our list had 17: a good that is sold out
+stays there, with a 0. §6 left it out ("it is not sold out"). It is told now, in its place, with a 0 and no button,
+since the owner asked for the game's own list 1:1; nothing new is read for it. The page opens with all goods under its
+first kind, so nothing has to turn the kinds there, and the selling page's two keys are Z and X, as the owner named
+them. The owner allowed the depth test the same day ("Allow the depth test", G60): a switch of its own in GraceUI,
+which reads a few points and writes them into its log, in the package after the next.
