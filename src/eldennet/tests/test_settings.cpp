@@ -460,10 +460,10 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, hi + step));
   }
   // Pacing's eight, the pools' limit, Speaking up's six, the two switches for people without a body, Reactions' forty,
-  // Conversation's six, Awareness's four, Interface's switches for the labels, a person's own menu, the game's answers,
-  // buying on the screen beside them and the game's own talks, and the fight lines' switch; the light check's switch has
-  // no row yet.
-  CHECK(seen == 73);
+  // Conversation's seven, Awareness's four, Interface's switches for the labels, a person's own menu, the game's
+  // answers, buying on the screen beside them and the game's own talks, and the fight lines' switch; the light check's
+  // switch has no row yet.
+  CHECK(seen == 74);
 }
 
 TEST_CASE("settings: an empty model name shows the title the job then has (GraceUI D448)") {

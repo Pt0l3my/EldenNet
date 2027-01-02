@@ -1,5 +1,5 @@
-# The pager's cap cutting the stream (NPC §8.5): the reply's second sentence takes it past the test persona's 30 words,
-# within the cap and 10, so the reply is full and the stream is cancelled while it streams; what came after is never
+# The pager's cap cutting the stream (NPC §8.5): the reply's second sentence takes it past the 60 words a reply may have as
+# shipped (O289), within the cap and 10, so the reply is full and the stream is cancelled while it streams; what came after is never
 # shown or committed. Our own scenario, with invented data: the persona is bound to the fake game's invented row 81100
 # by the overrides folder, in the eval's realm only (NPC §2.1).
 schema = 1
@@ -33,7 +33,7 @@ regenerations = 0
 
 [[step]]
 do = "wait"
-ms = 12000
+ms = 24000
 
 [[step]]
 do = "expect"
@@ -42,7 +42,7 @@ player_lines = 1
 npc_lines = 1
 cancels = 1
 failures = 0
-last_npc = "The lamp burns all night, and the oil runs low by dawn most days. I trim the wick at dusk and again near midnight, when the wind turns cold off the hills."
+last_npc = "The lamp burns all night, and the oil runs low by dawn most days, for the glass is old and the stand is older, and there is nobody but me to fill it. I trim the wick at dusk and again near midnight, when the wind turns cold off the hills, and I wipe the glass with my sleeve until the road shows clear below it."
 
 [[step]]
 do = "esc"

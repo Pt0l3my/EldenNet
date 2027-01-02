@@ -234,7 +234,7 @@ TEST_CASE("eval: the lint regenerating once, then deflecting; the pager's cap ca
   REQUIRE(longer.turns.size() == 1);
   CHECK(longer.cancels == 1);
   CHECK(longer.turns[0].pages == 2);
-  CHECK(longer.turns[0].words == 32);  // past the persona's 30, within the cap and 10 (NPC §8.5)
+  CHECK(longer.turns[0].words == 66);  // past everybody's 60, within the cap and 10 (NPC §8.5)
   CHECK(longer.turns[0].reply.find("travellers") == std::string::npos);  // cut from the stream, never shown
   CHECK_FALSE(longer.turns[0].cut_off);  // the cap fills a reply; it does not cut it off
 }

@@ -58,7 +58,7 @@ TEST_CASE("the speech tap: each attempt's \"Name:\" prefix by class, and its con
   CHECK(first_counts(run, 3).name_prefixes() == 0);  // "But know this:" is the character's own
   // The context the conversation opened the reply with: the persona's names, its word cap, its opener.
   const ReplyContext& ctx = run.attempts[*run.turns[0].first_try(run.attempts)].context;
-  CHECK(ctx.words_max == 30);
+  CHECK(ctx.words_max == core::ReplyLimits{}.words_max);  // everybody's (O289): the persona's own number isn't read
   CHECK(std::find(ctx.names.begin(), ctx.names.end(), "Lantern-Keeper") != ctx.names.end());
   CHECK(ctx.openers == std::vector<std::string>{"Hm."});
   CHECK_FALSE(ctx.regeneration);
@@ -102,8 +102,10 @@ TEST_CASE("run_speech: one reply on its own, with a turn's context, as the conve
   }
   SUBCASE("past the word cap: the model's words, and the pager's cut") {
     const std::string longer =
-        "The lamp burns all night and the oil runs low by dawn, most days of the year. I trim the wick at dusk and "
-        "again near midnight. Then I wait for the light, and I count the travellers who pass by the crossroads.";
+        "The lamp burns all night and the oil runs low by dawn, most days of the year, for the glass is old and the "
+        "stand is older. I trim the wick at dusk and again near midnight, and I wipe the glass with my sleeve until "
+        "the "
+        "road shows clear below it. Then I wait for the light, and I count the travellers who pass by the crossroads.";
     const SpeechPass p = run_speech(**tap, ctx, longer);
     CHECK(p.model_words > ctx.words_max);
     CHECK(p.cut_by_pager);
