@@ -267,8 +267,10 @@ struct Reading {
   // What the Tarnished tells of their own life asks for nothing of the land (Lore's B225): of "My mother was a tailor"
   // nothing is left but the names in it, and of "I had a dog, and we fought a troll" the dog alone is taken out. What
   // is asked stays whole: "My mother is sick, where can I find a healer?" keeps its second half. And where the question
-  // points back at what was told ("I grew up on tales of dragons. Are there any left?"), `meant` gets that (B239).
-  [[nodiscard]] std::string of_the_land(std::string_view line, std::string* meant = nullptr) const {
+  // points back at what was told ("I grew up on tales of dragons. Are there any left?"), `meant` gets that (B239);
+  // `back` says that it points back, at this line or at the one before it (B244).
+  [[nodiscard]] std::string of_the_land(std::string_view line, std::string* meant = nullptr,
+                                        bool* back = nullptr) const {
     std::string out, told;
     for (std::size_t from = 0; from < line.size();) {
       const std::size_t to = std::min(line.find_first_of(".?!;\n", from), line.size());
@@ -279,7 +281,10 @@ struct Reading {
         const std::size_t comma = std::min(said.find(',', at), said.size());
         const std::string_view clause = said.substr(at, comma - at);
         if (asks(clause) || (asked && comma == said.size())) {
-          if (meant != nullptr && points_back(topic_words(clause))) *meant = told;
+          if (meant != nullptr && points_back(topic_words(clause))) {
+            *meant = told;
+            if (back != nullptr) *back = true;
+          }
           out += clause;
         } else {
           const std::string left = names_of(clause, life);
@@ -295,48 +300,81 @@ struct Reading {
     return out;
   }
 
+  // "The gates have been shut for years" and "Every morning I hear a bell" are of the land, and so is what somebody
+  // "used to think" or "learned to fear" (B244).
   static bool tells_of(const std::vector<std::string>& words, std::span<const std::vector<std::string>> phrases) {
+    static constexpr auto kOwn = std::to_array<std::string_view>({"i", "me", "my", "our", "us", "we"});
+    static constexpr auto kSensed = std::to_array<std::string_view>({"hear", "see"});
+    static constexpr auto kThought = std::to_array<std::string_view>({"believe", "fear", "think"});
+    const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
+    const bool of_self = std::ranges::any_of(words, [&](const std::string& w) { return among(kOwn, w); }) &&
+                         std::ranges::none_of(words, [&](const std::string& w) { return among(kSensed, w); });
     return std::any_of(phrases.begin(), phrases.end(), [&](const std::vector<std::string>& p) {
-      return !p.empty() && std::search(words.begin(), words.end(), p.begin(), p.end()) != words.end();
+      if (p.empty()) return false;
+      const auto at = std::search(words.begin(), words.end(), p.begin(), p.end());
+      if (at == words.end()) return false;
+      const auto next = at + static_cast<std::ptrdiff_t>(p.size());
+      if (p.back() == "to" && next != words.end() && among(kThought, *next)) return false;
+      return of_self || (p.front() != "for" && p.front() != "every");
     });
   }
 
   // Players leave the question mark out: a clause asks where it begins as a question does, or says what is wanted.
   static bool asks(std::string_view clause) {
-    using Two = std::array<std::string_view, 2>;
-    static constexpr auto kWanting = std::to_array<Two>(
-        {{"looking", "for"}, {"search", "of"}, {"searching", "for"}, {"i", "need"}, {"i", "seek"}, {"help", "me"}});
+    using Words = std::array<std::string_view, 3>;
+    static constexpr auto kWanting = std::to_array<Words>({{"looking", "for", ""},
+                                                           {"search", "of", ""},
+                                                           {"searching", "for", ""},
+                                                           {"i", "need", ""},
+                                                           {"i", "seek", ""},
+                                                           {"help", "me", ""},
+                                                           {"i", "wonder", ""},
+                                                           {"want", "to", "cure"},
+                                                           {"want", "to", "find"},
+                                                           {"want", "to", "heal"},
+                                                           {"want", "to", "know"},
+                                                           {"want", "to", "learn"}});
     static constexpr auto kAsking = std::to_array<std::string_view>(
         {"who", "whose", "what", "where", "when", "why", "how", "which", "is", "are", "was", "were", "do", "does",
          "did", "can", "could", "will", "would", "should", "shall", "may", "have", "has", "any", "tell", "show",
          "know"});
     const std::vector<std::string> words = topic_words(clause);
-    const auto said = [&](const Two& p) {
-      return std::search(words.begin(), words.end(), p.begin(), p.end()) != words.end();
+    const auto said = [&](const Words& p) {
+      const auto end = std::find(p.begin(), p.end(), std::string_view());
+      return std::search(words.begin(), words.end(), p.begin(), end) != words.end();
     };
     return std::any_of(kWanting.begin(), kWanting.end(), said) ||
            (!words.empty() && std::find(kAsking.begin(), kAsking.end(), words.front()) != kAsking.end());
   }
 
   // Whether a question means what stands before it: "Can it be cured?", "Who is that?", "Are there any left?". "He" and
-  // "she" are the people of that life, of whom nobody here knows anything.
+  // "she" are the people of that life, of whom nobody here knows anything; nor does anybody know what a dog of it was
+  // called. "Is it far?" and "Is it cold tonight?" mean nothing that was told (B244).
   static bool points_back(const std::vector<std::string>& words) {
     static constexpr auto kThat = std::to_array<std::string_view>({"that", "this", "those", "these"});
     static constexpr auto kIs = std::to_array<std::string_view>(
-        {"is", "was", "are", "were", "can", "could", "will", "would", "true", "so", "real", "right",
-         "things"});
+        {"is", "was", "are", "were", "can", "could", "will", "would", "true", "so", "real", "right", "things", "mean",
+         "means"});
     static constexpr auto kAny = std::to_array<std::string_view>({"any", "one", "ones", "some"});
     static constexpr auto kLeft = std::to_array<std::string_view>(
         {"left", "more", "here", "there", "around", "near", "nearby", "myself"});
     static constexpr auto kKnown = std::to_array<std::string_view>({"know", "seen", "heard", "met", "fought"});
+    static constexpr auto kHangs = std::to_array<std::string_view>({"cure", "remedy", "such"});
+    static constexpr auto kNoThing = std::to_array<std::string_view>(
+        {"cold", "far", "late", "outside", "rain", "raining", "that", "time", "tonight"});
     const auto among = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
     // "Do you like them?" asks about the one spoken to, and "Have you seen one?" about the thing.
-    const bool known = std::ranges::any_of(words, [&](const std::string& w) { return among(kKnown, w); });
+    bool known = std::ranges::any_of(words, [&](const std::string& w) { return among(kKnown, w); });
+    for (std::size_t k = 1; k < words.size(); ++k) known = known || (words[k - 1] == "tell" && words[k] == "me");
     if (among(words, "you") && !known) return false;
+    if (among(words, "was") && among(words, "called")) return false;
+    const bool no_thing = std::ranges::any_of(words, [&](const std::string& w) { return among(kNoThing, w); });
     for (std::size_t k = 0; k < words.size(); ++k) {
       const Points to = points_at(words[k]);
       const bool last = k + 1 == words.size();
-      if (to == Points::It || to == Points::They) return true;
+      if (to == Points::They || (to == Points::It && !no_thing) || among(kHangs, words[k])) return true;
+      if (known && last && words[k] == "more") return true;
+      if (k > 0 && words[k - 1] == "which" && (words[k] == "one" || words[k] == "ones")) return true;
       if (among(kThat, words[k]) && (last || among(kIs, words[k + 1]))) return true;
       if (among(kAny, words[k]) && (last || among(kLeft, words[k + 1]))) return true;
     }
@@ -360,13 +398,30 @@ struct Reading {
       i = end;
     }
     std::vector<bool> out_of(pieces.size(), life);
-    if (!life) {
+    // "I had a troll chase me just now!" is no troll of one's own (B244).
+    const auto now_or_me = [&] {
+      static constexpr auto kOfMe = std::to_array<std::string_view>({"for", "like", "of", "to", "with"});
+      for (std::size_t k = 0; k < words.size(); ++k) {
+        if (k > 0 && words[k] == "now" && words[k - 1] == "just") return true;
+        if (k > 0 && words[k] == "me" && std::ranges::find(kOfMe, words[k - 1]) == kOfMe.end()) return true;
+      }
+      return false;
+    };
+    if (!life && !now_or_me()) {
       for (const std::vector<std::string>& p : own_thing) {
         if (p.empty()) continue;
         for (auto at = words.begin(); (at = std::search(at, words.end(), p.begin(), p.end())) != words.end();) {
           at += static_cast<std::ptrdiff_t>(p.size());
-          for (std::size_t n = 0; n < 2 && at + static_cast<std::ptrdiff_t>(n) != words.end(); ++n) {
-            out_of[of[static_cast<std::size_t>(at - words.begin()) + n]] = true;
+          // And so on after "and a": "I had a wife and a dog." (B246).
+          for (bool more = true; more;) {
+            const auto first = static_cast<std::size_t>(at - words.begin());
+            for (std::size_t n = first; n < std::min(first + 2, words.size()); ++n) out_of[of[n]] = true;
+            more = false;
+            for (std::size_t n = first + 1; n < first + 3 && n + 2 < words.size() && !more; ++n) {
+              static constexpr auto kOne = std::to_array<std::string_view>({"a", "an", "my", "two"});
+              more = (words[n] == "and" || words[n] == "or") && std::ranges::find(kOne, words[n + 1]) != kOne.end();
+              if (more) at = words.begin() + static_cast<std::ptrdiff_t>(n + 2);
+            }
           }
         }
       }
@@ -1082,6 +1137,11 @@ void Knowledge::index_names() {
       for (const std::string& w : p) spelling_.add_known(w);
     }
   }
+  for (const ToldLand& land : told_lands_) {
+    for (const std::vector<std::string>& says : land.says) {
+      for (const std::string& w : says) spelling_.add_known(w);
+    }
+  }
   for (const std::string& n : persona_names_) words(n);
   for (const KnowledgeFiles::BookRecord& r : files_.records) words(r.title);
   spelling_.settle();
@@ -1432,11 +1492,14 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   const std::vector<std::string> leave = words_of(talk.leave);
   const Reading reading{spelling_, slips_, held_, idioms_, own_life_, own_thing_, book_names_, whole_names_};
   std::string meant;  // what the newest line tells of the Tarnished's own life, where its question points back at it
-  const Spoken newest(n > 0 ? reading.of_the_land(talk.player[n - 1], &meant) : std::string(), aliases_, &reading,
-                      leave);
+  bool back = false;  // the newest line asks about what was told before it
+  const std::string line = n > 0 ? reading.of_the_land(talk.player[n - 1], &meant, &back) : std::string();
+  const Spoken newest(line, aliases_, &reading, leave);
   std::vector<Spoken> older;
   for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) {
-    older.emplace_back(reading.of_the_land(talk.player[i]), aliases_, &reading, leave);
+    // "My sister has the rot." - "Is that so?" - "Can it be cured?": the line before tells what is meant (B244).
+    const bool told = back && meant.empty() && i + 2 == n;
+    older.emplace_back(told ? talk.player[i] : reading.of_the_land(talk.player[i]), aliases_, &reading, leave);
   }
   if (!meant.empty()) older.emplace_back(meant, aliases_, &reading, leave);
   older.emplace_back(without_likes(talk.npc_last), aliases_, &reading, leave);
@@ -1669,6 +1732,95 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       }
     });
   }
+  static constexpr auto kInSight =
+      std::to_array<std::string_view>({"ahead", "distance", "here", "nearby", "see", "there", "yonder"});
+  bool in_sight = false;  // the line is on what both can see: "that manor up there"
+  for (std::size_t k = 0; k < newest.words.size() && !in_sight; ++k) {
+    const bool is_there = k > 0 && (newest.words[k - 1] == "is" || newest.words[k - 1] == "are");  // "is there food?"
+    in_sight = !is_there && std::find(kInSight.begin(), kInSight.end(), newest.words[k]) != kInSight.end();
+  }
+  // "The village in the snow" and "any caves on the plateau" are of the land that looks so, and of none at hand (Lore's
+  // B246): its places are found by their `near` words, and this land's are not. What merely happened there says nothing
+  // of what is asked ("I spent a night in the snow. Who rules this land?"): the phrase stands in a question or in the
+  // last sentence. In a land that looks so itself it means that one.
+  std::vector<std::string_view> told_lands;
+  if (!ground.empty() && !in_sight && !told_lands_.empty()) {
+    static constexpr auto kThing = std::to_array<std::string_view>(
+        {"a", "an", "any", "that", "the", "there", "these", "this", "those", "what", "which"});
+    for (std::size_t from = 0; from < line.size();) {
+      const std::size_t end = std::min(line.find_first_of(".?!", from), line.size());
+      const std::vector<std::string> words = topic_words(std::string_view(line).substr(from, end - from));
+      const bool asked = end < line.size() && line[end] == '?';
+      from = end + 1;
+      if (!asked && line.find_first_not_of(".?! ", from) != std::string::npos) continue;
+      const auto said_so = [&](const std::vector<std::string>& p) {
+        const auto at = std::search(words.begin(), words.end(), p.begin(), p.end());
+        if (p.empty() || at == words.end()) return false;
+        const auto first = at - std::min<std::ptrdiff_t>(4, at - words.begin());
+        return at - first > 1 && std::any_of(first, at - 1, [](const std::string& w) {
+          return std::find(kThing.begin(), kThing.end(), w) != kThing.end();
+        });
+      };
+      for (const ToldLand& land : told_lands_) {
+        const auto is_this = [&](const std::string& r) { return ground == "region:" + r; };
+        if (std::none_of(land.says.begin(), land.says.end(), said_so) ||
+            std::any_of(land.regions.begin(), land.regions.end(), is_this) ||
+            std::any_of(land.here.begin(), land.here.end(), is_this)) {
+          continue;
+        }
+        told_lands.insert(told_lands.end(), land.regions.begin(), land.regions.end());
+      }
+    }
+  }
+  // A speaker whose own standing line names a place of another land means that one by the bare word, wherever the two
+  // stand (Lore's B243): Rya has just asked the Tarnished to the Volcano Manor, and "How do I get to the manor?" is no
+  // question about the manor on the lake. The ground keeps the word where its own place is named too ("Caria Manor"),
+  // where the line is on what both can see ("that manor up there"), and where it is no known one ("a manor").
+  if (!at_hand.empty() || !pointed.empty()) {
+    std::vector<Spoken> standing;
+    for (const OpenUnit& u : open) {
+      if (!in_sight && u.block == UnitBlock::Self && !u.text.empty()) standing.emplace_back(u.text, aliases_);
+    }
+    std::vector<std::string_view> theirs, ours;  // "manor", of the Volcano Manor and of Caria Manor
+    const auto among = [](const std::vector<std::string_view>& list, std::string_view w) {
+      return std::find(list.begin(), list.end(), w) != list.end();
+    };
+    if (!standing.empty()) {
+      each_place([&](const std::vector<std::string>& topics, const std::vector<std::string>&, bool here_too) {
+        for (const std::string& t : topics) {
+          const Term& term = land_term(t);
+          if (term.words.size() < 2 || std::none_of(term.words.begin(), term.words.end(), [&](const std::string& w) {
+                return spelling_.is_name(w);
+              })) {
+            continue;
+          }
+          if (!(here_too && term.score != 0) && std::none_of(standing.begin(), standing.end(), [&](const Spoken& s) {
+                return s.holds(term.words);
+              })) {
+            continue;
+          }
+          for (const std::string& w : term.words) {
+            if (!joins(w) && !spelling_.is_name(w)) (here_too ? ours : theirs).push_back(w);
+          }
+        }
+      });
+    }
+    if (!theirs.empty()) {
+      const auto some = [&](std::string_view w) {
+        for (std::size_t k = 1; k < newest.words.size(); ++k) {
+          const std::string& before_it = newest.words[k - 1];
+          if (newest.words[k] == w && (before_it == "a" || before_it == "any" || before_it == "another")) return true;
+        }
+        return false;
+      };
+      const auto means_theirs = [&](const std::vector<std::string>& words) {
+        return std::any_of(words.begin(), words.end(),
+                           [&](const std::string& w) { return among(theirs, w) && !among(ours, w) && !some(w); });
+      };
+      std::erase_if(at_hand, [&](const Term* h) { return means_theirs(h->words); });
+      std::erase_if(pointed, [&](const Spoken& p) { return means_theirs(p.words); });
+    }
+  }
   // "Who else is around here?" asks for those of this land who are there still (Lore's B167). A line on a person tells
   // of a place where they were found, and holds for good; its `near` words count while that place is in the land at
   // hand and the person's own stage has them alive in it. One whose stages name no place is where the line says: so is
@@ -1725,7 +1877,27 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       }
     });
     // A name that places of another land answer to, and none of this one: the talk is of that land.
-    elsewhere = std::find(answers.begin(), answers.end(), kThere) != answers.end();
+    elsewhere = std::find(answers.begin(), answers.end(), kThere) != answers.end() || !told_lands.empty();
+    // So is a question on a place told by its land alone: the lord of this land doesn't rule "the castle in the snow"
+    // (B245).
+    for (const std::vector<std::string>& name : whole_names_) {
+      if (elsewhere || !phrase_in(name, newest.words)) continue;
+      std::string told;
+      for (const std::string& w : name) told += w + " ";
+      const Spoken alone(told, aliases_);
+      bool there = false;
+      bool ours = false;
+      each_place([&](const std::vector<std::string>& topics, const std::vector<std::string>& near_words, bool here_too) {
+        const auto named = [&](const std::string& topic) {
+          const std::vector<std::string>& words = land_term(topic).words;
+          return words.size() > 1 && alone.holds(words);
+        };
+        if (std::any_of(topics.begin(), topics.end(), named)) (here_too ? ours : there) = true;
+        // In Caelid "the Lake of Rot" may be its swamp: a `near` phrase says so.
+        if (here_too && std::any_of(near_words.begin(), near_words.end(), named)) ours = true;
+      });
+      elsewhere = there && !ours;
+    }
     on_ground = on_ground && !elsewhere;
     // A longer phrase takes its word with it, whether or not the speaker can tell of the place: "the Witchbane Ruins"
     // are not the ruins at hand. One that is a word of this land too ("the manor") takes nothing.
@@ -1750,6 +1922,11 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     for (const Spoken& o : older) names_in(o);
   }
   const auto of_named_land = [&](const OpenUnit& u) {
+    if (std::any_of(told_lands.begin(), told_lands.end(), [&u](std::string_view land) {
+          return std::find(u.subjects.begin(), u.subjects.end(), "region:" + std::string(land)) != u.subjects.end();
+        })) {
+      return true;
+    }
     return !named_lands.empty() && std::any_of(u.subjects.begin(), u.subjects.end(), [&](const std::string& s) {
       if (!s.starts_with("region:")) return false;
       const std::vector<std::string> land = topic_words(std::string_view(s).substr(7));

@@ -49,7 +49,7 @@ audience = ["home:liurnia", "home:stormveil~rumour", "home:raya_lucaria~rumour",
 when    = ["true"]
 spoiler = 0
 topics  = ["caria manor", "carian manor", "manor in the north"]
-near    = ["manor", "the manor"]
+near    = ["manor", "the manor", "this manor", "that manor"]
 see     = ["lore.places.liurnia.lake_country"]
 src     = ["lore-note:places.liurnia.manor"]
 lexicon = ["Caria", "Manor"]
@@ -70,6 +70,7 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
   [[entry.part]]
   id      = "seat"
   topics  = ["whose manor", "royal house", "rennala's house", "carian royal", "caria", "carian"]
+  near    = ["who rules the manor", "rules the manor", "who ruled the manor", "ruled the manor", "lord of the manor", "lady of the manor", "holds the manor", "owns the manor"]
   lexicon = ["Caria", "Manor", "Rennala"]
   text    = "Caria is the lake country's royal house, Rennala's own, and Caria Manor is its seat."
 

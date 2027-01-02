@@ -573,6 +573,14 @@ struct TopicAlias {
   std::vector<std::string> topic_words{};
   std::vector<std::vector<std::string>> says_words{};
 };
+
+// The same file's `[[land]]` (B246): what tells of a land by its look, "in the snow". `here` names the other lands in
+// which the phrase means the land at hand.
+struct ToldLand {
+  std::vector<std::vector<std::string>> says;  // split by topic_words when the file is loaded
+  std::vector<std::string> regions;
+  std::vector<std::string> here;
+};
 inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
 inline constexpr std::string_view kWordsPath = "knowledge/words.toml";  // everyday words, read as they stand (B200)
 inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
@@ -929,6 +937,7 @@ class Knowledge {
   std::vector<std::vector<std::string>> own_life_;    // a sentence of the Tarnished's own life: only names count (B225)
   std::vector<std::vector<std::string>> own_thing_;   // after these the next two words are of their own life (B225)
   std::vector<std::vector<std::string>> whole_names_;  // names read whole, whoever is asked (B228)
+  std::vector<ToldLand> told_lands_;                   // lands told by their look: "the village in the snow" (B246)
   std::size_t described_ = 0;
   // For `described`, built at load: the library's texts by word, each word by its stems, and each text's unit. A text is
   // one version of a part, its `inside` apart; they stand by entry, part and version.

@@ -1965,6 +1965,52 @@ TEST_CASE("B239: what the Tarnished tells of their own life counts where their q
   CHECK_FALSE(finds("My mother fought a cave troll.", "trolls"));
 }
 
+TEST_CASE("B244: a question a line later, and a wish in the same breath, mean what was told of one's own life") {
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == kAliasesPath) {
+        f.text = "schema = 1\nown_life = [\"my mother\", \"i grew up\", \"i used to\", \"for years\", \"every morning\"]\n"
+                 "own_thing = [\"i had a\"]\n";
+      }
+      if (f.path != "knowledge/npcs/test_stake.toml") continue;
+      f.text += "\n[[segment]]\nid = \"dogs\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n"
+                "topics = [\"dog\", \"stray dog\"]\ntext = \"Told of dogs.\"\n";
+    }
+  });
+  const auto finds = [&](const std::vector<std::string>& lines) {
+    Moment m;
+    m.player = lines;
+    const std::string got = with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, read, w.knowledge.derive(read), talk));
+    });
+    return got.find("dogs=") != std::string::npos;
+  };
+  for (const std::string& later : std::vector<std::string>{
+           "Are there any left?", "Where do they live?", "What do they eat?", "Can you tell me more?",
+           "Do such things exist?", "Is there a cure?", "Which one is the strongest?", "How do I kill one?"}) {
+    CHECK_MESSAGE(finds({"I grew up with a dog.", later}), later);
+    CHECK_MESSAGE(finds({"I grew up with a dog. " + later}), later);
+  }
+  for (const std::string& idle : std::vector<std::string>{
+           "Was she right?", "Is it far?", "Is it cold tonight?", "What was it called?", "Where am I?", "Farewell."}) {
+    CHECK_FALSE_MESSAGE(finds({"I grew up with a dog.", idle}), idle);
+  }
+  CHECK_FALSE(finds({"I grew up with a dog.", "Who are you?", "Are there any left?"}));  // the line before it alone
+  for (const std::string& land : std::vector<std::string>{
+           "My mother told me of a dog and I want to know more.", "My mother kept a dog and I wonder if it lives.",
+           "A dog has sat by this gate for years.", "Every morning I hear a dog.", "I used to fear the dog.",
+           "I had a dog chase me!", "I had a fight with a dog just now."}) {
+    CHECK_MESSAGE(finds({land}), land);
+  }
+  for (const std::string& own : std::vector<std::string>{
+           "I had a wife and a dog.", "I had a grey horse and a dog.", "I had a dog for years.",
+           "Every morning I walked my dog.", "I used to have a dog.", "I had a dog like me.",
+           "I had a dog. He is dead now.", "My mother kept a dog and I want to go home."}) {
+    CHECK_FALSE_MESSAGE(finds({own}), own);
+  }
+}
+
 TEST_CASE("B228: a name made of everyday words is read whole, whoever is asked") {
   const auto world = [](const std::string& words) {
     return units_world_with([&](std::vector<ContentFile>& files) {
@@ -2128,6 +2174,175 @@ TEST_CASE("B234: what a full answer holds besides its matter finds nothing") {
   for (const char* hangs : {"Can you help?", "Would you?", "How so?", "Why would you?", "How could you?",
                             "Are you certain?", "Do you remember?", "Have you any?"}) {
     CHECK(has(told("I bake bread.", hangs), "bread"));
+  }
+}
+
+TEST_CASE("B243: a place of another land that the speaker's own line names is the one they mean") {
+  const auto place = [](const std::string& id, const std::string& more, const std::string& says) {
+    return "[[entry]]\nid = \"lore.places." + id + "\"\naudience = [\"all\"]\nwhen = [\"true\"]\nspoiler = 0\n" +
+           "src = [\"lore-note:x\"]\ncontent = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\n" + more +
+           "text = \"" + says + "\"\n";
+  };
+  const auto world = [&](const std::string& own) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\nnames = [\"redkin\", \"greykin\"]\n";
+        if (const std::size_t at = f.text.find("at = \"limgrave\"\n"); f.path == "personas/test_stake.toml") {
+          REQUIRE(at != std::string::npos);
+          f.text.replace(at, 16, "at = \"here\"\n");
+        }
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        f.text += "\n[[segment]]\nid = \"granges\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                  std::string("link = [\"lore.places.shadow.redkin\", \"lore.places.shadow_legacy.greykin\"]\n");
+        if (own.empty()) continue;
+        f.text += "\n[[segment]]\nid = \"bidden\"\nblock = \"self\"\nwhen = [\"true\"]\nspoiler = 0\ntext = \"" + own +
+                  "\"\n";
+      }
+      files.push_back({"knowledge/lore/places/shadow_legacy.toml",
+                       "schema = 1\n" + place("shadow_legacy.greykin",
+                                              "topics = [\"greykin grange\", \"the grange\", \"this grange\"]\n",
+                                              "A grange of grey stone."),
+                       ContentOrigin::Shipped});
+      files.push_back({"knowledge/lore/places/shadow.toml",
+                       "schema = 1\n" + place("shadow.redkin",
+                                              "topics = [\"redkin grange\", \"red walls\"]\n"
+                                              "near = [\"grange\", \"the grange\", \"this grange\"]\n",
+                                              "A grange of red stone."),
+                       ContentOrigin::Shipped});
+    });
+  };
+  const auto asked = [](const UnitsWorld& w, const std::string& line) {
+    Moment m;
+    m.region = "shadow";
+    m.player = {line};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = "shadow";
+      const std::size_t speaker = units_subject(w, "test_stake");
+      const std::string all = shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk));
+      std::string out;
+      for (const auto& [id, name] : {std::pair<std::string, std::string>{"lore.places.shadow_legacy.greykin", "grey"},
+                                     {"lore.places.shadow.redkin", "red"}}) {
+        const auto at = (" " + all + " ").find(" " + id + "=");
+        if (at != std::string::npos && std::stoi(all.substr(at + id.size() + 1)) >= 4) out += name;
+      }
+      return out;
+    });
+  };
+  const UnitsWorld w = world("You have asked this Tarnished to the Greykin Grange.");
+  for (const std::string line : {"How do I get to the grange?", "Who lives at the grange?", "What is this grange?",
+                           "Is there food at the grange?"}) {
+    CHECK_MESSAGE(asked(w, line) == "grey", line);
+    CHECK_MESSAGE(asked(world(""), line) == "red", line);  // without such a line: the one at hand
+  }
+  // The ground keeps its own by its name, in sight, and where it is no grange they both know of.
+  for (const std::string line : {"What is the Redkin Grange?", "Whose is the grange up there?",
+                                 "I saw a grange. Is it safe?"}) {
+    CHECK_MESSAGE(asked(w, line) == "red", line);
+  }
+  // A line that names both says nothing on which is meant, and one that names none is no help.
+  CHECK(asked(world("You left the Redkin Grange for the Greykin Grange."), "Who lives at the grange?") == "red");
+  CHECK(asked(world("You have asked this Tarnished to your grange."), "Who lives at the grange?") == "red");
+}
+
+TEST_CASE("B245: who rules a place told by its land alone isn't the lord of the land at hand") {
+  const auto world = [](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\nnames = [\"redkin\", \"greykin\"]\n" + words;
+        if (const std::size_t at = f.text.find("at = \"limgrave\"\n"); f.path == "personas/test_stake.toml") {
+          REQUIRE(at != std::string::npos);
+          f.text.replace(at, 16, "at = \"here\"\n");
+        }
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        f.text += "\n[[segment]]\nid = \"granges\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                  std::string("link = [\"lore.places.shadow.redkin\", \"lore.places.shadow_legacy.greykin\"]\n");
+      }
+      const auto place = [&files](const std::string& file, const std::string& id, const std::string& more) {
+        files.push_back({"knowledge/lore/places/" + file + ".toml",
+                         "schema = 1\n[[entry]]\nid = \"lore.places." + file + "." + id +
+                             "\"\naudience = [\"all\"]\nwhen = [\"true\"]\nspoiler = 0\nsrc = [\"lore-note:x\"]\n"
+                             "content = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\n" +
+                             more + "text = \"Told of it.\"\n",
+                         ContentOrigin::Shipped});
+      };
+      place("shadow_legacy", "greykin", "topics = [\"greykin grange\", \"grey walls\"]\n");
+      place("shadow", "redkin", "topics = [\"redkin grange\", \"red walls\"]\nnear = [\"who rules\", \"grange\"]\n");
+    });
+  };
+  const auto asked = [](const UnitsWorld& w, const std::string& line) {
+    Moment m;
+    m.region = "shadow";
+    m.player = {line};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = "shadow";
+      const std::size_t speaker = units_subject(w, "test_stake");
+      const std::string all = shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk));
+      std::string out;
+      if (all.find("lore.places.shadow_legacy.greykin=") != std::string::npos) out += "grey";
+      if (all.find("lore.places.shadow.redkin=") != std::string::npos) out += "red";
+      return out;
+    });
+  };
+  const std::string alias = "\n[[alias]]\nsays = [\"grange in the snow\"]\ntopic = \"greykin grange\"\n";
+  const UnitsWorld w = world("whole_names = [\"grange in the snow\"]\n" + alias);
+  CHECK(asked(w, "Who rules the grange in the snow?") == "grey");
+  CHECK(asked(w, "Who rules here?") == "red");
+  CHECK(asked(w, "Who rules the grange?") == "red");
+  CHECK(asked(world(alias), "Who rules the grange in the snow?") == "greyred");  // without the whole name
+}
+
+TEST_CASE("B246: a land told by its look is asked about, not the one at hand") {
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == kAliasesPath) {
+        f.text = "schema = 1\n[[land]]\nsays = [\"in the snow\"]\nregions = [\"shadow_legacy\"]\n"
+                 "[[land]]\nsays = [\"by the lake\"]\nregions = [\"shadow_legacy\"]\nhere = [\"shadow\"]\n";
+      }
+      if (const std::size_t at = f.text.find("at = \"limgrave\"\n"); f.path == "personas/test_stake.toml") {
+        REQUIRE(at != std::string::npos);
+        f.text.replace(at, 16, "at = \"here\"\n");
+      }
+      if (f.path != "knowledge/npcs/test_stake.toml") continue;
+      f.text += "\n[[segment]]\nid = \"granges\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                std::string("link = [\"lore.places.shadow.red\", \"lore.places.shadow_legacy.grey\"]\n");
+    }
+    const auto place = [&files](const std::string& file, const std::string& id) {
+      files.push_back({"knowledge/lore/places/" + file + ".toml",
+                       "schema = 1\n[[entry]]\nid = \"lore.places." + file + "." + id +
+                           "\"\naudience = [\"all\"]\nwhen = [\"true\"]\nspoiler = 0\nsrc = [\"lore-note:x\"]\n"
+                           "content = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\ntopics = [\"" + id +
+                           "stone walls\", \"" + id + " gables\"]\nnear = [\"grange\", \"who rules\"]\n"
+                           "text = \"Told of it.\"\n",
+                       ContentOrigin::Shipped});
+    };
+    place("shadow_legacy", "grey");
+    place("shadow", "red");
+  });
+  const auto asked = [&w](const std::string& line) {
+    Moment m;
+    m.region = "shadow";
+    m.player = {line};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = "shadow";
+      const std::size_t speaker = units_subject(w, "test_stake");
+      const std::string all = shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk));
+      std::string out;
+      if (all.find("lore.places.shadow_legacy.grey=") != std::string::npos) out += "grey";
+      if (all.find("lore.places.shadow.red=") != std::string::npos) out += "red";
+      return out;
+    });
+  };
+  for (const std::string line : {"What is the grange in the snow?", "Who rules that grange in the snow?",
+                                 "Is there a grange in the snow?", "Who lives at the old grange in the snow?"}) {
+    CHECK_MESSAGE(asked(line) == "grey", line);
+  }
+  // No land is told where none is asked about, where both can see it, or where this land looks so itself.
+  for (const std::string line : {"What is this grange?", "I spent a night in the snow. Where is the grange?",
+                                 "What is the grange up there in the snow?", "Who rules the grange by the lake?"}) {
+    CHECK_MESSAGE(asked(line) == "red", line);
   }
 }
 

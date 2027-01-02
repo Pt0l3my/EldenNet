@@ -1,0 +1,119 @@
+# V133: does the news stay in its place when it names the dead lord, or when its heading says that it is news?
+# docs/lore/reviews/V133 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v133/v133.toml --jobpack <folder>
+schema = 1
+name = "v133"
+
+[arm.name]
+overrides = "arms/name"
+
+[arm.head]
+overrides = "arms/head"
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "snow"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-hewg-snow.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "marsh"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-hewg-marsh.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "plateau"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-miriel-plateau.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "king"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-roderika-king.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "east"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-gowry-east.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "manor"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-rya-manor.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "queen"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-thops-queen.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-thops-mine.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "cliffs"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-corhyn-cliffs.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "died"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-corhyn-died.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-gowry-news.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10
+
+[[run]]
+pack = "v133-the-lords-by-name"
+code = "bye"
+kind = "test_question"
+scenario = "../scenarios/talk/v133-roderika-bye.toml"
+turns = [1]
+arms = ["positive", "name", "head"]
+repeat = 10

@@ -10,7 +10,7 @@ audience = ["home:volcano_manor", "home:gelmir", "heard"]
 subjects = ["boss:rykard", "w:manor_lord_fallen", "region:gelmir"]
 when    = ["true"]
 spoiler = 0
-topics  = ["volcano manor", "the manor", "the manor on the mountain", "the manor on the burning", "house on the mountain", "temple of eiglay", "guest hall", "inquisition chamber"]
+topics  = ["volcano manor", "the manor", "this manor", "that manor", "the manor on the mountain", "the manor on the burning", "house on the mountain", "temple of eiglay", "guest hall", "inquisition chamber"]
 near    = ["house", "castle"]
 see     = ["lore.places.gelmir.mountain", "lore.peoples.recusants.hunters_of_kin"]
 src     = ["lore-note:places.volcano_manor.house"]
@@ -24,7 +24,7 @@ text    = "Volcano Manor stands high on Mount Gelmir, a house long known for tak
   [[entry.part]]
   id      = "lord"
   audience = ["tie:lore.places.volcano_manor.house", "home:volcano_manor", "home:gelmir"]
-  topics  = ["lord of the manor", "rykard", "who rules the manor", "lord of the volcano"]
+  topics  = ["lord of the manor", "rykard", "who rules the manor", "who ruled the manor", "lord of the volcano"]
   near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge", "whose land"]
   lexicon = ["Rykard"]
     [[entry.part.version]]
@@ -63,7 +63,7 @@ text    = "Volcano Manor stands high on Mount Gelmir, a house long known for tak
   audience = ["home:altus~rumour", "home:leyndell~rumour", "kind:learned~rumour", "kind:noble~rumour"]
   when    = ["runes >= 1"]
   spoiler = 1
-  topics  = ["lord of the manor", "rykard", "who rules the manor", "lord of the volcano"]
+  topics  = ["lord of the manor", "rykard", "who rules the manor", "who ruled the manor", "lord of the volcano"]
   near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge", "whose land"]
   lexicon = ["Rykard"]
     [[entry.part.version]]

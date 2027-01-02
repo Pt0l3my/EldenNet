@@ -1,0 +1,16 @@
+# The lake once the necklace is back with its owner and she has asked the Tarnished to her mistress's house (B243 on
+# docs/lore). Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "b243_lake"
+journey = 1
+region = "liurnia"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia"]
+
+[flags]
+"rya.invited" = true
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
