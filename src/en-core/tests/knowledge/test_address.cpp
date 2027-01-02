@@ -157,29 +157,31 @@ TEST_CASE("without_address leaves out what is only said to somebody, and nothing
     for (const std::string& w : lint_words(s)) out += w + " ";
     return out;
   };
-  for (const Line l :
-       {Line{"Kal\xC3\xA9, sell", "sell"}, Line{"kale sell", "sell"}, Line{"hey kale, sell", "sell"},
-        Line{"my friend what do you sell", "what do you sell"}, Line{"hey friend can you help", "can you help"},
-        Line{"Let's trade kale", "let's trade"}, Line{"How much is it kale?", "how much is it"},
-        Line{"kale is there a smith here", "is there a smith here"}, Line{"Good evening, Kal\xC3\xA9.", "good evening"},
-        Line{"Who rules here, do you know?", "who rules here"}, Line{"What do you sell friend", "what do you sell"},
-        Line{"Hello there. Who are you?", "who are you"}, Line{"show me your wares, would you?", "show me your wares"},
-        Line{"Good to see you again. Who rules here?", "who rules here"},
-        Line{"Nice to meet you, Kal\xC3\xA9. Who rules here?", "who rules here"},
-        Line{"Tell me, who rules here, please?", "who rules here"}, Line{"So, who rules here?", "who rules here"},
-        // and what stays
-        Line{"Is he a friend?", "is he a friend"}, Line{"Who killed my friend?", "who killed my friend"},
-        Line{"That night, who came by?", "that night who came by"},
-        Line{"Good to see you again.", "good to see you again"}, Line{"Tell me.", "tell me"},
-        Line{"No, he died", "no he died"}, Line{"Hello there", "hello there"},
-        Line{"I lost an old friend", "i lost an old friend"}, Line{"Kal\xC3\xA9", "kal\xC3\xA9"},
-        Line{"Friend?", "friend"}, Line{"", ""}, Line{"...", ""}, Line{"Is it Kal\xC3\xA9?", "is it kal\xC3\xA9"},
-        Line{"Are you Kal\xC3\xA9?", "are you kal\xC3\xA9"}, Line{"Kal\xC3\xA9 is dead", "kal\xC3\xA9 is dead"},
-        Line{"Kal\xC3\xA9's goods are old", "kal\xC3\xA9's goods are old"},
-        Line{"my friend died here", "my friend died here"}, Line{"friend of mine, a knight", "friend of mine a knight"},
-        Line{"Do you know who rules here?", "do you know who rules here"},
-        Line{"Well water is clean", "well water is clean"}, Line{"Are you a merchant?", "are you a merchant"},
-        Line{"Boc, sell", "boc sell"}}) {
+  for (const Line l : {Line{"Kal\xC3\xA9, sell", "sell"}, Line{"kale sell", "sell"}, Line{"hey kale, sell", "sell"},
+                       Line{"my friend what do you sell", "what do you sell"}, Line{"hey friend can you help", "can you help"},
+                       Line{"Let's trade kale", "let's trade"}, Line{"How much is it kale?", "how much is it"},
+                       Line{"kale is there a smith here", "is there a smith here"},
+                       Line{"Good evening, Kal\xC3\xA9.", "good evening"}, Line{"Who rules here, do you know?", "who rules here"},
+                       Line{"What do you sell friend", "what do you sell"}, Line{"Hello there. Who are you?", "who are you"},
+                       Line{"show me your wares, would you?", "show me your wares"},
+                       Line{"Good to see you again. Who rules here?", "who rules here"},
+                       Line{"Nice to meet you, Kal\xC3\xA9. Who rules here?", "who rules here"},
+                       Line{"Tell me, who rules here, please?", "who rules here"}, Line{"So, who rules here?", "who rules here"},
+                       // and what stays
+                       Line{"Is he a friend?", "is he a friend"}, Line{"Who killed my friend?", "who killed my friend"},
+                       Line{"That night, who came by?", "that night who came by"},
+                       Line{"Good to see you again.", "good to see you again"}, Line{"Tell me.", "tell me"}, Line{"No, he died", "no he died"},
+                       Line{"Hello there", "hello there"}, Line{"I lost an old friend", "i lost an old friend"},
+                       Line{"Kal\xC3\xA9", "kal\xC3\xA9"}, Line{"Friend?", "friend"}, Line{"", ""}, Line{"...", ""},
+                       Line{"Is it Kal\xC3\xA9?", "is it kal\xC3\xA9"}, Line{"Are you Kal\xC3\xA9?", "are you kal\xC3\xA9"},
+                       Line{"Kal\xC3\xA9 is dead", "kal\xC3\xA9 is dead"},
+                       Line{"Kale doesn't know me any more.", "kale doesn't know me any more."},
+                       Line{"Kal\xC3\xA9's goods are old", "kal\xC3\xA9's goods are old"},
+                       Line{"my friend died here", "my friend died here"},
+                       Line{"friend of mine, a knight", "friend of mine a knight"},
+                       Line{"Do you know who rules here?", "do you know who rules here"},
+                       Line{"Well water is clean", "well water is clean"}, Line{"Are you a merchant?", "are you a merchant"},
+                       Line{"Boc, sell", "boc sell"}}) {
     CHECK_MESSAGE(words(a.w.knowledge.said_to(kale, l.said)) == words(l.left), std::string(l.said));
   }
   CHECK(words(a.w.knowledge.said_to(boc, "Boc, sell")) == "sell ");

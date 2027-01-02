@@ -1338,8 +1338,9 @@ TEST_CASE("B142: somebody described by their looks and not named") {
   CHECK(folk_asked(w, {"Who was that wimpled man with a quern?"}) == "wat");
   CHECK(folk_asked(w, {"Who was that man with querns and gnomons?"}) == "wat");
   CHECK(folk_asked(w, {"Who was that wimpled man at the sluice?"}) == "wat");
-  // One look alone is not enough, nor the same one twice, and only a question asks.
-  CHECK(folk_asked(w, {"Who was that wimpled man?"}).empty());
+  // One look alone is not enough, nor the same one twice, and only a question asks. (Where it asks for a person by it,
+  // one may do: B251.)
+  CHECK(folk_asked(w, {"Did you see anything wimpled?"}).empty());
   CHECK(folk_asked(w, {"Who was so wimpled, with a wimple?"}).empty());
   CHECK(folk_asked(w, {"I met a wimpled man with a quern."}).empty());
   // A look is no search word, and the prompt never holds one.
@@ -1401,7 +1402,9 @@ TEST_CASE("B142: of two who fit the same words, the one of the land at hand") {
   CHECK(folk_asked(many(5), {"Who was that wimpled man with a gnomon and a quern?"}) == "onea oneb onec");
   // Whoever fits more of the words goes first, wherever they are.
   const UnitsWorld more = folk_world(fit("ann", "shadow", kLooks) + fit("bet", "shadow_legacy", "looks = [\"wimpled\", \"quern\"]\n"));
-  CHECK(folk_asked(more, {"Who was that wimpled man with a quern and a gnomon?"}, "shadow_legacy") == "ann bet");
+  CHECK(folk_asked(more, {"Was it a wimpled man with a quern and a gnomon?"}, "shadow_legacy") == "ann bet");
+  // Asked for a person, one who fits far less isn't told of beside the one who fits (B251).
+  CHECK(folk_asked(more, {"Who was that wimpled man with a quern and a gnomon?"}, "shadow_legacy") == "ann");
 }
 
 TEST_CASE("B142: in a turn full of what the talk named, three looks take the last place") {
@@ -1413,10 +1416,11 @@ TEST_CASE("B142: in a turn full of what the talk named, three looks take the las
   // Every place of the turn is taken, all but the speaker's own by what the line names.
   const std::string all = folk_asked(w, {"Is there zinc?"});
   REQUIRE(all.starts_with("pit_a pit_b pit_c pit_d pit_e pit_f pit_g pit_h"));
-  // Two looks: none of them gives way. Three: only the last does.
-  CHECK(folk_asked(w, {"Who was that wimpled man with a quern, near the zinc?"}) == all);
-  const std::string sure = folk_asked(w, {"Who was that wimpled man with a gnomon and a quern, near the zinc?"});
-  CHECK(sure == all.substr(0, all.rfind(' ')) + " wat");
+  // Two looks: none of them gives way. Three: only the last does; and so it does for the person asked for (B251).
+  CHECK(folk_asked(w, {"Was it a wimpled man with a quern, near the zinc?"}) == all);
+  const std::string last_gone = all.substr(0, all.rfind(' ')) + " wat";
+  CHECK(folk_asked(w, {"Was it a wimpled man with a gnomon and a quern, near the zinc?"}) == last_gone);
+  CHECK(folk_asked(w, {"Who was that wimpled man with a quern, near the zinc?"}) == last_gone);
 }
 
 TEST_CASE("B142: where the speaker's standing lines take the whole turn, looks bring nobody") {
@@ -1462,6 +1466,48 @@ TEST_CASE("B142: the shipped library knows its people by their looks") {
   // Small talk finds nobody by them.
   CHECK(asked("Is it always this quiet?").find("lore.figures.") == std::string::npos);
   CHECK(asked("How do you pass the time?").find("lore.figures.") == std::string::npos);
+}
+
+TEST_CASE("B251: a question that asks for a person finds them by a mark that is theirs alone") {
+  const std::string wat = folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice. He sleeps by day.");
+  const std::string nan = folk_entry("figures.test_folk.nan", "nan", "looks = [\"wimpled\", \"trefoil\"]\n",
+                                     "Nan keeps a weir. She is seldom seen.");
+  const std::string hod = folk_entry("things.test_quarry.hod", "hod", "looks = [\"gnomon\", \"quern\"]\n",
+                                     "A hod lies there.");
+  const UnitsWorld w = folk_world(wat + nan, hod);
+  CHECK(folk_asked(w, {"Who is the man with the quern?"}) == "wat");  // whatever a thing looks like
+  CHECK(folk_asked(w, {"Who's that one with the quern?"}) == "wat");
+  CHECK(folk_asked(w, {"I met somebody with a trefoil. Who is she?"}) == "nan");
+  // A man is no woman, and who is neither called so in their lines may be either.
+  CHECK(folk_asked(w, {"Who is the woman with the quern?"}).empty());
+  CHECK(folk_asked(w, {"Who is that girl, the wimpled one with the trefoil?"}) == "nan");
+  const UnitsWorld open = folk_world(folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice."));
+  CHECK(folk_asked(open, {"Who is the woman with the quern?"}) == "wat");
+  // What two of them have tells nobody, nor does one word of a line that is no mark of theirs.
+  CHECK(folk_asked(w, {"Who is the wimpled one?"}).empty());
+  CHECK(folk_asked(w, {"Who is the man at the sluice?"}).empty());
+  CHECK(folk_asked(w, {"Who is the wimpled man at the sluice?"}) == "wat");
+  // Asked for nobody, all stays as it was; so it does where many are asked for. Whoever the line names is the one,
+  // unless it asks for a man and names a woman.
+  CHECK(folk_asked(w, {"Did you ever own a quern?"}).empty());
+  CHECK(folk_asked(w, {"Who are the men with the quern?"}).empty());
+  CHECK(folk_asked(w, {"Who is the one with the quern, is it Nan?"}) == "nan");
+  CHECK(folk_asked(w, {"Who is the man with the quern, is he Nan's son?"}) == "nan wat");
+  // A look says what somebody is where their lines speak of others.
+  const UnitsWorld told = folk_world(folk_entry("figures.test_folk.wat", "wat", "looks = [\"quern\", \"man\"]\n",
+                                                "Wat keeps a sluice for a lady. She pays him."));
+  CHECK(folk_asked(told, {"Who is the woman with the quern?"}).empty());
+  CHECK(folk_asked(told, {"Who is the man with the quern?"}) == "wat");
+  // Whom the speaker has never heard of may be the one meant: then nobody is told of who fits far less.
+  const auto ann = [](const std::string& when) {
+    return folk_entry("figures.test_folk.ann", "ann", "looks = [\"gnomon\", \"zinc\", \"trefoil\"]\n" + when,
+                      "Ann keeps a mill.");
+  };
+  const std::string who = "Who is she, the wimpled one with the trefoil, the gnomon and the zinc?";
+  CHECK(folk_asked(folk_world(nan + ann("")), {who}) == "ann");
+  const UnitsWorld unheard = folk_world(nan + ann("when = [\"runes >= 2\"]\n"));
+  CHECK(folk_asked(unheard, {who}).empty());
+  CHECK(folk_asked(unheard, {"Who is she, the wimpled one with the trefoil?"}) == "nan");
 }
 
 TEST_CASE("B142: `looks` are single words, and go with a text") {
@@ -2336,6 +2382,50 @@ TEST_CASE("B245: who rules a place told by its land alone isn't the lord of the 
   CHECK(asked(w, "Who rules here?") == "red");
   CHECK(asked(w, "Who rules the grange?") == "red");
   CHECK(asked(world(alias), "Who rules the grange in the snow?") == "greyred");  // without the whole name
+}
+
+TEST_CASE("B254: two words near each other tell of a topic, in any order") {
+  // `[[both]]` in words.toml: one of `says` and one of `with`, and none of `unless`.
+  const auto world = [](const std::string& more) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        f.text += "\n[[segment]]\nid = \"tin_lore\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                  std::string("link = [\"lore.things.test_quarry.tin\"]\n");
+      }
+      files.push_back({"knowledge/lore/things/test_quarry.toml",
+                       "schema = 1\n[[entry]]\nid = \"lore.things.test_quarry.tin\"\naudience = [\"all\"]\n"
+                       "when = [\"true\"]\nspoiler = 0\nsrc = [\"lore-note:x\"]\ncontent = \"base\"\n"
+                       "drafted = \"assisted\"\nreview = \"test\"\ntopics = [\"worth of tin\", \"tin wares\"]\n"
+                       "text = \"Told of it.\"\n",
+                       ContentOrigin::Shipped});
+      std::erase_if(files, [](const ContentFile& f) { return f.path == kWordsPath; });
+      files.push_back({std::string(kWordsPath), "schema = 1\n" + more, ContentOrigin::Shipped});
+    });
+  };
+  const auto found = [](const UnitsWorld& w, const std::string& line, const std::string& reply) {
+    Moment m;
+    m.player = {line};
+    m.reply = reply;
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      const std::size_t speaker = units_subject(w, "test_stake");
+      const std::string all = shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk));
+      return all.find("lore.things.test_quarry.tin=") != std::string::npos;
+    });
+  };
+  const UnitsWorld w = world("[[both]]\nsays = [\"tin\", \"pewter mug\"]\nwith = [\"prized\", \"cost dear\"]\n"
+                             "unless = [\"tin whistle\"]\ntopic = \"worth of tin\"\n");
+  CHECK(found(w, "Why is tin prized?", ""));
+  CHECK(found(w, "What is so prized about all your tin?", ""));
+  CHECK(found(w, "Do pewter mugs cost dear?", ""));
+  // One of the two alone says nothing, nor do two that stand far apart.
+  CHECK_FALSE(found(w, "Why is it prized?", ""));
+  CHECK_FALSE(found(w, "I lost a tin.", ""));
+  CHECK_FALSE(found(w, "I lost a tin when I rode over the old bridge. Is a goat prized here?", ""));
+  CHECK_FALSE(found(w, "Is a tin whistle prized?", ""));
+  // What the speaker said themselves is not read so.
+  CHECK_FALSE(found(w, "Hm.", "Tin is prized."));
+  CHECK_FALSE(found(world(""), "Why is tin prized?", ""));
 }
 
 TEST_CASE("B246: a land told by its look is asked about, not the one at hand") {

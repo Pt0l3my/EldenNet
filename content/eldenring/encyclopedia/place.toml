@@ -509,7 +509,7 @@ title = "The Three Sisters"
 themes = ["sorcery", "stars"]
 regions = ["liurnia"]
 entries = ["lore.places.liurnia.three_sisters"]
-see = ["person.seluvis", "place.caria_manor", "thing.lone_rises", "beast.adula"]
+see = ["person.seluvis", "place.caria_manor", "thing.lone_rises", "beast.adula", "beast.manor_shade"]
 opens = "start"
 
 [[record]]

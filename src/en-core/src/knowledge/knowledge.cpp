@@ -137,8 +137,15 @@ constexpr std::array<Field, 20> kAliases = {required(integer("schema", 1, 1)), l
                                           integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec),
                                           tables("land", 0, 16, &kToldLandSpec)};
 constexpr Spec kAliasesSpec{kAliases};
-constexpr std::array<Field, 3> kWords = {required(integer("schema", 1, 1)), list("everyday", 0, 255, 0, 120),
-                                        list("as_typed", 0, 255, 0, 120)};
+// knowledge/words.toml: words by themselves. `everyday` ones are nobody's name, `as_typed` are never read as another.
+// `[[both]]` is a topic that two words tell of together (B254), one of `says` and one of `with` near each other in any
+// order ("is gold sacred", "why does everybody here worship gold"), and none of `unless` in the line ("the Golden
+// Order").
+constexpr std::array<Field, 4> kBoth = {required(list("says", 1, 24, 0, 32)), required(list("with", 1, 32, 0, 32)),
+                                        list("unless", 0, 32, 0, 32), required(text("topic", 0, 32))};
+constexpr Spec kBothSpec{kBoth};
+constexpr std::array<Field, 4> kWords = {required(integer("schema", 1, 1)), list("everyday", 0, 255, 0, 120),
+                                        list("as_typed", 0, 255, 0, 120), tables("both", 0, 64, &kBothSpec)};
 constexpr Spec kWordsSpec{kWords};
 
 // lexicon/public.toml (MEM §7.2): the proper nouns any authored text may use, word by word.
@@ -1181,6 +1188,25 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         for (const std::string& some : strings_at(*t, "everyday")) k.held_.add_text(some);
         for (const std::string& some : strings_at(*t, "as_typed")) {
           for (const std::string& w : topic_words(some)) k.slips_.add_as_typed(w);
+        }
+        if (const auto* as = (*t)["both"].as_array()) {
+          for (std::size_t i = 0; i < as->size(); ++i) {
+            const toml::table& at = *as->get(i)->as_table();
+            BothWords both{{}, {}, {}, topic_words(at["topic"].value_or(std::string()))};
+            bool worded = !both.topic.empty();
+            for (auto [key, into] : {std::pair{"says", &both.says}, std::pair{"with", &both.with},
+                                     std::pair{"unless", &both.unless}}) {
+              for (const std::string& phrase : strings_at(at, key)) {
+                into->push_back(topic_words(phrase));
+                worded = worded && !into->back().empty();
+              }
+            }
+            if (worded) {
+              k.both_.push_back(std::move(both));
+            } else {
+              errors.add(f->path, line_of(*as->get(i)), at_index("both", i) + ": each of its phrases holds a word");
+            }
+          }
         }
       }
     }

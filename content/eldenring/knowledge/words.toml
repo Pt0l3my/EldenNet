@@ -274,3 +274,161 @@ as_typed = [
   "wiles wiling wined wist woks wold wonted woofs woos worming woud wrath wring wrings wrinkles writers writs wroth",
   "wrung",
 ]
+
+# B254: what a newcomer asks in a hundred ways, each row two words near each other in any order ("is gold sacred", "why
+# does everybody here worship gold"); `unless`: what means something else.
+[[both]]
+says   = ["everyone", "everybody", "everything", "people", "folk", "strangers", "someone", "somebody", "madman",
+          "they all", "they just", "they keep", "why do they", "why are they", "nobody", "always", "every person",
+          "every single person", "they only", "entire land", "whole land", "whole lot", "these people",
+          "all of them"]
+with   = ["kill me", "killing me", "attack me", "attacks me", "attacked me", "attacking me", "murder me",
+          "murdering me", "stab me", "stabbed me", "hate me", "hates me", "hostile", "violent", "after me",
+          "after my head", "my throat", "me dead", "at me with", "come at me", "swing at me", "attack strangers",
+          "attack everyone", "attack on sight", "getting attacked", "charge at me", "cut me down", "my blood",
+          "draws a weapon", "draw a weapon", "only swing", "friendly"]
+unless = ["mad at me"]
+topic  = "people attack me"
+
+[[both]]
+says   = ["everyone", "everybody", "people", "folk", "they", "all", "anyone", "anybody", "nobody", "no one",
+          "somebody", "someone"]
+with   = ["mad", "crazy", "insane", "sane", "nuts", "lost their mind", "lost their minds", "right in the head",
+          "out of their mind", "out of their minds", "right mind", "right minds", "lost it", "senseless", "mindless",
+          "kept their mind", "any sense", "think straight"]
+unless = ["mad at", "mad with me", "crazy about", "drive me mad", "drive me crazy", "driving me crazy",
+          "driving me mad"]
+topic  = "lost their wits"
+
+[[both]]
+says   = ["peace", "peaceful", "peacetime", "happy", "happier", "better days", "better times", "good days",
+          "good times", "good old days", "old days", "this bad", "like this", "this grim", "this bleak",
+          "things good", "things were good", "fell apart", "without war"]
+with   = ["ever", "once", "was there", "were there", "used to", "was life", "were things", "remember", "back then",
+          "always", "before", "been like", "what were", "were people", "were folk", "use to", "last time", "a time",
+          "time when"]
+unless = ["you ever", "were you", "are you", "you happy", "make peace", "made peace", "at peace", "peace of mind",
+          "me in peace", "rest in peace", "you always"]
+topic  = "before the war"
+
+[[both]]
+says   = ["giant", "giants"]
+with   = ["alive", "left", "dead", "die", "died", "still", "living", "live", "remain", "remaining", "survive",
+          "survived", "last", "extinct", "exist", "any more", "anymore", "around"]
+unless = ["giant crab", "giant hand", "giant hands", "giant lobster", "giant ant", "giant dog", "giant bird",
+          "giant bear", "giant bat", "giant octopus", "giant snake", "giant worm", "giant skeleton", "giant golem",
+          "giant statue", "giant tree", "giant jar", "giant rat", "giant spider", "giant crow", "giant sword"]
+topic  = "giant still alive"
+
+[[both]]
+says   = ["gold", "golden"]
+with   = ["holy", "sacred", "worship", "special", "important", "great about", "love", "obsessed", "obsession",
+          "mean to", "matter", "divine", "pray", "big deal", "care about", "deal with", "blessed", "bless",
+          "pray to", "better than", "stand for", "meaning", "everything", "everywhere"]
+unless = ["golden order", "golden seed", "golden seeds", "golden rune", "golden runes", "golden lineage",
+          "golden needle", "gold needle", "golden tree", "golden knight", "golden armour", "golden armor",
+          "gold coin", "gold coins", "golden light", "golden vow"]
+topic  = "gold holy"
+
+[[both]]
+says   = ["ring"]
+with   = ["mend", "mended", "mending", "fix", "fixed", "fixing", "repair", "repaired", "repairing", "whole",
+          "restore", "restored", "restoring", "back together", "put together", "heal", "healed", "remake", "reforge",
+          "reforged", "made new", "unbroken", "undo", "undone", "for good", "forever", "joined", "as it was",
+          "any hope", "set right", "ring right"]
+unless = ["my ring", "this ring", "that ring", "finger ring", "ring finger", "ring i found", "ring i have"]
+topic  = "mend the ring"
+
+[[both]]
+says   = ["everyone", "everybody", "people", "folk", "villagers", "townsfolk", "anybody", "anyone", "inhabitants",
+          "nobody", "no one", "living soul", "normal person", "no people"]
+with   = ["gone", "disappear", "disappeared", "vanish", "vanished", "moved away", "fled", "where did all",
+          "where have all", "where are all", "where is all", "left around here", "still live", "still lives",
+          "still living", "lives here", "live here", "live in these", "around anymore", "where are they",
+          "became of"]
+unless = ["you live", "you lived", "miss me", "without me", "better off", "this world", "go home to"]
+topic  = "so few people"
+
+[[both]]
+says   = ["house", "houses", "village", "villages", "town", "towns", "homes", "streets", "place", "cottages",
+          "hamlet", "farms", "farm", "land"]
+with   = ["empty", "deserted", "abandoned", "forsaken", "nobody lives", "no one lives", "nobody in", "no one in",
+          "left behind", "so quiet", "so silent", "ghost town", "living soul", "no people", "nobody left",
+          "no one left"]
+unless = ["go home to", "miss me"]
+topic  = "so few people"
+
+[[both]]
+says   = ["child", "children", "kid", "kids", "baby", "babies", "little ones", "youngsters", "youngster",
+          "young ones", "boys or girls", "boys and girls", "girls or boys", "girls and boys"]
+with   = ["see", "seen", "saw", "where", "any", "no", "born", "still", "anyone", "anybody", "playing", "around",
+          "have", "without", "not a single", "happened to", "happen to", "ever"]
+unless = ["you a child", "your child", "your children", "as a child", "when you were", "my child", "were you",
+          "his child", "her child", "their child", "child of", "children of", "a child of", "marika", "rennala",
+          "radagon", "godfrey", "queen", "queen's", "demigod", "demigods", "i was a child", "have you"]
+topic  = "children around"
+
+[[both]]
+says   = ["danger", "dangers", "dangerous", "beware", "careful", "watch out", "look out", "safe road", "threat",
+          "threats", "avoid", "unsafe", "steer clear", "wary", "nasty", "monsters", "worst thing", "prowling",
+          "stay away", "worried about", "roads safe", "road safe", "attacks travellers"]
+with   = ["road", "roads", "around here", "here", "out there", "in this land", "these lands", "this land", "ahead",
+          "near here", "should i", "most", "any", "places", "area", "parts", "travel", "travelling", "traveling",
+          "watch out for", "look out for", "nearby", "which places", "run into", "what else", "these parts",
+          "tomorrow", "to travel", "between here"]
+unless = ["is he", "is she", "who is the", "of your", "quarry"]
+topic  = "fear on the road"
+
+[[both]]
+says   = ["leave", "leaving", "get out", "get away", "escape", "way out", "sail", "sails", "sailing", "ship",
+          "ships", "boat", "boats", "go home", "return home", "get home", "go back", "go away", "stuck here",
+          "sail off", "harbour", "cross the water"]
+with   = ["land", "lands", "this place", "island", "home", "sea", "across", "ever", "anyone", "anybody",
+          "out of here", "harbour", "harbor", "port", "ports", "away", "for good", "leave here", "way out of",
+          "from here", "where i came from", "forever", "nearest", "this country", "is there a way", "keeping us"]
+unless = ["leave you", "leave me", "castle", "cave", "tunnel", "catacombs", "dungeon", "village", "house", "room",
+          "hold", "academy", "manor", "you leave", "before i leave", "leave it", "leave this to", "leave them",
+          "you ever", "would you rather", "church"]
+topic  = "a way home"
+
+[[both]]
+says   = ["i die", "i died", "i get killed", "i got killed", "i am killed", "i was killed", "i am dead",
+          "i was dead", "my death", "keep dying", "kept dying", "kill me", "killed me", "kills me", "we die",
+          "you die", "i fall", "tarnished die", "i fell in", "been killed", "stay dead", "brought back"]
+with   = ["happens", "happen", "happened", "come back", "came back", "coming back", "comes back", "wake up",
+          "woke up", "waking up", "again", "alive", "return", "returned", "revive", "revived", "for good",
+          "stay dead", "get up", "stand up", "every time", "each time", "the end", "how often", "a limit", "wont i",
+          "dont i", "still here", "explain that"]
+unless = ["the dead", "he die", "she die", "how did"]
+topic  = "after death"
+
+[[both]]
+says   = ["stronger", "strength", "strong", "more powerful", "tougher", "better fighter", "level up", "power",
+          "powerful", "toughen up", "train", "training", "mighty", "i am too weak", "im too weak", "am weak",
+          "im weak"]
+with   = ["i get", "get", "become", "becoming", "grow", "gain", "how do i", "how can i", "make me", "can i",
+          "need to be", "quickest", "fastest", "too weak", "i am weak", "so weak", "improve", "make myself",
+          "what can i do", "do about it", "become so"]
+unless = ["are you", "how strong", "is he", "is she", "strong is", "you get", "rune's", "great rune"]
+topic  = "grow stronger"
+
+[[both]]
+says   = ["wound", "wounds", "wounded", "hurt", "injured", "injury", "injuries", "bleeding", "sick", "ill",
+          "sickness", "illness", "disease", "fever", "broken arm", "broken leg", "the sick", "cut", "cuts", "bitten",
+          "poisoned", "ive been poisoned"]
+with   = ["healer", "heal", "healed", "heals", "treat", "treated", "tend", "tended", "help me", "fix me", "patch me",
+          "patch up", "doctor", "medic", "medicine", "physician", "bandage", "bandages", "herbs", "cure", "cured",
+          "looked at", "see to", "take care", "get better", "what do i do", "remedy", "for help", "who should i see"]
+unless = ["rot", "sick of", "blight", "frenzy", "madness", "my own arm", "my own arms", "cut deeper", "cut myself",
+          "cutting myself"]
+topic  = "heals the sick"
+
+[[both]]
+says   = ["sleep", "rest", "nap", "lie down", "bed", "beds", "the night", "make camp", "set up camp", "lodging",
+          "shelter", "some sleep", "tired", "exhausted", "crash", "should i stay", "can i stay", "could i stay",
+          "inn"]
+with   = ["where", "safe", "safely", "place", "somewhere", "anywhere", "tonight", "spend", "stay", "roof", "can i",
+          "around here", "lay my head", "need", "until morning", "getting dark"]
+unless = ["rest of", "the rest", "you sleep", "you rest", "at rest", "rest in peace", "put to sleep", "sleeping",
+          "this rest", "all night", "every night", "at night"]
+topic  = "place to sleep"
