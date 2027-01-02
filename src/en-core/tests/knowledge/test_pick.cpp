@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <string>
+#include <toml.hpp>
 #include <vector>
 
 #include "units_rig.hpp"
