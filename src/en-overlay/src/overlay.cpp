@@ -695,7 +695,13 @@ GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& 
 GraceUiStatus Overlay::tap_list(std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer,
                                 bool on_goods) noexcept {
   answer = GraceUiTapAnswer{};
-  return taps_ && !lost_ ? api_.tap_list(me_, action, key, answer, on_goods) : GraceUiStatus{GRACEUI_NOT_YET};
+  if (!taps_ || lost_) return GRACEUI_NOT_YET;
+  if (!on_goods) return api_.tap_list(me_, action, key, answer);
+#ifdef GRACEUI_TAP_ON_GOODS
+  return api_.tap_goods(me_, action, key, answer);
+#else
+  return GRACEUI_NOT_YET;  // (a header before 0.2.206 has no word for it)
+#endif
 }
 
 GraceUiStatus Overlay::hold_back_player(GraceUiTapAnswer& answer) noexcept {

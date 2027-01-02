@@ -1157,6 +1157,41 @@ TEST_CASE("overlay: a tap in the game's own list only in a build that answers it
   }
 }
 
+TEST_CASE("overlay: a tap on the game's page of goods only in a build that buys, and never as a list's") {
+  for (const bool buys : {false, true}) {
+    for (const bool offered : {false, true}) {
+      CAPTURE(buys);
+      CAPTURE(offered);
+      fake::Grace g;
+      g.caps.emplace_back("list-taps");
+      if (offered) g.caps.emplace_back("tap-goods");
+      Options o = options(false, false);
+      o.surfaces = true;
+      o.does.answers = true;
+      o.does.buys = buys;
+      Report r;
+      const auto ov = connect(g, o, r);
+      REQUIRE(ov != nullptr);
+      CHECK((g.mod_caps.find("tap-goods") != std::string::npos) == buys);
+      GraceUiTapAnswer a{};
+      const GraceUiStatus st = ov->tap_list(GRACEUI_TAP_DOWN, 0x28, a, true);
+#ifdef GRACEUI_TAP_ON_GOODS
+      if (offered) {
+        REQUIRE(st == GRACEUI_OK);
+        CHECK(a.answer == (buys ? std::uint32_t{GRACEUI_TAP_TAKEN} : std::uint32_t{GRACEUI_TAP_NOT_ALLOWED}));
+        CHECK(g.goods_taps == 1);
+        CHECK(ov->tap_list(GRACEUI_TAP_BACK, 0x51, a, true) == GRACEUI_OK);
+        CHECK(ov->tap_list(GRACEUI_TAP_BACK, 0x51, a) == GRACEUI_REFUSED);  // a list has no key for back
+        CHECK(g.goods_taps == 2);
+        continue;
+      }
+#endif
+      CHECK(st == GRACEUI_NOT_YET);  // from a header or a GraceUI without them nothing is asked, and no list's tap in its place
+      CHECK(g.taps.empty());
+    }
+  }
+}
+
 TEST_CASE("overlay: pictures only where GraceUI offers them; a capture's end in the step, its ticket and its size") {
   fake::Grace none;  // a GraceUI without the cap (0.2.135 and older)
   Report r;

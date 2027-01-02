@@ -1042,12 +1042,21 @@ GraceUiStatus tap_list(GraceUiConsumer me, const GraceUiListTap* tap, GraceUiTap
   Grace& g = *g_fake;
   if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
   if (tap == nullptr || answer == nullptr || tap->size < sizeof(GraceUiListTap) || answer->size < sizeof(GraceUiTapAnswer) ||
-      tap->action < GRACEUI_TAP_UP || tap->action > GRACEUI_TAP_CHOOSE || tap->key == 0 || tap->key > 0xFE ||
-      tap->reserved != 0) {
+      tap->action < GRACEUI_TAP_UP || tap->key == 0 || tap->key > 0xFE) {
     return GRACEUI_REFUSED;
   }
+#ifdef GRACEUI_TAP_ON_GOODS
+  const bool goods = tap->where == GRACEUI_TAP_ON_GOODS;
+  if (tap->where > GRACEUI_TAP_ON_GOODS || tap->action > (goods ? GRACEUI_TAP_NEXT_KIND : GRACEUI_TAP_CHOOSE)) {
+    return GRACEUI_REFUSED;
+  }
+#else
+  const bool goods = false;
+  if (tap->reserved != 0 || tap->action > GRACEUI_TAP_CHOOSE) return GRACEUI_REFUSED;
+#endif
   g.taps.emplace_back(tap->action, tap->key);
-  answer->answer = (" " + g.mod_caps + " ").find(" list-taps ") == std::string::npos
+  if (goods) ++g.goods_taps;
+  answer->answer = (" " + g.mod_caps + " ").find(goods ? " tap-goods " : " list-taps ") == std::string::npos
                        ? std::uint32_t{GRACEUI_TAP_NOT_ALLOWED} : g.tap_answer;
   answer->ticket = answer->answer == GRACEUI_TAP_TAKEN ? g.next_ticket++ : 0;
   return GRACEUI_OK;

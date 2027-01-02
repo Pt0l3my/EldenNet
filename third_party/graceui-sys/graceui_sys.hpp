@@ -157,9 +157,8 @@ class Api {
   }
   // ABI 1.29 (D530): one tap of one key (a Windows virtual key) for the game's own list, answered at once in `answer`,
   // and the player's input held back for the choice. GRACEUI_NOT_YET before it.
-  // `on_goods`: on the game's page of goods (ABI 1.33, D556), which a header before it can't say: GRACEUI_NOT_YET then.
-  GraceUiStatus tap_list(GraceUiConsumer consumer, std::uint32_t action, std::uint32_t key, GraceUiTapAnswer& answer,
-                         bool on_goods = false) const noexcept {
+  GraceUiStatus tap_list(GraceUiConsumer consumer, std::uint32_t action, std::uint32_t key,
+                         GraceUiTapAnswer& answer) const noexcept {
     answer = GraceUiTapAnswer{};
     answer.size = sizeof answer;
     if (!GRACEUI_API1_COVERS(table_, tap_list) || !has_cap(GRACEUI_CAP_LIST_TAPS)) {
@@ -169,16 +168,6 @@ class Api {
     tap.size = sizeof tap;
     tap.action = action;
     tap.key = key;
-    if (on_goods) {
-#ifdef GRACEUI_TAP_ON_GOODS
-      if (!has_cap(GRACEUI_CAP_TAP_GOODS)) {
-        return GRACEUI_NOT_YET;
-      }
-      tap.where = GRACEUI_TAP_ON_GOODS;
-#else
-      return GRACEUI_NOT_YET;
-#endif
-    }
     return table_->tap_list(consumer, &tap, &answer);
   }
   GraceUiStatus hold_back_player(GraceUiConsumer consumer, GraceUiTapAnswer& answer) const noexcept {
