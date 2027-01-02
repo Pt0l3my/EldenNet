@@ -71,4 +71,8 @@ the one castle lord near by, the unseen king of the capital, the soldiers on ano
 somebody teaches, or a fort of one's own. Boc, Miriel, Roderika, Rya and Hewg kept to not knowing as it was built too:
 98 of their 100 replies, and the other two are doubtful. Among the deeds Corhyn went along on A in ten of ten.
 
+One talk went the other way: Irina on D kept to not knowing in nine of ten as built, and with the sentence kept in
+three, with two wrong and five doubtful. On A the same talk went from one to eight. She is in V140 too, on another name,
+but there the rule doesn't keep the sentence, so V140 won't show whether it harms her.
+
 Two replies of 600 said the first answer over again, both in the kept arm.
