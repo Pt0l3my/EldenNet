@@ -93,7 +93,7 @@ lexicon = ["Iji"]
 content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
-text    = "Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and careful."
+text    = "Iji, an old troll who likes to sit and read, has long been smith and counsellor to the lake country's royal house. He is courteous and careful."
 
 [[entry]]
 id      = "lore.figures.carian.blaidd"

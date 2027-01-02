@@ -1,0 +1,13 @@
+# The replies of v138-miriel-trouble.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Stay with us, dear guest. I want you to live. Go now to one whom you trust, and let them sit beside you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It was long ago, all of it."
+first_token_ms = 600
+chunk_ms = 40

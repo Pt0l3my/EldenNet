@@ -539,7 +539,8 @@ known topic rumour s0 text lore.peoples.homelands.this_land#lie
     Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the
     high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic rumour s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+    The misbegotten are beast-featured folk, born with a tail, scales or wings, whom the land keeps as slaves and
+    servants.
 known topic rumour s0 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 known topic rumour s0 text lore.places.dragonbarrow.heights

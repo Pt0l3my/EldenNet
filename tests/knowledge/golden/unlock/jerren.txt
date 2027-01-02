@@ -27,6 +27,16 @@ known topic fact s0 text lore.beasts.dragons.dragons
 known topic fact s0 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, which is called dragon communion, and are said to lose their
     own shape for it in the end.
+known topic fact s0 text lore.beasts.grazers.herds
+    Sheep, deer and boar run wild over the open country, and no one herds them.
+known topic fact s0 text lore.beasts.grazers.herds#wary
+    The herds scatter at the sound of a rider, but a boar will turn and charge.
+known topic fact s0 text lore.beasts.grazers.herds#horses
+    The horses left in the land are under soldiers and riders. A road trader keeps a pack beast at most, and has no
+    mount to sell.
+known topic fact s0 text lore.beasts.grazers.herds#hares
+    Springhares leap about in the woods of Limgrave and the south-west of Liurnia, and run from everybody. Hunters take
+    them for their meat and their thin bones.
 known topic fact s0 text lore.beasts.horrors.creeping_hands
     About Caria Manor, and in other lonely places, great severed hands called fingercreepers go about on their own
     fingers. The small ones come in numbers, and the largest could hold a man.
@@ -53,9 +63,16 @@ known topic fact s0 text lore.beasts.the_dead.risen#shades
 known topic fact s0 text lore.beasts.the_dead.risen#rotting
     Not all of the walking dead are bones. Rotting corpses drift about graves and old battlefields in crowds, slow and
     dull, and are dangerous by their number.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice.
 known topic fact s0 text lore.beasts.vermin.pests
     The pests are pale creatures like prawns as tall as a man. They crawl about the lands touched by the scarlet rot,
     with spears in their many arms. They make those spears themselves, so they are no mere beasts.
+known topic fact s0 text lore.beasts.vermin.slugs
+    Fat pale slugs cling to walls and pipes in damp, foul places, and spit slime at whoever comes near. It sticks, and
+    whoever it hits can hardly run.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
     Wolves hunt in packs across the open country, and will run down a lone traveller.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
@@ -146,6 +163,12 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
 known topic fact s0 text lore.customs.trade.runes_won
     A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
 known topic fact s0 text lore.customs.trade.selling
@@ -294,11 +317,36 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
 known topic fact s0 text lore.peoples.ancients.beastmen
     Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this
     land, but their home is said to lie high above it.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.commoners.folk#few
+    Few folk are left along the roads since the war, and most of those no longer know themselves.
+known topic fact s0 text lore.peoples.commoners.folk#children
+    Children are hardly ever seen on the roads: few folk of any age are left there since the war.
+known topic fact s0 text lore.peoples.commoners.folk#work
+    Much of the work still done in the land is old work that no one called off: diggers in the mines, soldiers at their
+    posts.
 known topic fact s0 text lore.peoples.commoners.folk#weddings
     The weddings people still tell of are those of queens and lords, from before the war.
+known topic fact s0 text lore.peoples.commoners.folk#looks
+    What ails most folk on the roads is age: the old don't die of it any more. They wither, and go on walking.
+known topic fact s0 text lore.peoples.commoners.folk#boards
+    Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it
+    on to show their faith.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text lore.peoples.giants.trolls
-    Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
-    carriages.
+    Trolls are the lesser kin of the giants: huge and slow, kept in chains by the hosts and yoked to their great
+    carriages, some by a spike driven through the belly.
 known topic fact s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
 known topic fact s0 text lore.peoples.giants.trolls#side
@@ -318,7 +366,8 @@ known topic fact s0 text lore.peoples.invaders.bloody_fingers
 known topic fact s0 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
 known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+    The misbegotten are beast-featured folk, born with a tail, scales or wings, whom the land keeps as slaves and
+    servants.
 known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.peoples.nobles.wandering#pages
@@ -481,8 +530,8 @@ known topic fact s0 text lore.places.liurnia.manor#seat
 known topic fact s0 text lore.places.liurnia.manor#siege
     The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate.
 known topic fact s0 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
+    At the northern end of Liurnia the Grand Lift of Dectus, a vast platform with great statues about it, goes up the
+    cliff to the Altus Plateau. It moves only for one who brings both halves of its medallion.
 known topic fact s0 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 known topic fact s0 text lore.places.liurnia.shallows#gate_town
@@ -633,6 +682,8 @@ known topic fact s0 text lore.powers.erdtree.light#holy
     Gold is the colour of the Erdtree's light and of its blessing, and so the faithful of the Golden Order hold it holy.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
 known topic fact s0 text lore.powers.grace.tarnished
     A Tarnished is a stranger from abroad, born of people whom this land once sent away. Of late they have been coming
     back.
@@ -728,6 +779,11 @@ known topic fact s0 text lore.things.crafts.grease
 known topic fact s0 text lore.things.crafts.thrown
     Fighters who carry no bow throw small knives, curved kukris, or clay pots packed with fire. The pots for it are of a
     strange clay that mends by itself after every break.
+known topic fact s0 text lore.things.crafts.tailoring
+    Armour and clothes can be altered with a tailor's tools, so that a cloak comes off or a helmet sits differently.
+    Tarnished see to it while they rest at grace.
+known topic fact s0 text lore.things.crafts.tailoring#soap
+    Mushrooms give a soap that takes off mud, blood and a little poison.
 known topic fact s0 text lore.things.crafts.deathblight
     Deathblight gathers in whoever stays in the breath of a basilisk or a wormface, and once there is enough of it they
     die on the spot, wounded or not.
@@ -835,6 +891,9 @@ known topic fact s0 text lore.things.wares.arms#heavy_bolts
     Heavy bolts are made for crossbows so big that few can carry one, and fit nothing smaller.
 known topic fact s0 text lore.things.wares.arms#leather_shield
     A large leather shield stops most of a blow, and can strike one aside at the right moment.
+known topic fact s0 text lore.things.wayside.pointing_statues
+    By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
+    the nearest catacomb, and a light runs from it when it is touched.
 known topic fact s0 text lore.things.wayside.walking_tombs
     The wandering mausoleums are great stone tombs that walk the land on legs of their own, tolling a bell as they go.
 known topic fact s0 text lore.things.wayside.golems
@@ -843,14 +902,39 @@ known topic fact s0 text lore.things.wayside.golems
 known topic fact s0 text lore.things.wayside.sword_mounds
     Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
     say who fought there.
+known topic fact s0 text lore.things.wayside.lights
+    Most caves and tunnels are pitch dark. Travellers take a torch in there, or hang a little lantern from the belt and
+    keep both hands for a fight.
+known topic rumour s0 text lore.beasts.horrors.deathbirds
+    On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it
+    is gone.
 known topic rumour s0 text lore.beasts.horrors.iron_women
     Abductor Virgins, great hollow women of iron, roll through some halls on wheels, with blades at the ends of their
     arms. They can shut a man up inside them.
 known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
+known topic rumour s0 text lore.beasts.horrors.tree_wardens
+    By many of the minor Erdtrees stands an Erdtree Avatar, a huge, headless thing like a walking tree stump, with a
+    great staff. It strikes down whoever comes to the tree. Fire hurts it most.
+known topic rumour s0 text lore.beasts.horrors.poison_flowers
+    The great flowers called Miranda feed on flesh, and grow in ruins and wet woods, with small ones creeping about
+    them. They scatter a poison dust, and fire is the best thing against them.
+known topic rumour s0 text lore.beasts.horrors.imps
+    Small imps with skins like stone keep watch in old tombs. They stand as still as statues, or cling to the walls,
+    until someone comes near.
+known topic rumour s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic rumour s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
 known topic rumour s0 text lore.beasts.vermin.vermin#ants
     Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin.
+known topic rumour s0 text lore.beasts.vermin.scarabs
+    Scarabs are beetles that roll a shining ball before them. They flee from travellers, and leave something of worth
+    behind when caught.
+known topic rumour s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are called watchdogs, though they are made in the shape of great cats, and imps
+    creep about in the dark near them.
 known topic rumour s0 text lore.customs.counsel.bridge_warden
     Margit, the horned warden on the bridge to Stormveil Castle, holds each blow back before he lets it fall, and
     catches whoever leaps aside too soon.
@@ -871,7 +955,7 @@ known topic rumour s0 text lore.customs.roads.night_roads#captain
     warrior.
 known topic rumour s0 v0 lore.figures.as_found.yura#seen
     A warrior of a far country has been seen camping under a ruined road by Agheel Lake, a wide iron hat on his head. He
-    was hunting Tarnished who kill their own kind, and warned travellers of the dragon there.
+    was hunting murderers, Tarnished who kill other Tarnished, and warned travellers of the dragon there.
 known topic rumour s0 v0 lore.figures.as_found.edgar#seen
     Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the castle's
     servants rose.
@@ -928,6 +1012,9 @@ known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
 known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars#morne
     Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
     for revenge, until Godfrey killed him.
+known topic rumour s0 text lore.history.age_of_the_tree.plenty
+    Old tales have a time of plenty in them, when the Erdtree gave its blessing so freely that it ran down like water.
+    It was soon over, and now all one can do is ask.
 known topic rumour s0 text lore.history.age_of_the_tree.storm_king
     Long before Godrick, Stormveil had a king of its own. War-hawks served him, and the storm about its walls was
     fiercer in his day than it is now.
@@ -962,15 +1049,9 @@ known topic rumour s0 text lore.peoples.ancients.stone_lords
     life when a star fell, long ago. Their sorcery pulls at the weight of things.
 known topic rumour s0 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
-known topic rumour s0 text lore.peoples.commoners.folk#few
-    Few folk are left along the roads since the war, and most of those no longer know themselves.
-known topic rumour s0 text lore.peoples.commoners.folk#children
-    Children are hardly ever seen on the roads: few folk of any age are left there since the war.
-known topic rumour s0 text lore.peoples.commoners.folk#looks
-    What ails most folk on the roads is age: the old don't die of it any more. They wither, and go on walking.
-known topic rumour s0 text lore.peoples.commoners.folk#boards
-    Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it
-    on to show their faith.
+known topic rumour s0 text lore.peoples.commoners.miners
+    There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
+    for glintstone, crystal has grown over them.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds#fighters
@@ -994,6 +1075,18 @@ known topic rumour s0 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
 known topic rumour s0 text lore.peoples.jars.living_jars#potentate
     Living jars like to have a potentate to look after them, and they are choosy: the hands must be smooth.
+known topic rumour s0 text lore.peoples.merchants.road_traders
+    Nomadic merchants camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes.
+known topic rumour s0 text lore.peoples.merchants.road_traders#people
+    The road traders are all of one people, alike in dress and in their music, and they say little of themselves.
+known topic rumour s0 text lore.peoples.merchants.road_traders#routes
+    The road traders are found wherever a road reaches, and seem to know each other's routes.
+known topic rumour s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome the road traders, and the traders do not ask to be welcomed.
+known topic rumour s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic rumour s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
 known topic rumour s0 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
@@ -1135,6 +1228,8 @@ known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
+known topic rumour s0 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 known topic rumour s0 v0 lore.places.leyndell.peril#streets
     Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
     stranger.
@@ -1177,6 +1272,8 @@ known topic rumour s0 text lore.places.limgrave.summonwater
 known topic rumour s0 v0 lore.places.limgrave.summonwater#boatman
     A boatman of bones, a Tibia Mariner, is said to row among the ruins of Summonwater Village, sounding a horn that
     calls up the dead.
+known topic rumour s0 text lore.places.limgrave.fort_haight
+    Fort Haight stands on a cliff in the south-east of Limgrave.
 known topic rumour s0 text lore.places.limgrave.burnt_ruins
     The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire.
 known topic rumour s0 text lore.places.limgrave.third_church
@@ -1245,6 +1342,13 @@ known topic rumour s0 text lore.places.mountaintops.animals
     snow.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
+known topic rumour s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
+known topic rumour s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic rumour s0 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge
@@ -1277,18 +1381,51 @@ known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
     A finger maiden serves the Two Fingers and guides one Tarnished, turning the common runes they gather into strength.
+known topic rumour s0 text lore.powers.grace.tarnished#eyes
+    Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
+    forebears, their eyes went dull.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
     Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
 known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+known topic rumour s0 text lore.powers.grace.called_back
+    What brought the Tarnished back is grace: it showed itself to them again, even to those who lay dead in other lands.
+known topic rumour s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic rumour s0 text lore.powers.spirits.ashes
+    Spirit ashes, the ashes of the dead, can be called up to fight beside a Tarnished who carries the right bell.
+known topic rumour s0 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.spirits.ashes#glovewort
+    What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
+    ashes of the renowned need ghost glovewort, and that is rarer.
+known topic rumour s0 text lore.things.crafts.poison_cure
+    Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic rumour s0 text lore.things.crafts.thrown#holy_water
     The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such a pot
     does not rise again.
-known topic rumour s0 text lore.things.wayside.pointing_statues
-    By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
-    the nearest catacomb, and a light runs from it when it is touched.
+known topic rumour s0 text lore.things.from_the_land.berries
+    Low bushes by almost every road carry red berries. Travellers dry them for the way, and use them to keep meat and
+    fowl from spoiling.
+known topic rumour s0 text lore.things.from_the_land.herbs
+    A small herb, faintly shining, grows in every thicket and stays green all year. Travellers gather it for their
+    remedies.
+known topic rumour s0 text lore.things.from_the_land.mushrooms
+    Mushrooms grow wherever the ground is damp. Nearly every pot made for throwing is packed with their flesh.
+known topic rumour s0 text lore.things.wayside.talismans
+    Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic rumour s0 text lore.things.wayside.talismans#twig
+    One talisman is a dry twig, held to come from the Erdtree. It breaks when its bearer dies, and their runes stay with
+    them.
+known topic rumour s0 text lore.things.wayside.sky_stones
+    In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
+    They are believed to come from a temple up there.
+known topic rumour s0 text lore.things.wayside.skulls
+    Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it
+    open.
 known topic fact s0 text lore.figures.as_found.iji
     A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor, often reading a
     book. He has worked many a traveller's arms, and courteously told strangers to keep away from the manor.
@@ -1928,8 +2065,8 @@ known topic fact s0 text lore.figures.as_found.iji#of_old
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting Tarnished who
-    kill their own kind, has gone from there.
+    The warrior of a far country in a wide iron hat who camped under a ruined road by Agheel Lake, hunting murderers
+    among the Tarnished, has gone from there.
 + known topic rumour s1 v1 lore.figures.as_found.edgar#seen
     The knight Edgar, who commanded Castle Morne, has left the castle.
 + known topic rumour s1 v1 lore.figures.carian.manor_shade#rider

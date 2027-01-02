@@ -1,0 +1,54 @@
+# b259: a lady of a great house has heard of jars and of the rot. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b259-tanith-jar"
+persona = "tanith"
+overrides = "pilot-overrides"
+mock = "b259-tanith-jar.mock.toml"
+
+[world]
+param = 81440
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v8_manor"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "I met a talking jar on the road."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Living jars are great clay vessels"]
+
+[[step]]
+do = "say"
+text = "Is scarlet rot catching?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Those the rot touches sicken by degrees"]

@@ -65,7 +65,7 @@ home = ["volcano_manor"]
 news = "close"                      # O30: she keeps to her hall; code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
-kinds = ["noble", "settled"]
+kinds = ["folk", "noble", "settled"]
 
 [[belongs.tie]]                     # the house's hunts, from outside, as fact, from the first letter's talk (§31): from inside it told her she was one (e175)
 to      = "lore.peoples.recusants.hunters_of_kin"

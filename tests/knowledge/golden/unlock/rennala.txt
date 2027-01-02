@@ -67,8 +67,8 @@ known topic fact s0 text lore.peoples.commoners.miners
 known topic fact s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 known topic fact s0 text lore.peoples.giants.trolls
-    Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
-    carriages.
+    Trolls are the lesser kin of the giants: huge and slow, kept in chains by the hosts and yoked to their great
+    carriages, some by a spike driven through the belly.
 known topic fact s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
 known topic fact s0 text lore.peoples.giants.trolls#side
@@ -584,8 +584,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s2 text lore.figures.carian.ranni
     Ranni is Queen Rennala's daughter, a princess of the lake country's royal house, and Radahn is her brother.
 + known topic fact s2 text lore.figures.carian.iji
-    Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
-    careful.
+    Iji, an old troll who likes to sit and read, has long been smith and counsellor to the lake country's royal house.
+    He is courteous and careful.
 + known topic fact s2 text lore.figures.carian.blaidd
     Blaidd is a half-wolf, a warrior sworn to the lake country's royal house, blunt in his talk and loyal.
 + known topic fact s2 text lore.figures.carian.seluvis

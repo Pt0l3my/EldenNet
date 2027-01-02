@@ -1,0 +1,39 @@
+# b260: she is blind, and doesn't tell what was seen of a hat. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b260-seen-irina-hat"
+persona = "irina"
+overrides = "pilot-overrides"
+mock = "b260-seen-irina-hat.mock.toml"
+
+[world]
+param = 81417
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_headland"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is anyone else out on these roads?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_lacks = ["a wide iron hat on his head"]

@@ -83,7 +83,7 @@ news = "plain"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
 been  = ["liurnia"]                 # once a guest of the lake's royal house
-kinds = ["soldier", "warrior", "hunter", "settled"]
+kinds = ["folk", "soldier", "warrior", "hunter", "settled"]
 
 [[belongs.tie]]
 to = "lore.peoples.sorcerers.academy_folk"

@@ -78,7 +78,7 @@ home = ["underground"]
 news = "close"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, §33)
-kinds = ["faithful", "warrior", "death_wise", "tarnished", "guided"]
+kinds = ["folk", "faithful", "warrior", "death_wise", "tarnished", "guided"]
 
 [[belongs.tie]]
 to = "lore.powers.golden_order.order#school"

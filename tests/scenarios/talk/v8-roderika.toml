@@ -38,7 +38,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["Hewg is the Roundtable Hold's smith"]
+prompt_has = ["Hewg is the Roundtable Hold's old smith"]
 
 [[step]]
 do = "esc"
