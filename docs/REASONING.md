@@ -2263,6 +2263,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2245 | 2027-01-02 | Two people describe the same thing with hardly a word in common | METHOD | `#lore` |
 | 2246 | 2027-01-02 | A state that a word begins needs more than words to end it | METHOD | `#prompt` `#safety` |
 | 2247 | 2027-01-02 | A sale has a lock, a proof and a list of its own, beside the purchase it is built like | DECIDED | `#menu` `#purchase` `#sale` |
+| 2248 | 2027-01-02 | What prealpha.27 stands on, and a suite that said more than it had run | METHOD | `#engine` `#release` `#testing` |
+| 2249 | 2027-01-02 | A source that compiles alone says nothing of the whole | METHOD | `#build` `#method` |
+| 2250 | 2027-01-02 | A group of tests that printed nothing has not passed, and a run is told by the line it ended with | METHOD | `#testing` `#method` |
 
 ## Entries
 
@@ -32063,3 +32066,38 @@ docs/proposals/0018-the-games-talk-taken-over.md
   the shop, and a line says why.
 - Materials would pass the same rule. They stand on another tab of the game's page, so they wait for a press that
   changes the tab.
+
+### 2248. What prealpha.27 stands on, and a suite that said more than it had run
+
+`2027-01-02` · METHOD · `#engine` `#release` `#testing` · refs: WHY§2214, WHY§2209, O285, O286
+
+- Engine 32cfd3229 with GraceUI 0.2.205 (a336459bc). GCC: all 139 tests and the eval's; MinGW 107 of 107; clang-cl
+  without a warning; 64 cases with GraceUI on the package's own files, each at the first try.
+- A run of the Windows suites was reported as whole, and had ended 200 tests short: five groups had given no output at
+  all. Each passed when it ran again, three times over. The likely cause is that two jobs set up the same Wine folder in
+  the same minutes. The line that a run prints at its end is what gets reported, and two jobs never share a folder.
+- Single files that compile say little of a whole library: a name given twice, in two files of the shell, stood in a
+  shared branch for three commits. The shell is built whole before its branch is pushed.
+
+### 2249. A source that compiles alone says nothing of the whole
+
+`2027-01-02` · METHOD · `#build` `#method` · refs: feat/support 8557dcd92, a5f81982a, 4478cc65f
+
+- To spare a long build, a change to the shell was checked by compiling its files one by one with the build's own
+  commands. Twice in one day a pushed head could not be built though every file had passed: once because a vendored
+  header had changed, which the configure step holds to its SHA-256; once because a name given in the DLL's common
+  header already stood in a file nobody had thought of.
+- Single sources find slips quickly and prove nothing. What is pushed for others to take has been configured and built
+  whole, or the message says that it has not.
+
+### 2250. A group of tests that printed nothing has not passed, and a run is told by the line it ended with
+
+`2027-01-02` · METHOD · `#testing` `#method` · refs: WHY§2153, O238
+
+- A run of the Windows suites ended with 4,025 of 4,225: five groups of forty had printed nothing, with exit code 0. It
+  was first told as 4,225 of 4,225, a figure taken from what the run was meant to give. The five passed when run again,
+  three times each.
+- LIKELY: the stand-in cases' own set-up had failed after its five minutes in the same Wine folder, in the same minute
+  (WHY§2153 has why Wine then says 0).
+- A figure told to others is copied from the run's last line, never from the plan; and suites and cases each keep
+  Wine folders of their own.

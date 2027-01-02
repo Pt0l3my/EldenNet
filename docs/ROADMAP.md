@@ -5790,6 +5790,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     until they are put away; an entry that isn't talk isn't said aloud, and the merchant is told who sells; the hint names
     the right mouse button; a setting turns the screen to the player always; and the list of one's own goods leaves out
     what nobody takes, and is read and drawn once.
+    The same morning (engine 32cfd3229, WHY§2248): all of it is with the owner in 0.1.0-prealpha.27, with GraceUI
+    0.2.205, whose screen is cut out where the Tarnished stands before it. Package 79 gave the number of the thing
+    that is lit on the game's page, for buying and for selling. So a purchase and a sale in one go are built for the
+    package after (engine wip/b45), each behind one switch that is off, and a step of prealpha.27 looks through the
+    game's two pages first. What the box that asks how many holds is still unread: package 80.
 
 ### S15.2 GraceUI 0.6
 
