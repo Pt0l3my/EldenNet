@@ -24,6 +24,7 @@ place of any other land, and only a name does. Of 13,450 older questions it chan
 **2027-01-02 · METHOD · A batch written after the mend finds what the mend itself breaks.** `#lore #method` refs: B249,
 B248, B247, B232
 
-The phrase "in the sky" stood for the city in the clouds for an hour. The 13,450 older questions and the 22 that led to
-the rule all passed. Twelve new questions, written afterwards, had "What is that bird in the sky?" among them, which
-lost the birds overhead. The phrase now counts only with a castle or a city in front of it.
+The phrase "in the sky" first stood for the city in the clouds. Of 13,450 older questions it changed one for the worse,
+which looked like a matter of one land. Twelve new questions, written after the rule, had "What is that bird in the
+sky?" among them, and that one lost the birds overhead for seven speakers. The phrase now counts only with a castle or a
+city in front of it.
