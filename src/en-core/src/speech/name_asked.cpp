@@ -81,6 +81,15 @@ constexpr auto kStands = std::to_array<std::string_view>(
 constexpr auto kInSight = std::to_array<std::string_view>(
     {"distance", "here", "horizon", "that", "there", "these", "this", "those", "yonder"});
 constexpr auto kIsThere = std::to_array<std::string_view>({"are", "is", "was", "were"});
+// What was told to the one who speaks: "I hear there is a village in the snow" wants an answer as a question does
+// (Lore's B250).
+constexpr auto kHearsay = std::to_array<std::string_view>(
+    {"hear", "heard", "rumour", "rumours", "said", "say", "says", "tale", "tales", "told"});
+// What a place may be besides, before its own word: "the ruined city in the clouds" (B250).
+constexpr auto kLooks = std::to_array<std::string_view>(
+    {"abandoned", "ancient", "big", "black", "broken", "burning", "burnt", "dark", "drowned", "empty", "fallen",
+     "floating", "forgotten", "golden", "great", "grey", "haunted", "hidden", "high", "huge", "large", "little",
+     "lonely", "old", "red", "ruined", "small", "stone", "strange", "sunken", "tall", "white", "wooden"});
 // What may stand before the word that a place stands by ("the village on the red mountain").
 constexpr auto kSuch = std::to_array<std::string_view>(
     {"big", "black", "blue", "burning", "burnt", "cold", "dark", "dead", "deep", "east", "eastern", "far", "frozen",
@@ -185,9 +194,11 @@ class Finder {
       bool asks = p->asks || lead_of(t).first > 0;
       for (auto next = p; !asks && next != pieces.rbegin() && (next - 1)->goes_on; --next) asks = (next - 1)->asks;
       const auto own = [](const Token& w) { return w.word == "my" || w.word == "our"; };
-      if (!asks || std::any_of(t.begin(), t.end(), own)) continue;
+      if (std::any_of(t.begin(), t.end(), own)) continue;
       for (std::size_t k = 1; k + 3 < t.size() + 1; ++k) {
-        if (!in(kPlaces, t[k].word) || !article(t[k - 1].word) || !in(kStands, t[k + 1].word)) continue;
+        if (!in(kPlaces, t[k].word) || !in(kStands, t[k + 1].word)) continue;
+        const std::size_t from = k > 1 && in(kLooks, t[k - 1].word) ? k - 2 : k - 1;
+        if (!article(t[from].word) || (!asks && !hearsay(t, from))) continue;
         std::size_t end = k + 2;
         if (end < t.size() && article(t[end].word)) ++end;
         if (end < t.size() && in(kSuch, t[end].word)) ++end;
@@ -195,13 +206,11 @@ class Finder {
         ++end;
         // "the tower on the hill over there"
         for (std::size_t n = 0; n < t.size(); ++n) {
-          const bool is_there = t[n].word == "there" && ((n > 0 && in(kIsThere, t[n - 1].word)) ||
-                                                         (n + 1 < t.size() && in(kIsThere, t[n + 1].word)));
-          if (in(kInSight, t[n].word) && !is_there) return std::nullopt;
+          if (in(kInSight, t[n].word) && !says_it_is(t, n)) return std::nullopt;
         }
         Found out;
-        out.name = t[k - 1].word;
-        for (std::size_t n = k; n < end; ++n) out.name += " " + t[n].raw;
+        out.name = t[from].word;
+        for (std::size_t n = from + 1; n < end; ++n) out.name += " " + t[n].raw;
         out.fresh = {t[k].word, t[end - 1].word};
         if (out.name.size() > kNameAskedMax) return std::nullopt;
         return out;
@@ -235,6 +244,24 @@ class Finder {
 
  private:
   static bool article(const std::string& w) { return w == "the" || w == "a" || w == "an"; }
+
+  // Whether "there" only says that a thing is ("is there a ...", "there's a ..."), or "that" comes before such a one
+  // ("I heard that there is a ...").
+  static bool says_it_is(const std::vector<Token>& t, std::size_t at) {
+    const std::string next = at + 1 < t.size() ? t[at + 1].word : std::string();
+    if (t[at].word == "that") return next == "there" && says_it_is(t, at + 1);
+    return t[at].word == "there" && ((at > 0 && in(kIsThere, t[at - 1].word)) || in(kIsThere, next) || article(next));
+  }
+
+  // Whether the place at `at` is told of by hearsay: "I heard there was a town in the snow", "they say there's a castle
+  // in the marsh", and not "I heard there was a fight in the town by the sea".
+  static bool hearsay(const std::vector<Token>& t, std::size_t at) {
+    std::size_t there = at;
+    if (there > 1 && in(kIsThere, t[there - 1].word)) --there;
+    if (there == 0 || t[there - 1].word != "there") return false;
+    const auto end = t.begin() + static_cast<std::ptrdiff_t>(there);
+    return std::any_of(t.begin(), end, [](const Token& w) { return in(kHearsay, w.word); });
+  }
 
   bool left_out(const std::string& w) const { return std::find(leave_.begin(), leave_.end(), w) != leave_.end(); }
 

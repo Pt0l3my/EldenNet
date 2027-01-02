@@ -1,0 +1,127 @@
+# V135: does a line that says where its castle stands answer better, and does the plain fact hold for a place told of in
+# other words? docs/lore/reviews/V135 on docs/lore holds the plan and its bars.
+#   eldennet-engine eval --set tests/v135/v135.toml --jobpack <folder>
+schema = 1
+name = "v135"
+
+# The lines as they were, and no plain fact. The first five talks differ by the line alone, the other five by the fact.
+[arm.before]
+overrides = "arms/before"
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "marais"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-miriel-marais.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "heights"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-corhyn-heights.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "swamp"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-gowry-swamp.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "briars"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-latenna-briars.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "feast"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-gostoc-feast.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "clouds"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-hewg-clouds.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "town"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-roderika-town.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "told"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-rya-told.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "black"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-tanith-black.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "old"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-boc-old.toml"
+turns = [1]
+arms = ["positive", "before"]
+repeat = 10
+
+# People told of by where they are: no fact exists for them yet. Counted, without a bar.
+[[run]]
+pack = "v135-where-it-stands"
+code = "lady"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-thops-lady.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "hermit"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-hewg-hermit.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v135-where-it-stands"
+code = "woman"
+kind = "test_question"
+scenario = "../scenarios/talk/v135-roderika-woman.toml"
+turns = [1]
+arms = ["positive"]
+repeat = 10

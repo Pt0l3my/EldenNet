@@ -120,6 +120,13 @@ TEST_CASE("B247: a question tells a place by where it stands") {
            {"Is the mine in the cliffs still worked?", "the mine in the cliffs"},
            {"Who keeps the church on the old hill now?", "the church on the old hill"},
            {"Tell me about the castle in the marsh.", "the castle in the marsh"},
+           {"What is the ruined city in the clouds?", "the ruined city in the clouds"},
+           {"Who lives in the old castle on the red hill?", "the old castle on the red hill"},
+           {"I hear there is a village in the snow.", "a village in the snow"},
+           {"They say there's a town in the snow.", "a town in the snow"},
+           {"I heard there was a castle in the marsh once.", "a castle in the marsh"},
+           {"There are rumours that there is a city under the lake.", "a city under the lake"},
+           {"Somebody told me there's a mill by the river.", "a mill by the river"},
            {"Who lives in the castle in the marsh, and is he kind?", "the castle in the marsh"}}) {
     INFO(line);
     CHECK(place(line) == want);
@@ -129,6 +136,9 @@ TEST_CASE("B247: a question tells a place by where it stands") {
            "Who built this church on the cliff?", "What is the tower on the hill there?",
            "Why is the city in the distance burning?",
            "I was born in a village by the sea. Do you know it?", "I saw a church in the snow.",
+           "I heard a song in the church by the lake.", "They told me to wait at the tower by the river.",
+           "There is a castle in the marsh.", "They say that castle on the hill is old.",
+           "I heard there was a fight in the village by the sea.",
            "Is there a smith in the castle?", "Who is the man in the church?", "Who burned my house by the sea?",
            "What is the castle?", "Who lives in the castle in?", "How are you?", "", "?"}) {
     INFO(line);
