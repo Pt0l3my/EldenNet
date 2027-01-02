@@ -197,6 +197,21 @@ TEST_CASE("job file: package 78's job goes after three who invade, and asks who 
   CHECK(seen == 1);
 }
 
+TEST_CASE("job file: package 80's job goes from the control on top once the box stands, and reads no sheet") {
+  const auto job = read_job(std::ranges::find(kAllJobs, std::string_view("p80-box"), &JobText::name)->text);  // (with no word)
+  REQUIRE(job);
+  CHECK(job->markers == std::vector<JobFile::Marker>{{.from = 3, .at = {1, 2, 3, 1}, .top = true}});
+  CHECK_FALSE(job->needs_word());
+  CHECK_FALSE(job->writes());
+  CHECK(job->marks() == 10);
+  CHECK(job->watches == std::vector<Watch>{{Object::Menus, 0, 0x1000}});
+  // The minute for the walk comes right after the press that the box stands, and that press has the search's first stage.
+  CHECK(job->steps[2].expect == std::vector<Ask>{{Expect::Field, 2}, {Expect::Marker, 1}});
+  CHECK(job->steps[3].wait);
+  CHECK(job->steps[3].seconds == 60);
+  check_limits(*job, false);
+}
+
 TEST_CASE("job file: package 70's job looks for what turns with the view, a stage a step") {
   std::uint32_t seen = 0;
   for (const auto& [name, text] : kAllJobs) {
@@ -260,7 +275,7 @@ TEST_CASE("job file: package 73's jobs look for a list's marker, each line held 
     REQUIRE(job);
     const bool list = name == "p73-list", question = name == "p73-question";
     if (!list && !question) {
-      if (name != "p77-compass" && name != "p78-buy" && name != "p78-sell" && !name.starts_with("p79-")) CHECK(job->markers.empty());
+      if (name != "p77-compass" && name != "p78-buy" && name != "p78-sell" && !name.starts_with("p79-") && name != "p80-box") CHECK(job->markers.empty());
       continue;
     }
     ++seen;
@@ -395,6 +410,15 @@ TEST_CASE("job file: searches for a marker one after another: each has its own f
   says(mine, "looks", "seek.marker[1].own: needs the owner's word: the start file does not carry --allow-sheet");
   says(mine + "shops = true\n", "looks", "seek.marker[1].own: is not for a search with shops");
   says("[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\nkeys = true\nown = true\n", "looks", "seek.marker[1].own: needs keys and window");
+  // Or it begins at the control on top, in place of the window.
+  const std::string box = "[[seek.marker]]\nfrom = 2\nat = [1, 2, 3, 1]\ntop = true\n";
+  const auto above = read_job(text(box, "marker:5"));
+  REQUIRE_MESSAGE(above, refusal(text(box, "marker:5")));
+  CHECK(above->markers == std::vector<JobFile::Marker>{{.from = 2, .at = {1, 2, 3, 1}, .top = true}});
+  says(box + "window = true\n", "looks", "seek.marker[1].top: is not for a search from the window");
+  says(box + "keys = true\nown = true\n", "looks", "seek.marker[1].own: needs keys and window");
+  says("[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\ntop = true\n", "looks",
+       "seek.marker.top: is not for a switch's search beside turns");
   says("[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\nwindow = true\n", "looks",
        "seek.marker.window: is not for a switch's search beside turns");
   says("[seek]\nturns = true\n[seek.marker]\nfrom = 2\nat = [1, 2, 1, 2]\nkeys = true\n", "looks",

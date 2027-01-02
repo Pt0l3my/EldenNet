@@ -1399,27 +1399,100 @@ TEST_CASE("the marker of a list: the walk may begin at one window, which then ha
   }
 }
 
-TEST_CASE("the marker of a list: what lies behind the one window has all the room there is") {
+TEST_CASE("the marker of a list: the walk may begin at what two pointers of the menus lead to, and goes with them") {
+  constexpr std::uint32_t kTop = 0x8E0, kHolder = 0x9F0, kSpin = 0xE8, kNumber = 0x40;  // (in the root's second part)
   Menu g;
+  // Ahead of both a crowd that fills the room, as in rounds 73 to 76.
+  const std::uint64_t crowd = g.w.mem.alloc(0x800);
+  for (std::uint32_t w = 0; w < 0x800; w += 8) g.w.mem.put<std::uint64_t>(crowd + w, g.w.mem.alloc(0x40));
+  g.w.mem.put<std::uint64_t>(g.menus + 0x20, crowd);
+  const std::array<std::uint64_t, 2> page{g.w.mem.alloc(0x100), g.w.mem.alloc(0x100)};
+  const auto point = [&](std::uint64_t top, std::uint64_t holder) {
+    g.w.mem.put<std::uint64_t>(g.menus + kTop, top);
+    g.w.mem.put<std::uint64_t>(g.menus + kHolder, holder);
+  };
+  std::uint64_t spin = 0;
+  const auto box = [&](std::int32_t number) {
+    const std::uint64_t top = g.w.mem.alloc(0x100), holder = g.w.mem.alloc(0x200);
+    spin = g.w.mem.alloc(0x80);
+    g.w.mem.put<std::uint64_t>(holder + kSpin, spin);
+    g.w.mem.put(spin + kNumber - 4, std::array<std::int32_t, 4>{14, number, 1, 10});
+    point(top, holder);
+  };
   g.o.objects = 64;
-  g.o.way = {Menu::kWindow};
-  g.o.way_n = 1;
-  Seek seek(g.o);
-  seek.mark();
-  g.look(seek, 5);
-  g.open();
-  for (std::uint32_t w = 0; w < 6; ++w) {  // six with eight behind each: the entries come after three quarters of the room
-    const std::uint64_t one = g.w.mem.alloc(0x40);
-    g.w.mem.put<std::uint64_t>(g.window + 8 * w, one);
-    for (std::uint32_t k = 0; k < 8; ++k) g.w.mem.put<std::uint64_t>(one + 8 * k, g.w.mem.alloc(0x40));
+  for (const auto& [tops, one] : {std::pair(false, false), std::pair(true, false), std::pair(true, true)}) {
+    CAPTURE(tops);
+    CAPTURE(one);  // the first leads nowhere as the walk begins
+    Seek::Options o = g.o;
+    if (tops) {
+      o.tops = {kTop, kHolder};
+      o.tops_n = 2;
+    }
+    point(0, 0);
+    Seek seek(o);
+    seek.mark();
+    g.look(seek, 5);
+    seek.mark();  // the press came, and neither leads anywhere yet
+    g.look(seek, 60);
+    CHECK(seek.stage() == (tops ? 0 : 1));
+    if (tops) CHECK(seek.found().walked.empty());
+    box(1);
+    if (one) g.w.mem.put<std::uint64_t>(g.menus + kTop, 0);
+    g.look(seek, 60);
+    CHECK(seek.stage() == 1);
+    if (tops) {
+      REQUIRE(seek.found().walked.size() >= 4);
+      CHECK(seek.found().walked[0] == (one ? 4 : 5));  // the menus' second part, the two, the number's own, and two numbers
+      CHECK(seek.found().walked[3] != Seek::kFull);
+    }
+    for (const int to : {2, 3, 1}) {
+      g.w.mem.put<std::int32_t>(spin + kNumber, to);
+      g.look(seek, 3);
+      seek.mark();
+      g.look(seek, 20);
+    }
+    if (tops) CHECK(seek.stage() == 4);
+    point(page[0], page[1]);  // the box is gone: the page's own again
+    g.look(seek, 3);
+    box(4);
+    g.look(seek, 3);
+    const File file(seek.drain());
+    const File::Number* number = file.at(Seek::kI32, kNumber, {0, kHolder, kSpin});
+    if (!tops) {
+      CHECK(number == nullptr);  // the crowd had the room
+      continue;
+    }
+    REQUIRE(number != nullptr);
+    CHECK(number->read == std::array<float, 4>{1, 2, 3, 1});
+    CHECK(number->at.back().second == 4);  // found by its way in the box that opened anew
+    CHECK(std::ranges::any_of(number->at, [](const auto& told) { return told.second == Seek::kGone; }));  // and gone between
   }
-  g.look(seek, 3);
-  seek.mark();
-  g.look(seek, 60);
-  CHECK(seek.stage() == 1);
-  REQUIRE(seek.found().walked.size() >= 4);
-  CHECK(seek.found().walked[0] > 2 + 6 + 48);
-  CHECK(seek.found().walked[3] != Seek::kFull);
+}
+
+TEST_CASE("the marker of a list: what lies behind the one window has all the room there is") {
+  for (const bool top : {false, true}) {  // (by its way, or as the control on top)
+    CAPTURE(top);
+    Menu g;
+    g.o.objects = 64;
+    (top ? g.o.tops[0] : g.o.way[0]) = Menu::kWindow;
+    (top ? g.o.tops_n : g.o.way_n) = 1;
+    Seek seek(g.o);
+    seek.mark();
+    g.look(seek, 5);
+    g.open();
+    for (std::uint32_t w = 0; w < 6; ++w) {  // six with eight behind each: the entries come after three quarters of the room
+      const std::uint64_t one = g.w.mem.alloc(0x40);
+      g.w.mem.put<std::uint64_t>(g.window + 8 * w, one);
+      for (std::uint32_t k = 0; k < 8; ++k) g.w.mem.put<std::uint64_t>(one + 8 * k, g.w.mem.alloc(0x40));
+    }
+    g.look(seek, 3);
+    seek.mark();
+    g.look(seek, 60);
+    CHECK(seek.stage() == 1);
+    REQUIRE(seek.found().walked.size() >= 4);
+    CHECK(seek.found().walked[0] > 2 + 6 + 48);
+    CHECK(seek.found().walked[3] != Seek::kFull);
+  }
 }
 
 // A shop's page: each good an entry of its own that stands still, with its row's number and its thing's.

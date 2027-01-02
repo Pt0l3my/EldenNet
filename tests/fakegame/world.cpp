@@ -115,6 +115,9 @@ struct WorldState {
   std::array<std::uint8_t*, 2> windows{};  // --list-marker: where a list's window is made, one place and the other in turn
   std::uint32_t opened = 0, listed = 0;    // --list-marker: how often one was, and what it shows (0: none)
   std::uint8_t* gone = nullptr;            // --list-marker: the window that went in the last frame
+  std::array<std::uint8_t*, 6> tops{};     // --amount-box: the controls on top (ask_how_many)
+  std::uint32_t asked = 0;                 // --amount-box: how often the box came up
+  bool asks = false;                       // --amount-box: it is up
   std::uint8_t* keeper = nullptr;          // --list-marker with a shop's page: the windows' keeper, an object of its own
   std::uint8_t* bag = nullptr;             // --own-things: the places of what the player carries
   std::uint32_t sold = 0;                  // --own-things: one thing has been sold
@@ -1302,6 +1305,9 @@ void world_create_singletons() {
   if (!options().list_marker.empty()) {
     state().desk = static_cast<std::uint8_t*>(alloc_block(0x4000));
     for (auto*& one : state().windows) one = static_cast<std::uint8_t*>(alloc_block(0x1000));
+    if (!options().amount_box.empty()) {
+      for (auto*& one : state().tops) one = static_cast<std::uint8_t*>(alloc_block(0x1000));
+    }
     for (std::size_t i = 1; i < options().list_marker.size() && state().keeper == nullptr; i += 2) {
       if (options().list_marker[i] >= kBuying) state().keeper = static_cast<std::uint8_t*>(alloc_block(0x1000));
     }
@@ -2640,7 +2646,9 @@ void show_page(std::uint8_t* window, std::uint32_t line, bool made) {
 // entry's own number (0x48): all ones until one is chosen, then nothing for the list's last entry, which leaves, and
 // else the entry's place from 1.
 // --amount-box: the box that asks how many pieces, three pointers behind the desk, and its number; none of them once it is
-// gone. Answers whether it is up.
+// gone. Answers whether it is up. Beside that way, as the game has it: whether a box is up (0x220), the control on top
+// (0x228) and what holds it (0x230), which are the page's own two while no box is up. Behind the box's holder (0xE8) stands
+// the number once more (0x40), between the most and the least; that object is another at every second opening.
 bool ask_how_many(std::uint8_t* desk, float world_s) {
   std::uint32_t number = 0;
   const auto& at = fakegame::options().amount_box;
@@ -2655,6 +2663,19 @@ bool ask_how_many(std::uint8_t* desk, float world_s) {
   std::memcpy(desk + 0x3300, &to[2], sizeof to[2]);
   std::memcpy(desk + 0x3420, box.data(), sizeof box);
   std::memcpy(desk + 0x218, &first, sizeof first);
+  auto& w = fakegame::state();
+  const std::uint32_t up = number != 0 ? 1 : 0;
+  if (number != 0 && !w.asks) ++w.asked;
+  w.asks = number != 0;
+  // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
+  const auto address = [&](std::size_t i) { return reinterpret_cast<std::uintptr_t>(w.tops[i]); };
+  const std::size_t spin = 4 + w.asked % 2;
+  const std::array<std::uintptr_t, 2> top{address(up != 0 ? 2 : 0), address(up != 0 ? 3 : 1)};
+  const std::uintptr_t behind = address(spin);
+  std::memcpy(w.tops[3] + 0xE8, &behind, sizeof behind);
+  if (number != 0) std::memcpy(w.tops[spin] + 0x3C, box.data(), sizeof box);
+  std::memcpy(desk + 0x220, &up, sizeof up);
+  std::memcpy(desk + 0x228, top.data(), sizeof top);
   return number != 0;
 }
 

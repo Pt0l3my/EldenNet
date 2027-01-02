@@ -20087,7 +20087,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
                 "p77-compass": [1] * 12, "p77-steps": [1] * 10, "p77-visit": [1] * 15, "p78-invader": [1] * 10,
-                "p78-buy": [1] * 13, "p79-goods": [1] * 9, "p79-sell": [1] * 12, "p78-sell": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
+                "p78-buy": [1] * 13, "p79-goods": [1] * 9, "p79-sell": [1] * 12, "p80-box": [1] * 10, "p78-sell": [1] * 15, "p74-turn": [1] * 13, "p74-walk": [1] * 7, "p75-compass": [1] * 11}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -21215,6 +21215,43 @@ def job_shop(job, presses, searches, keys=()):
     return judged
 
 
+def job_box(result, d, foes, pictured, folder):
+    """The box that asks how many (package 80): the search begins at the control on top once the box stands, and tells the
+    box's number and no other; it goes with it through four openings, two goods, a page opened anew and the page where the
+    tester sells, though the number's own object is another each time and is gone between."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p80-box")[0].decode())
+    tool, path = tape_tool("turns")
+    told = d.get("view_turns") or {}
+    file = os.path.join(folder, "lodestar-turns.bin")
+    done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+    need(done.returncode == 0, "turns.py check: exit %d %s" % (done.returncode, done.stdout[-300:]), failures)
+    if done.returncode != 0:
+        return failures
+    with open(file, "rb") as f:
+        f = tool.File(f.read())
+    need(f.schema == 2 and [(p[0], p[1]) for p in f.passes] == [(1, 1.0), (2, 2.0), (3, 3.0), (4, 1.0)], "the passes: %s" % f.passes,
+         failures)
+    need(sorted(f.stages) == list(range(6)), "the stages: %s" % f.stages, failures)
+    by = {(f.way(n.node), n.offset, n.form): list(n.read) + n.values for n in f.numbers}
+    wanted = {((0, 0x230, 0xE8), 0x40, 1): [1, 2, 3, 1, 1, None, 4, None, 2, None, 3, 1, None]}
+    need(by == wanted, "the box's number: %s, wanted %s" % (by, wanted), failures)
+    need(told.get("turn_by_marks") is True and told.get("turn_missed") is False and told.get("turn_stage") == 5 and
+         told.get("turn_followed") == 1 and told.get("turn_full") is False,
+         "the search's counts: %s" % {k: v for k, v in told.items() if not isinstance(v, list)}, failures)
+    with open(os.path.join(folder, "eldennet.log")) as f:
+        made = [re.search(r"search=(\d+) made=(\w+) .*way=(\w+)", line).groups() for line in f if "stage=marker " in line]
+    need(made == [("1", "1", "1")], "the log: made %s" % made, failures)
+    read = {name: [s[7] & 0xFFFFFFFF for s in rows if s[5] == 3] for name, rows in stands.items()}
+    fields = {"menus.box": [0, 1, 0, 1, 0, 1, 0, 1, 0], "menus.npc_menu": [0, 1, 2], "amount.number": [1, 2, 3, 1, 4, 2, 3, 1],
+              "amount.most": [14] * 4, "amount.least": [1] * 4, "amount.step": [10] * 4}  # (told anew at each of the four openings)
+    wrong = {k: (read.get(k), v) for k, v in fields.items() if read.get(k) != v}
+    need(not wrong, "the box's fields: %s" % wrong, failures)
+    need({0, 1} == set(read["kinds_row.lit"]), "the kinds: %s" % read["kinds_row.lit"], failures)
+    need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
+    print("    the box's number %s" % list(by.values()))
+    return failures + check_pack(result, "p80-box", folder)
+
+
 def with_shop_page(job):
     """What a job on a shop's page needs of the stand-in's table of places beside its file: the ways from the window to the
     lit cell and the kinds, and to the box that asks how many, the window's kind by its name, the shops' sheet, and where
@@ -21230,7 +21267,12 @@ def with_shop_page(job):
                  'goods = { off = 0x28, ty = "ptr", group = "ui" }\nkinds = { off = 0x48, ty = "ptr", far = true, group = "ui" }\n'),
                 ('windows = { off = 0x208, ty = "ptr", far = true, group = "ui" }',
                  'windows = { off = 0x208, ty = "ptr", far = true, group = "ui" }, '
-                 'amounts = { off = 0x218, ty = "ptr", far = true, group = "ui" }'),
+                 'amounts = { off = 0x218, ty = "ptr", far = true, group = "ui" }, '
+                 'box = { off = 0x220, ty = "u32", far = true, group = "ui" }, '
+                 'top = { off = 0x228, ty = "ptr", far = true, group = "ui" }, '
+                 'top_holder = { off = 0x230, ty = "ptr", far = true, group = "ui" }'),
+                # (Which of his lines led here stands at a place of its own with --list-marker.)
+                ("npc_menu = { off = 0x100, ", "npc_menu = { off = 0x210, " if job == "p80-box" else "npc_menu = { off = 0x100, "),
                 ("\ngear = { off = 0x40, ", "\ngear = { off = 0x398, far = true, "), ('elem = "item_id", len = 6, ', 'elem = "item_id", len = 22, ')):
             assert body.count(a) == 1, "the layout's line was not found: %s" % a
             body = body.replace(a, b, 1)
@@ -21737,6 +21779,10 @@ JOB_CASES = {
     # many and goes; the page closes.)
     "p79-goods": ("4", ["--shop", "--list-marker", "45,301,125,302,205,303,280,302,290,301,350,302,360,303,370,304,380,305,"
                         "386,306,400,315,415,318,490,0", "--amount-box", "440,1,450,3,465,0"], 4300, job_page("p79-goods", 9, (1, 2, 3, 4, 5, 14, 17))),
+    # (Presses near 2.6, 6.6, 10.6, 18.6, 26.7, 35.2, 43.2, 47.3, 51.3 and 55.5 s. A page opens and goes one kind on and back;
+    # the box: 1, 2, 3 and 1, gone, up with 4; the page closed and opened, the box with 2; the page for selling, with 3 and 1.)
+    "p80-box": ("4", ["--shop", "--own-things", "900,905,990", "--list-marker", "45,301,51,306,57,301,452,0,457,301,490,0,494,401,536,0",
+                      "--amount-box", "85,1,165,2,245,3,325,1,372,0,392,4,449,0,461,2,487,0,497,3,502,1,532,0"], 4200, job_box),
     # (Presses near 2.6, 6.6, 10.6, 18.6, 26.7, 35.2, 43.2, 47.3, 51.3, 55.5, 59.5 and 63.5 s. The head piece goes and comes; the
     # page; a weapon made stronger, and two of one number; one of the first thing sold.)
     "p79-sell": ("4", ["--own-things", "35,50,575", "--list-marker", "85,401,165,402,245,403,325,402,335,401,410,408,450,406,"
@@ -21862,7 +21908,7 @@ JOB_CASES = {
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
 # F7 at their last row: the title's wait, their own steps, and it (check_pack).
-JOB_PACKS = ("p79-goods", "p79-sell", "p78-invader", "p78-buy", "p78-sell", "p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
+JOB_PACKS = ("p80-box", "p79-goods", "p79-sell", "p78-invader", "p78-buy", "p78-sell", "p77-compass", "p77-steps", "p70-compass", "p73-list", "p73-question", "p77-visit", "p74-turn", "p74-walk", "p75-compass")
 
 
 def job_env(job):
@@ -21882,11 +21928,11 @@ for number, job in enumerate(READ_JOBS, 1):
          env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else
-                                  read_window_gal if job in ("p77-visit", "p78-buy", "p78-sell", "p79-goods", "p79-sell") else
+                                  read_window_gal if job in ("p77-visit", "p78-buy", "p78-sell", "p79-goods", "p79-sell", "p80-box") else
                                   read_steps_gal if job in ("p77-steps", "p78-invader") else
                                   read_drawn_gal if job.startswith("p77-") else
                                   read_foes_gal,
-                                  then=with_shop_page(job) if job.startswith("p79-") else with_job_file(job)),
+                                  then=with_shop_page(job) if job.startswith(("p79-", "p80-")) else with_job_file(job)),
          check=check_read_job(job, more),
          what="the package's job %d (%s), by its start file's own line: %s" % (
              number, job, " ".join(more.__doc__.split())))

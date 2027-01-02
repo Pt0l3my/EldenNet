@@ -1,0 +1,103 @@
+# Package 80, one job: the number in the box that asks how many, at a shop's page (Engine Support's ESL46.3: for a press on
+# the page that box must read 1; the owner's wish to buy and sell from EldenNet's own screen, K1433 and K1497). A reading
+# alone: EldenNet changes nothing and presses no key, and the tester buys and sells nothing.
+# Round 73 read the number once, by a way through a neighbour's memory that was gone in round 76. Each search so far began
+# at the menus' own object or at the page's window, and met its limit before all was walked. This one begins at the two
+# pointers that change as the box comes up (`top`: the control on top and what holds it), once the box stands.
+# Four presses make the number 1, 2, 3 and 1; then the box is closed and opened anew with another good, after the shop was
+# closed, and at last on the page where the tester sells: a way that holds through all four is the number's own.
+# Whom and where: rounds 66 and 73 to 76 met him there. What he sells and for how much: round 73 and the players' wiki.
+schema = 1
+id = "p80-box"
+what = "the number in the box that asks how many"
+
+[seek]
+fields = ["menus.open_kinds", "menus.npc_menu", "menus.box", "window.kind", "goods_cells.lit", "kinds_row.lit",
+          "amount.number", "amount.most", "amount.least", "amount.step"]
+
+[[seek.marker]]
+from = 3
+at = [1, 2, 3, 1]
+top = true
+
+# Whatever the search doesn't reach, the menus' own object holds the change at a page or a box.
+[[watch]]
+object = "menus"
+span = 0x1000
+
+[[step]]
+do = "Travel to the Church of Elleh, to Merchant Kale"
+detail = "ABOUT 6 MINUTES, no fight, and nothing is bought or sold. Any character with 200 RUNES OR MORE and THREE OR MORE of some cheap thing. WHERE: the grace Church of Elleh, in Limgrave, by the MAP. WHO: Merchant Kale, by his fire with his donkey beside him. Go to where the game offers to talk, and don't talk yet. FROM NOW ON DON'T TOUCH THE MOUSE: use the keys. Then press Pause."
+button = "I stand before Kale"
+expect = ["looks"]
+
+[[step]]
+do = "Open his shop, and go one KIND on and back"
+detail = "Talk to him, and choose the line for buying. At the top of the page stands a row of small pictures, with a key shown at each end. Press the one at the RIGHT end once, count to three, then the one at the LEFT end once, and count to three. Choose nothing. Hands off, and press Pause."
+button = "The first kind is shown again"
+expect = ["field:6"]
+
+[[step]]
+do = "Choose the ARROWS: a box asks how many"
+detail = "Go to the Arrows (20 runes) or the Throwing Daggers (40), and choose them. A small box asks HOW MANY. It should say 1. If not, make it 1. Don't go on. Hands off, and press Pause."
+button = "The box is up, and says 1"
+expect = ["field:3", "marker:1"]
+
+[[step]]
+wait = 60
+title = "Hands off: the box is up, the number is 1"
+detail = "ONE MINUTE. Touch nothing. The program looks behind the box."
+
+[[step]]
+do = "Make the number 2"
+detail = "ONE press, so that the box says 2. Don't go on. Hands off, and press Pause."
+button = "The number is 2"
+expect = ["marker:2"]
+
+[[step]]
+wait = 10
+title = "Hands off: the number is 2"
+
+[[step]]
+do = "Make the number 3"
+detail = "ONE press more, so that the box says 3. Don't go on. Hands off, and press Pause."
+button = "The number is 3"
+expect = ["marker:3"]
+
+[[step]]
+wait = 10
+title = "Hands off: the number is 3"
+
+[[step]]
+do = "Make the number 1 again"
+detail = "Press the other way TWICE, so that the box says 1. Don't go on. Hands off, and press Pause."
+button = "The number is 1 again"
+expect = ["marker:4"]
+
+[[step]]
+wait = 10
+title = "Hands off: the number is 1"
+
+[[step]]
+do = "Close the box, and choose the OTHER of the two"
+detail = "Go back ONCE, so that the box is gone and nothing is bought. Go to the other one (the Throwing Daggers, or the Arrows), and choose it. The box is up again. Make the number 4, one press at a time. Count to three, hands off, and press Pause."
+button = "The box is up, and says 4"
+expect = ["field:3", "marker:5"]
+
+[[step]]
+do = "Close the shop, open it again, and the box"
+detail = "Go back until his list is up. Count to five. Choose the line for buying again, go to the same good, and choose it. Make the number 2. Count to three, hands off, and press Pause."
+button = "The box is up, and says 2"
+expect = ["field:3"]
+
+[[step]]
+do = "Now where you SELL: the box again"
+detail = "Go back until his list is up. Choose the line for SELLING. Go to a cheap thing you hold three or more of, and choose it. The box is up. Make the number 3, count to three, and make it 1 again. SELL NOTHING. Hands off, and press Pause."
+button = "The box is up, and says 1"
+expect = ["field:2", "field:3"]
+
+[[step]]
+do = "Close it all, and leave him"
+detail = "Go back until his list is up, and count to five. Then leave him as you usually do. When he is silent and you can walk, press Pause. The mouse is yours again."
+button = "The box and the page are gone"
+expect = ["field:3"]

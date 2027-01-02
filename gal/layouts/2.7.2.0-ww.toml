@@ -804,6 +804,8 @@ windows = { off = 0x80, ty = "ptr", group = "ui" }
 amounts = { off = 0x88, ty = "ptr", group = "ui" }
 # A box is up over a page (rounds 73, 74 and 76).
 box = { off = 0x104, ty = "u32", far = true, group = "ui", status = "lead" }
+top = { off = 0x8E0, ty = "ptr", far = true, group = "ui", status = "lead" }
+top_holder = { off = 0x9F0, ty = "ptr", far = true, group = "ui", status = "lead" }
 # Nothing in the world, one while a save loads, 256 at the title (package 50). CONFIRMED by round 39, with two
 # characters and at every load.
 screen_state = { off = 0x730, ty = "i32", far = true, group = "ui", status = "confirmed", enum = "screen" }
@@ -870,9 +872,12 @@ lit = { off = 0x1C, ty = "u32", group = "ui" }
 #                        thing's number and its handle. Of 21 entries number and handle were those of one row of the
 #                        player's list, and the first entry was the thing in the first cell.
 #   menus.box            1 while a box is up over a page (73, 74 and 76), the one that asks how many among them.
+#   menus.top, menus.top_holder  each leads to one object while a page is lit, to another while that box is up, and back
+#                        to the first (73, 74 and 76): LIKELY the control on top and what holds it. Package 80's search
+#                        for the box's number begins at them; nothing of EldenNet's goes by them.
 #   amount.*             the number in that box as round 73 had it. REFUTED as a way: it read nothing in round 76, with
 #                        the box up for half a minute, so LIKELY it led through another object that stood beside the
-#                        first. It stays here for package 79's two jobs, which ask for it. The box opens with 1 each
+#                        first. It stays here for the jobs of packages 79 and 80, which ask for it. The box opens with 1 each
 #                        time seen.
 [class.window_goods]
 copy_size = 0xC0

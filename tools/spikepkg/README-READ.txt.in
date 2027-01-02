@@ -1,9 +1,8 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-A SHOP'S TWO PAGES, AND WHAT YOU CARRY. Two jobs, about 15 minutes in all. They only read, and nothing changes for your
-characters but what you do yourself. Each has its own start file: play them in any order, on any day, and leave out what
-you can't do. Delete the older packages' folders.
+THE BOX THAT ASKS HOW MANY. One job, about 6 minutes. It only reads, and nothing changes for your character: you buy
+nothing and sell nothing. Delete the older packages' folders.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
@@ -11,33 +10,27 @@ game's folder and never over the folder EldenNet in it. It changes no file there
 steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
 What for:
-  You asked to BUY AND SELL from EldenNet's own screen, and you told us that the selling page is missing there: your own
-  things, with a button that sells. Package 78 showed which CELL of the game's page is lit. That is not enough:
-  EldenNet may press a key for you only when the game itself says that the lit thing is the one you chose.
-  1. WHERE YOU BUY: where the game keeps the number of the good that is lit, and its own list of the goods on the page.
-  2. WHERE YOU SELL: the same for your own things, and the list of what you carry, from which EldenNet's screen would
-     be filled: what each thing is, how many you have, and whether you wear it. Two swords of one kind have the same
-     number, so the job also looks for what tells them apart: EldenNet must never sell the wrong one.
-Nothing is bought, sold or chosen for you in this package. In the second job you sell one cheap thing yourself.
+  You asked to BUY AND SELL from EldenNet's own screen. Packages 78 and 79 showed how EldenNet can read which thing on
+  the game's page is lit, so that it may press the keys for you. But for things you can have many of, the game then asks
+  HOW MANY, and EldenNet can't read the number in that box yet. It doesn't press OK on a number that it can't read: the
+  box then stands there until you press the key yourself.
+  Package 78 read the number once, and in package 79 the same way led nowhere. This job looks for it from another side:
+  it begins at the box itself. You open the box four times, and a way that holds all four times is the right one.
 
 
 Which character
 ---------------
 
-  BOTH JOBS: one for whom MERCHANT KALE sits at the Church of Elleh.
-  1-goods.cmd: with 100 runes or more, so that the box that asks how many opens. Nothing is bought.
-  2-sell.cmd: with weapons, something on the HEAD, and THREE OR MORE of some cheap thing. Best is a character who also
-    has a weapon made stronger (with a number behind its name, such as +3), and TWO of one weapon, of one piece of
-    armour or of one talisman. Without them the job still counts: press F8 for those rows.
+  One for whom MERCHANT KALE sits at the Church of Elleh, with 200 RUNES OR MORE (so that the box for arrows and daggers
+  goes up to 4) and THREE OR MORE of some cheap thing (so that it opens where you sell). Nothing of it is spent.
 
 
-The jobs
---------
+The job
+-------
 
-  about 6 minutes    1-goods.cmd     Kale's shop, where you buy: the lit good, to and fro; what the light does where
-                                     nothing lies below it; the box that asks how many, and out of it again
-  about 9 minutes    2-sell.cmd      your head piece off and on again; then the page where you sell him something: the
-                                     lit thing, a stronger weapon, two alike; one cheap thing sold by your own hand
+  about 6 minutes    1-box.cmd       Kale's shop: the box for the arrows, with 1, 2, 3 and 1 in it; the box for the
+                                     throwing daggers; the shop closed and opened, and the box again; then the box on
+                                     the page where you sell
 
 
 Before you start
@@ -85,24 +78,18 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   WHERE, for both: Kale is at the grace Church of Elleh in Limgrave, inside the ruined church, by his fire with his
+   WHERE: Kale is at the grace Church of Elleh in Limgrave, inside the ruined church, by his fire with his
    donkey.
      LEAVE THE MOUSE ALONE from his first words to the last press. A touch of it moves the light on the game's page,
      and the program would follow the wrong thing. Use the keys or the controller, also for walking up to him and for
      the talk.
-     ONE THING ON THE GAME'S PAGE IS LIT. Move the light as the row says, one press at a time, and take your hands off
-     before you press Pause.
-     THE WAIT OF 30 SECONDS IS THE WORK: the program goes through what lies behind the page. It takes up to 400 MB of
+     THE WAIT OF ONE MINUTE IS THE WORK: the program goes through what lies behind the box. It takes up to 400 MB of
      memory for it, and gives most of them back after four presses.
-     PRESSED THE WRONG KEY, or the page closed? Open it again, put the light where the row wants it, and go on. If you
-     had already pressed Pause, tell me which row it was.
+     BUY NOTHING AND SELL NOTHING: with the box up, only change the number, and leave it with the key that goes back.
+     If one is bought or sold by mistake, it does no harm: open the box again and go on.
+     PRESSED THE WRONG KEY, or the box closed? Open it again, make the number what the row wants, and go on. If you had
+     already pressed Pause, tell me which row it was.
      "NOT GATHERED" AT SUCH A ROW: do the rest all the same. It shows me where the search came to its end.
-
-   2-sell.cmd. THE HEAD PIECE: in the game's menu under EQUIPMENT. Take it off, count to five, put the same one on
-     again. By that the program sees where the game notes what you wear. Nothing else of your equipment need change.
-     THE STRONGER WEAPON AND THE TWO ALIKE are only LIT, never sold: the picture shows what he would pay.
-     YOU SELL ONE THING YOURSELF, for a few runes: a cheap one you have three or more of, and ONE of it. It is gone for
-     good, so take one you could do without.
 
    NOTES. Press Scroll Lock and a box opens in the list itself: type what you see or what went otherwise than the step
    says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the game. THE GAME GOES ON
@@ -132,12 +119,12 @@ The steps
    passed their check, a page of the job's pictures is written for you to look at (foes-sheet.html in the job's folder;
    it stays on your PC), and the files are packed into YOUR DOWNLOADS FOLDER, as you chose. It can take a minute or two.
    Explorer then opens with the packed file chosen in it. It names itself after the job and the day, such as
-   EldenNet-p79-goods- and the date; a second one of the same day ends in -2. Forgot F7? The console asks once more
+   EldenNet-p80-box- and the date; a second one of the same day ends in -2. Forgot F7? The console asks once more
    after the game has closed: press F7 there, or any other key to close it.
 
 5. LOOK THROUGH THE PICTURES, then SEND BACK THE PACKED FILE. The pictures are in the job's folder, under shots:
 
-     %APPDATA%\EldenNet\probe\job-p79-goods and job-p79-sell
+     %APPDATA%\EldenNet\probe\job-p80-box
 
    (type %APPDATA%\EldenNet into Explorer's address bar). If one shows something you would not send, delete it, run
    nothing again, and pack that folder with 7-Zip in place of the packed file: a missing picture breaks nothing.
@@ -146,8 +133,8 @@ The steps
    game ended), lodestar-found.json (the report), lodestar-table.toml, the two logs (and eldennet.1.log, the first part
    of a long one), the shots folder with the pictures, answers.jsonl (how each row ended: as expected, went wrong or
    skipped), notes.txt (your notes, and the steps you were asked about: open it, and change or remove any line you
-   like), lodestar-tape.bin (the tape) and lodestar-turns.bin (the numbers that went with the light, and in the second
-   job the list of what you carry, 64 MB at the very most); beside them start-files.log and launcher-last.log, and
+   like), lodestar-tape.bin (the tape) and lodestar-turns.bin (the numbers that went with the box's, 64 MB at the very
+   most); beside them start-files.log and launcher-last.log, and
    EldenNet's own record if the game ended with an error. The page of the pictures is not in it, nor any save, nor any
    other job's files, nor anything else that you may have put into the job's folder: the console says how many files it
    left out.
@@ -155,8 +142,9 @@ The steps
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Both go into the packed file.
 
-6. TELL ME IN THE CHAT only what no note of yours says already: what you sold, and whether the two you found alike
-   really had one name. And whether the game stuttered.
+6. TELL ME IN THE CHAT only what no note of yours says already, and whether the game stuttered. And one thing that I
+   don't know: WHICH TWO KEYS the game shows at the ends of the row of small pictures at the top of the page, and
+   whether you ever changed the game's keys. EldenNet would press them for you to come to the right kind.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again, and send its folder as it is. You never need to copy a line from the console: everything it
@@ -165,19 +153,14 @@ hold numbers and fixed words; the launcher checks their copies too, and withhold
 or the name your PC knows you or itself by.
 
 
-What the jobs are after
------------------------
+What the job is after
+---------------------
 
-  THE LIT THING'S OWN NUMBER. Somewhere behind the page's window stands a number that is one thing with the first good
-  lit, another with the second, another with the third, and the first thing again when you come back. The program
-  copies what the window leads to at each of the four presses, keeps the numbers that did just that, and follows them.
-  Where you buy it may be the good's row in the game's table of shops, or the thing's number. Where you sell it may be
-  the thing's number, its place in the list of what you carry, or the number by which the game tells two alike apart.
-  THE PAGE'S OWN LIST. Such numbers that stand still behind the page: LIKELY the goods in the order you see. They are
-  told only where they are a good of this merchant's, or a thing that you carry.
-  WHAT YOU CARRY. The list stands in the game's memory as rounds 44 to 47 found it. EldenNet's own reader reads it here
-  for the first time: each thing's number, how many, and whether you wear it.
-  THE BOX THAT ASKS HOW MANY, and the cell that is lit, by the places that package 78 found.
+  THE NUMBER IN THE BOX. Two pointers in the game's menus lead to one thing while the page is lit, and to another while
+  a box is up. The program begins there, copies what they lead to at each of the four presses, keeps the numbers that
+  read 1, 2, 3 and 1, and follows them: through the box closed and opened anew with another good, the shop closed and
+  opened, and the page where you sell. In package 78 such a number was found by a way that held for one visit alone.
+  A SIDE QUESTION: how the page goes to the next kind and back, which is the first row with the shop open.
 
 
 What it reads, and what goes into the files
@@ -185,8 +168,7 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). The first job reads neither the sheet nor the save data. The second reads the
-sheet, for the list of what you carry and for what you wear; that list goes into your files and nowhere else.
+data on 22 December ("Allow from now on"). This job reads neither the sheet nor the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
@@ -200,22 +182,15 @@ name a character; and the numbers that say which menu is up.
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about thirty times
   a second, from the moment your save is loaded until two seconds after the last press. It has a piece of the game's
-  menus, and in the second job the beginning of your character's sheet. It also has the camera and the objects of the
-  older tapes. Before anything reaches the tape, text is blanked, and so are your character's name and your account's
-  number. The name is read for that at every look; where it cannot be read, that look is not kept. The tape is 512 MB
-  at the very most.
+  menus. It also has the camera and the objects of the older tapes. Before anything reaches the tape, text is blanked,
+  and so are your character's name and your account's number. The name is read for that at every look; where it cannot
+  be read, that look is not kept. The tape is 512 MB at the very most.
 
-  THE LIT THING'S NUMBERS (lodestar-turns.bin). For each number that went with the light: by which steps from the menus
-  it is reached (places in objects, by number), what it was at the four presses, and how it went on, about ten times a
-  second. A whole number is told below 32, or where it can be a good's row, a thing's number or its place in your list;
-  a pointer only by how far it moved, or by the place in your list that it leads to. What reads as letters is never
-  told, nor half of an address. Of the numbers that stand still at most 256, and only goods of this merchant's or
-  things of yours. And of the objects on the way, which places changed and when, with their numbers only where all four
-  are below 32 or they are a share between 0 and 1; of anything else only THAT it changed. So no name of a thing can
-  stand there. In the second job also WHAT YOU CARRY, once whole and then each change of it: for each thing its place
-  in the list, the number the game knows it by, its kind and number, how many, and whether you wear it. And your runes,
-  by one of the fields, so that the sale shows. None of this goes into a message, a record or the repository: there I
-  write down places, counts, and yes or no.
+  THE NUMBERS THAT WENT WITH THE BOX'S (lodestar-turns.bin). For each: by which steps from the menus it is reached
+  (places in objects, by number), what it was at the four presses, and how it went on, about ten times a second. A
+  whole number is told below 32 alone, and a pointer only by how far it moved. What reads as letters is never told.
+  And of the objects on the way, which places changed and when, with their numbers only where all four are below 32 or
+  they are a share between 0 and 1; of anything else only THAT it changed. So no name of a thing can stand there.
 
   No word of a line goes into any file. (The tape has the game's record of the talk, and with it the number of the line
   that is spoken.)
@@ -230,8 +205,8 @@ name a character; and the numbers that say which menu is up.
   may be seen. While you write a note it is in none.
 
 Where they go: to my scratch folder and nowhere else. The pictures are looked at by me alone and deleted after the
-review. What I write down and tell Engine is places, counts and our own labels: no name, no text of the game's, not
-what you carry, and nothing of your PC.
+review. What I write down and tell Engine is places, counts and our own labels: no name, no text of the game's, and
+nothing of your PC.
 
 If the game stutters, say so: the pictures' pace is the first thing that comes down.
 

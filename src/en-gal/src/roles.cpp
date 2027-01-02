@@ -322,6 +322,10 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::PageThing, "thing", Kind::Int, kUi, true},
     {Cls::PageThing, "handle", Kind::Int, kUi, true},
     {Cls::Menus, "box", Kind::Int, kUi, true},
+    // Package 80's: the control on top and what holds it. Each leads to one object while the page is lit, to another while
+    // a box is up, and back (rounds 73, 74 and 76). A search begins at them (job_file.hpp, `top`); no reader goes by them.
+    {Cls::Menus, "top", Kind::Ptr, kUi, true},
+    {Cls::Menus, "top_holder", Kind::Ptr, kUi, true},
     // What the player carries (rounds 44 to 47, by a job's own list; package 79 by these): the sheet's object once more,
     // at its own size, so that no snapshot copies more of the sheet for it. The list's rows, what it has room for and how
     // many are in use; and the handles of what is worn, by the places of `gear`. A row: the handle, the thing's number with

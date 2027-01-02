@@ -102,6 +102,9 @@ void read_marker(const toml::table& marker, const std::string& path, Errors& err
   one.window = m.boolean("window", false).value_or(false);
   one.shops = m.boolean("shops", false).value_or(false);
   if (one.window && out.turns) errors.add(m.where("window"), "is not for a switch's search beside turns");
+  one.top = m.boolean("top", false).value_or(false);
+  if (one.top && out.turns) errors.add(m.where("top"), "is not for a switch's search beside turns");
+  if (one.top && one.window) errors.add(m.where("top"), "is not for a search from the window");
   one.own = m.boolean("own", false).value_or(false);
   for (const char* const which : {"shops", "own"}) {
     if ((which[0] == 's' ? one.shops : one.own) && !(one.keys && one.window)) errors.add(m.where(which), "needs keys and window");

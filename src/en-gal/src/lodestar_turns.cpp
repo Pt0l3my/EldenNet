@@ -270,6 +270,7 @@ struct TurnSeek::Impl {
   std::vector<Node> nodes;
   std::vector<Other> others;
   std::vector<Late> late, way;
+  std::size_t starts = 1;  // of `way`, the last: the objects the walk goes into first
   std::vector<std::uint32_t> table;  // the nodes by address, open addressing: a node's number and one, 0 empty
   int table_shift = 0;
   std::size_t next = 0, room = 0, late_next = 0, tier_from = 0;
@@ -533,10 +534,10 @@ struct TurnSeek::Impl {
     ++tier;
     if (tier <= kRoots) {
       // The HUD's own takes three quarters of the room at most, and the menus' what the HUD's has left.
-      room = tier == 1 && o.way_n == 0 ? o.objects / 4 * 3 : o.objects;
-      if (o.way_n != 0) {  // (the way's own objects are not gone into, but for the last)
+      room = tier == 1 && !has_way() ? o.objects / 4 * 3 : o.objects;
+      if (has_way()) {  // (the way's own objects are not gone into, but for the last, or the tops)
         for (std::size_t i = 0; tier == 1 && i < way.size(); ++i) add(way[i].at, way[i].parent, way[i].word, way[i].depth);
-        if (tier == 1) next = nodes.size() - 1;
+        if (tier == 1) next = nodes.size() - starts;
       } else if (const std::uint64_t a = root_at[tier - 1]; a != 0) {
         for (std::uint32_t p = 0; p * kKeep < o.root_spans[tier - 1]; ++p) add(a + p * kKeep, kNobody, tier - 1 + p * kRoots, 0);
       }
@@ -549,6 +550,8 @@ struct TurnSeek::Impl {
   // The objects from the first root to where the walk begins; false while one of them isn't there.
   bool find_way(const proto::GameThread& gt, GuardedReader& reader) {
     way.clear();
+    starts = 1;
+    if (o.tops_n != 0) return find_tops(gt, reader);
     const std::uint32_t part = o.way[0] / kKeep;
     way.push_back({root_at[0] + part * kKeep, kNobody, static_cast<std::uint16_t>(part * kRoots), 0});
     for (std::uint32_t i = 0; i < o.way_n; ++i) {
@@ -559,6 +562,30 @@ struct TurnSeek::Impl {
     }
     return true;
   }
+
+  // The parts of the first root that hold the tops, then what each top leads to; false while none leads anywhere.
+  bool find_tops(const proto::GameThread& gt, GuardedReader& reader) {
+    const auto tops = std::span(o.tops).first(std::min<std::size_t>(o.tops_n, o.tops.size()));
+    const auto part_of = [&](std::uint32_t top) {
+      const std::uint64_t at = root_at[0] + top / kKeep * kKeep;
+      const auto had = std::ranges::find(way, at, &Late::at);
+      if (had != way.end()) return static_cast<std::uint32_t>(had - way.begin());
+      way.push_back({at, kNobody, static_cast<std::uint16_t>(top / kKeep * kRoots), 0});
+      return static_cast<std::uint32_t>(way.size() - 1);
+    };
+    for (const std::uint32_t top : tops) (void)part_of(top);
+    const std::size_t parts = way.size();
+    for (const std::uint32_t top : tops) {
+      const std::uint32_t part = part_of(top), word = top % kKeep / 8;
+      const std::uint64_t to = pointer(gt, reader, way[part].at + std::uint64_t{word} * 8);
+      if (!may_stand(to) || in_root(to) || std::ranges::any_of(way, [&](const Late& l) { return l.at == to; })) continue;
+      way.push_back({to, part, static_cast<std::uint16_t>(word), 1});
+    }
+    starts = way.size() - parts;
+    return starts != 0;
+  }
+
+  [[nodiscard]] bool has_way() const noexcept { return o.way_n != 0 || o.tops_n != 0; }
 
   void visit(const proto::GameThread& gt, GuardedReader& reader, std::uint32_t k) {
     // Whole, or (near the end of what is there) as much as reads; most that do not read are no address at all.
@@ -731,7 +758,7 @@ struct TurnSeek::Impl {
 
   void walk(const proto::GameThread& gt, GuardedReader& reader) {
     if (tier == 0) {
-      if (o.way_n != 0 && !find_way(gt, reader)) return;
+      if (has_way() && !find_way(gt, reader)) return;
       walk_ends_us = now_us + o.walk_most_us;
       (void)next_tier(kWhole);
     }

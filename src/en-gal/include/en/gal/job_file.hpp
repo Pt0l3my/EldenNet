@@ -211,6 +211,7 @@ struct JobFile {
     bool window = false;     // the walk begins at the window a talk opened, by the layout's way to it (Options::way)
     bool shops = false;      // and the numbers that stand still and are a shop's row or its thing (Options::shops); with keys
     bool own = false;        // or in place of those what the player carries (Options::own): it needs the owner's word
+    bool top = false;        // in place of `window`: it begins at the control on top, by two pointers (Options::tops)
     friend bool operator==(const Marker&, const Marker&) = default;
   };
   std::vector<Marker> markers;

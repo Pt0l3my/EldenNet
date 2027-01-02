@@ -151,6 +151,8 @@ enum class Fld : std::uint8_t {
   WindowGoodsAt, GoodsCellsAt, GoodsLit, GoodsColumns, GoodsRows, WindowKindsAt, KindsRowAt, KindsLit, KindsCount,
   MenuAmounts, AmountBoxAt, AmountAt, AmountMost, AmountNumber, AmountLeast, AmountStep, GoodsCount, PageThingsAt,
   ThingsFirst, ThingsEnd, ThingMany, ThingNumber, ThingHandle, MenuBox,
+  // The control that stands on top in the menus, and what holds it: a box's while one is up (rounds 73, 74 and 76).
+  MenuTop, MenuTopHolder,
   // What the player carries: the list's rows, how many it has room for, how many are in use, and the handles of what is
   // worn; of a row its handle, the thing and how many (rounds 44 to 47; roles.cpp).
   BagRooms, BagRows, BagUsed, BagWorn, RowHandle, RowThing, RowMany,

@@ -1724,6 +1724,10 @@ class TurnSeek {
     bool own = false;    // or, in place of those, what the player carries
     std::array<std::uint32_t, 4> way{};  // the offsets of the pointers from the first root to where the walk begins
     std::uint32_t way_n = 0;             // 0: at the root's own object, all of it
+    // Or, in place of a way, pointers of the first root's: the walk begins at what each of them leads to (one that leads
+    // nowhere as it begins is left out, and it waits while none does).
+    std::array<std::uint32_t, 2> tops{};
+    std::uint32_t tops_n = 0;
     std::uint32_t stage_from = 0;  // the stages of the searches before this one, which stage() counts too
     std::array<std::int32_t, 2> place{};  // a place's two numbers, in whole pixels, neither nought (0, 0: the view)
     std::uint32_t save_slot = 0, sheet_word = kNotRead;  // what is not entered: the save data's object, and the sheet

@@ -3265,9 +3265,15 @@ class Round {
             o.way_n = 2;
           }
         }
+        if (job_->markers[which].top) {
+          for (const roles::Fld f : {roles::Fld::MenuTop, roles::Fld::MenuTopHolder}) {
+            const en::gal::FieldLayout* const top = discovery_->bound().field(f);
+            if (top != nullptr && top->off < o.root_spans[0]) o.tops[o.tops_n++] = top->off;
+          }
+        }
         o.shops = job_->markers[which].shops && o.way_n != 0;
         o.own = job_->markers[which].own && o.way_n != 0;
-        way = o.way_n != 0 || !job_->markers[which].window;
+        way = o.way_n != 0 || o.tops_n != 0 || !(job_->markers[which].window || job_->markers[which].top);
         o.stage_from = static_cast<std::uint32_t>(which) * en::gal::job::kTurnStages;
       } else {
         o.roots = {static_cast<std::uint32_t>(*hud - base), desk};
