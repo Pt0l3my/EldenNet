@@ -2229,6 +2229,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2211 | 2027-01-01 | News that names nobody is taken for the news of whatever was asked about | FACT | `#lore` `#prompt` `#measuring` |
 | 2212 | 2027-01-01 | A rule that knows the game's words by what was shown misses the first ones said | METHOD | `#engine` `#privacy` `#testing` |
 | 2213 | 2027-01-02 | A sale goes by a purchase's steps, but not by its proof, nor by its trust in the page | DECIDED | `#engine` `#talk` `#testing` |
+| 2214 | 2027-01-02 | What prealpha.26 stands on, and two things its round taught | METHOD | `#engine` `#release` `#testing` |
 
 ## Entries
 
@@ -31683,3 +31684,16 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - **Nothing is begun while one thing of that page is unknown to us**, for one thing more can push all behind it on by a
   row. On the buying page a good left out moves the rest by one place, which is allowed for.
 - 36 deliberate faults were put in, one at a time: 32 are caught, and the four others change nothing that can come about.
+
+### 2214. What prealpha.26 stands on, and two things its round taught
+
+`2027-01-02` · METHOD · `#engine` `#release` `#testing` · refs: WHY§2209, WHY§2212, O261, O285, O286
+
+- Engine 286a0565f with GraceUI 0.2.203 (fd5c43ed2). GCC: all 139 tests and the eval's 1,409; MinGW 107 of 107; the
+  cases with GraceUI and those on the package's own files as the handover of 1 January tells.
+- The stand-in game draws 540 lines, and GraceUI's new smaller face makes the words there thinner than the measure that
+  asked for a bright pixel: nine cases failed on words that stood in the picture. A measure of ink goes with the size of
+  the letters, so a new face means a look at the picture before a look at the code.
+- People who walk round the player in the stand-in game have the screen out of sight by the time of a click. The case
+  lets them stand still first. In play the same holds: nobody sees the screen from behind somebody who sits, and a
+  merchant's goods go away after two seconds unseen.

@@ -4290,6 +4290,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Its round, the same night: they turn while they speak, but stood turned for minutes while the box stayed open, and
     a line nobody asked for didn't turn them. For prealpha.26 (engine wip/b41): asked or unasked, whoever speaks turns,
     and is given back ten seconds after the last word (O261's note).
+    That night (engine 286a0565f, WHY§2214): in 0.1.0-prealpha.26.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
@@ -5776,6 +5777,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     player no further than a head turns, its entries are clicked with the mouse, with the chat box or without it, and
     the chat box's text size is a number. Still to come: the screen behind what stands nearer, the Tarnished first; and
     a list of the player's own things to sell, once they are found in memory.
+    That night (engine 286a0565f, WHY§2214): 0.1.0-prealpha.26, with GraceUI 0.2.203, has the player's own things as a
+    list too, and reads and counts the Tarnished's outline. The screen is cut by it from GraceUI 0.2.204 on. A purchase
+    and a sale from our own screen wait for package 79's answers; the steps of both are written, and nothing calls them.
 
 ### S15.2 GraceUI 0.6
 
