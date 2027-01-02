@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <nlohmann/json.hpp>
+#include <numbers>
 #include <string>
 #include <thread>
 #include <vector>
@@ -39,11 +40,14 @@ proto::RenderFeed feed_at(std::uint64_t seq) {
 }
 
 std::vector<GraceUiPlace> g_given;
+std::vector<GraceUiCapsule> g_front;  // what stood before the last one: copied within the call, as GraceUI does
 GraceUiStatus g_answer = GRACEUI_OK;
 GraceUiStatus take(GraceUiConsumer consumer, std::uint64_t panel, const GraceUiPlace* place) {
   CHECK(consumer == 3);
   CHECK(panel == 11);
   g_given.push_back(*place);
+  g_front.assign(place->front, place->front + place->front_count);
+  CHECK(place->front_size == sizeof(GraceUiCapsule));
   return g_answer;
 }
 
@@ -52,23 +56,29 @@ GraceUiStatus take(GraceUiConsumer consumer, std::uint64_t panel, const GraceUiP
 TEST_CASE("beside: the screen shows when the player asked for it") {
   proto::PersonMenu m = lampwright();
   const auto all = [&](std::optional<bool> asked) {
-    return std::vector<bool>{beside::shows(When::Near, m, asked), beside::shows(When::Talk, m, asked),
-                             beside::shows(When::Key, m, asked), beside::shows(When::Never, m, asked)};
+    return std::vector<bool>{beside::shows(When::Near, m, asked), beside::shows(When::Key, m, asked),
+                             beside::shows(When::Never, m, asked)};
   };
-  CHECK(all({}) == std::vector<bool>{false, false, false, false});  // some way off, and no key
-  CHECK(all(true) == std::vector<bool>{true, true, true, false});
+  CHECK(all({}) == std::vector<bool>{false, false, false});  // some way off, and no key
+  CHECK(all(true) == std::vector<bool>{true, true, false});
   m.at_hand = true;
-  CHECK(all({}) == std::vector<bool>{true, false, false, false});
-  CHECK(all(false) == std::vector<bool>{false, false, false, false});  // put away by the key
-  m.at_hand = false;
-  m.talking = true;
-  CHECK(all({}) == std::vector<bool>{true, true, false, false});
-  CHECK(all(false) == std::vector<bool>{false, false, false, false});
+  CHECK(all({}) == std::vector<bool>{true, false, false});
+  CHECK(all(false) == std::vector<bool>{false, false, false});  // put away by the key
+  // The chat box has no part in it: neither its opening nor its closing changes anything (the owner, 2027-01-02).
+  for (const bool at_hand : {true, false}) {
+    m.at_hand = at_hand;
+    for (const std::optional<bool> asked : {std::optional<bool>{}, std::optional{true}, std::optional{false}}) {
+      m.talking = false;
+      const auto before = all(asked);
+      m.talking = true;
+      CHECK(all(asked) == before);
+    }
+  }
   m.open = 3;  // their goods, which the player asked to see: only "never" holds them back
-  CHECK(all({}) == std::vector<bool>{true, true, true, false});
-  CHECK(all(false) == std::vector<bool>{true, true, true, false});
+  CHECK(all({}) == std::vector<bool>{true, true, false});
+  CHECK(all(false) == std::vector<bool>{true, true, false});
   m.covered = true;  // and the game's own menu
-  CHECK(all(true) == std::vector<bool>{false, false, false, false});
+  CHECK(all(true) == std::vector<bool>{false, false, false});
 }
 
 TEST_CASE("beside: the key shows it and puts it away, for as long as the person is there") {
@@ -125,6 +135,9 @@ TEST_CASE("beside: the goods get a button where the game's own page may be opene
   CHECK(list["press"] == "Buy in the shop");
   CHECK(list["press"].get<std::string>().size() <= 24);  // GraceUI's most
   CHECK(list["rows"][0]["id"] == "g105");
+  const auto own = nlohmann::json::parse(beside::to_buy(goods, true));
+  CHECK(own["press"] == "Sell in the shop");  // the player's own
+  CHECK(own["press"].get<std::string>().size() <= 24);
   CHECK(beside::to_buy(R"({"title":"Wares"})") == R"({"title":"Wares"})");
   // Goods that fill a list whole keep it: without a button rather than refused.
   const std::string full = R"({"choose":false,"title":")" + std::string(GRACEUI_LIST_BYTES_MAX - 28, 'a') + "\"}";
@@ -135,6 +148,12 @@ TEST_CASE("beside: the goods get a button where the game's own page may be opene
   for (const char* no : {"", "g", "e1", "105", "g1x", "g-1", "g99999999999"}) {
     CAPTURE(std::string(no));
     CHECK_FALSE(beside::good_of(no));
+  }
+  CHECK(beside::entry_of("e0") == 0u);
+  CHECK(beside::entry_of("e12") == 12u);
+  for (const char* no : {"", "e", "g1", "1", "e1x", "e-1", "e99999999999"}) {
+    CAPTURE(std::string(no));
+    CHECK_FALSE(beside::entry_of(no));
   }
 }
 
@@ -182,6 +201,37 @@ TEST_CASE("beside: its place is the camera's, their feet's and the Tarnished's o
   CHECK_FALSE(beside::place_of(g, Who{11, proto::ChrHandle{7}}));
 }
 
+TEST_CASE(
+    "beside: the screen of somebody who can't turn faces the Tarnished as far round as a head turns, and no farther") {
+  constexpr float kDeg = std::numbers::pi_v<float> / 180.0f;
+  proto::RenderFeed f = feed_at(42);
+  f.heads[0].pos = {10.0f, 0.5f, 20.0f};
+  f.heads[0].way = 30.0f * kDeg;
+  f.heads[0].way_known = true;
+  // The Tarnished 4 m off, so many degrees round from where they look; and how far round the screen then faces.
+  const auto faces = [&](float round, bool follows) {
+    const float way = f.heads[0].way + round * kDeg;
+    f.self = {10.0f - 4.0f * std::sin(way), 1.25f, 20.0f - 4.0f * std::cos(way)};
+    const auto p = beside::place_of(f, Who{11, proto::ChrHandle{7}, 0.0f, 1.0f, follows});
+    REQUIRE(p);
+    CHECK(p->faces[1] == 1.25f);
+    CHECK(std::hypot(10.0f - p->faces[0], 20.0f - p->faces[2]) == doctest::Approx(4.0).epsilon(0.001));
+    return std::remainder(std::atan2(10.0f - p->faces[0], 20.0f - p->faces[2]) - f.heads[0].way, 360.0f * kDeg) / kDeg;
+  };
+  for (const float round : {0.0f, 40.0f, -65.0f, 69.0f})
+    CHECK(faces(round, false) == doctest::Approx(round).epsilon(0.01));
+  CHECK(faces(95.0f, false) == doctest::Approx(69.9).epsilon(0.01));
+  CHECK(faces(179.0f, false) == doctest::Approx(69.9).epsilon(0.01));
+  CHECK(faces(-120.0f, false) == doctest::Approx(-69.9).epsilon(0.01));
+  CHECK(faces(140.0f, true) == doctest::Approx(140.0).epsilon(0.01));  // somebody who turns, or a screen in use
+  f.heads[0].way_known = false;                                        // and where nobody knows how they look
+  CHECK(faces(140.0f, false) == doctest::Approx(140.0).epsilon(0.01));
+  // So near that no way can be told.
+  f.heads[0].way_known = true;
+  f.self = {10.0f, 0.5f, 20.1f};
+  CHECK(beside::place_of(f, Who{11, proto::ChrHandle{7}, 0.0f, 1.0f, false})->faces[2] == 20.1f);
+}
+
 TEST_CASE("beside: each feed gives a place, and none for nobody") {
   g_given.clear();
   g_answer = GRACEUI_OK;
@@ -202,4 +252,25 @@ TEST_CASE("beside: each feed gives a place, and none for nobody") {
   s.frame(feed_at(5));
   CHECK(s.counts().placed == 2);
   CHECK(s.counts().refused == 1);
+}
+
+TEST_CASE("beside: the Tarnished stands before the screen with each place, as the feed has them") {
+  g_given.clear();
+  g_answer = GRACEUI_OK;
+  beside::Stand s;
+  s.through(take, 3);
+  s.who(Who{11, proto::ChrHandle{7}});
+  proto::RenderFeed f = feed_at(1);
+  s.frame(f);
+  CHECK(g_front.empty());  // not read, or not whole: the screen is drawn over them, as it always was
+  CHECK(g_given.back().front == nullptr);
+  REQUIRE(f.figure.try_push_back(proto::Rod{{0, 1, 1}, {0, 1.5f, 1}, 0.17f}));
+  REQUIRE(f.figure.try_push_back(proto::Rod{{0, 1.5f, 1}, {0.1f, 1.7f, 1}, 0.12f}));
+  f.seq = 2;
+  s.frame(f);
+  REQUIRE(g_front.size() == 2);
+  CHECK(g_front[0].a[1] == 1.0f);
+  CHECK(g_front[0].b[1] == 1.5f);
+  CHECK(g_front[0].radius == 0.17f);
+  CHECK(g_front[1].b[0] == 0.1f);  // in the feed's order: each rod is the same part of them from place to place
 }

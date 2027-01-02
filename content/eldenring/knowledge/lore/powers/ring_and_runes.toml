@@ -31,7 +31,7 @@ said    = ["The world was ordered by the Elden Ring, which the queen bore. It is
   # It counts the queen's own lords, since the learned tell of an older one (dragons.ancient#lord).
   [[entry.part]]
   id      = "lord"
-  topics  = ["elden lord", "elden lords", "elden lordship", "lord of the lands between", "rules the lands between", "rule the lands between", "ruler of the lands between", "who rules", "rules these lands"]
+  topics  = ["elden lord", "elden lords", "elden lordship", "lord of the lands between", "rules the lands between", "rule the lands between", "ruler of the lands between", "who rules", "rules these lands", "next lord", "next elden lord"]
   lexicon = ["Elden", "Lord", "Lands", "Between", "Marika", "Godfrey", "Radagon"]
   text    = "An Elden Lord rules all the Lands Between at the queen's side. Marika has had two, Godfrey first and then Radagon, and there has been none since."
   said    = ["Whoever is Elden Lord sits beside the queen and rules the whole of the Lands Between. Marika had Godfrey and after him Radagon, and the seat has stood empty ever since.",
@@ -59,5 +59,5 @@ said    = ["The world was ordered by the Elden Ring, which the queen bore. It is
   id      = "capital"
   audience = ["kind:learned", "kind:guided"]
   when    = ["!flag('boss.morgott')"]   # B75: by then the Tarnished has been through them
-  topics  = ["capital", "two runes", "capital's gate"]
+  topics  = ["capital", "two runes", "capital's gate", "into the city", "into the capital", "enter the capital", "enter the city"]
   text    = "The capital's gates are sealed against anyone who does not hold two Great Runes."

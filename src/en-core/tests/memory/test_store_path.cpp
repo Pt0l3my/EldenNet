@@ -1852,6 +1852,32 @@ TEST_CASE("store path: a new memory's numbers, made after the core read it, are 
   CHECK(reads() - before == StorePath::kNumbersAsked);
 }
 
+TEST_CASE("store path: what is only said to somebody is no part of what brings a memory back") {
+  TempDir dir;
+  Session s(dir.path() / "saves", 600000, true, false, true);
+  std::vector<std::string> asked;
+  MeaningSearch net;
+  net.model = "net";
+  net.line = [&asked](std::string_view line) {
+    asked.emplace_back(line);
+    return std::vector<float>{1.0f};
+  };
+  net.like = [](std::span<const float>, std::string_view) { return 0.0f; };
+  s.core.set_meaning(net);
+  s.boot();
+  s.world(30);
+  (void)s.feed(CoreInput{lamp_kept(s.memory_asked())});
+  s.world(1);
+  REQUIRE(s.commits() == 1);
+  while (s.store.make_vector()) {
+  }  // a line is made into numbers only where a memory has them
+  s.world(30);
+  asked.clear();
+  s.talk("Good to see you again. Who lit the lamp, friend?", "Not I.");
+  REQUIRE_FALSE(asked.empty());
+  CHECK(asked.front() == "Who lit the lamp?");
+}
+
 TEST_CASE("store path: what was asked for before a memory was written does not stand for what is there after it") {
   TempDir dir;
   Session s(dir.path() / "saves");

@@ -29,10 +29,10 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   # B28: a landmark.
   [[entry.part]]
   id      = "dominula"
-  topics  = ["dominula", "windmill village", "women dancing", "people dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing", "celebrant"]
+  topics  = ["dominula", "windmill village", "women dancing", "people dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing", "celebrant", "mad women", "women with the flowers"]
   near    = ["village", "dance", "dancing"]
   lexicon = ["Dominula"]
-  text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are warned away."
+  text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and dance without end. Strangers are warned away."
 
   # B28: a landmark.
   [[entry.part]]
@@ -82,7 +82,7 @@ id      = "lore.places.altus.shaded_castle"
 audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["shaded castle", "castle in the marsh", "poison marsh", "castellan's hall"]
+topics  = ["shaded castle", "castle in the marsh", "castle in the swamp", "castle on the plateau", "poison marsh", "castellan's hall"]
 near    = ["castle", "into the castle", "marsh", "swamp"]
 see     = ["lore.places.altus.plateau"]
 src     = ["lore-note:places.altus.shaded_castle"]
@@ -97,7 +97,7 @@ text    = "The Shaded Castle, in the north of the Altus Plateau, stands in a mar
   audience = ["home:altus", "kind:noble~rumour", "kind:learned~rumour"]
   topics  = ["marais", "headsman", "executioner"]
   lexicon = ["House", "Marais"]
-  text    = "The Shaded Castle was long the seat of House Marais, headsmen from father to son."
+  text    = "The Shaded Castle on the Altus Plateau was long the seat of House Marais, headsmen from father to son."
 
   # B172: who holds it now. That he hunted sellers for their bells is not here.
   [[entry.part]]
@@ -108,12 +108,12 @@ text    = "The Shaded Castle, in the north of the Altus Plateau, stands in a mar
 
     [[entry.part.version]]
     when    = ["true"]
-    text    = "The hall of the Shaded Castle is held now by a knight wound about with red briars. His name is Elemer."
+    text    = "The hall of the Shaded Castle, on the Altus Plateau, is held now by a knight wound about with red briars. His name is Elemer."
 
     [[entry.part.version]]
     when    = ["flag('boss.shaded_lord')"]
     spoiler = 2
-    text    = "Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead."
+    text    = "Elemer, the knight in red briars who held the hall of the Shaded Castle on the Altus Plateau, is dead."
 
 # B140: the soldiers in gold, whom one meets on every road up here.
 [[entry]]
@@ -312,7 +312,7 @@ id      = "lore.places.altus.rule"
 audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["lord of the plateau", "rules the plateau", "king of the plateau", "rules altus", "king of altus"]
+topics  = ["lord of the plateau", "rules the plateau", "king of the plateau", "rules altus", "king of altus", "ruled the plateau", "ruled altus", "lord of altus"]
 near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge", "whose land"]
 src     = ["lore-note:places.altus.rule"]
 lexicon = ["Altus", "Plateau", "Leyndell"]

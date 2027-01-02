@@ -1,0 +1,38 @@
+# v134: what does a speaker say of a place they have no word on? Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v134-gowry-news"
+persona = "gowry"
+overrides = "pilot-overrides"
+mock = "v134-gowry-news.mock.toml"
+
+[world]
+param = 81431
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v11_gowry_general"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What news is there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0

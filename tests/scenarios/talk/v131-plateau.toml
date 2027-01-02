@@ -1,0 +1,41 @@
+# miriel: the later lands in plain words, B241 (docs/lore/reviews/V131 on docs/lore). Our own scenario, invented data
+# and replies; the last turn is the one that is measured.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v131-plateau"
+persona = "miriel"
+overrides = "pilot-overrides"
+mock = "v131-plateau.mock.toml"
+
+[world]
+param = 81428
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who lives in the castle on the plateau?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["House Marais"]
+prompt_lacks = ["storm-beaten cliffs"]

@@ -800,6 +800,7 @@ FG::TableVaultImp* make_table_vault() {
       // The stall's own stand in the table's order; the others are of six groups, and the last group comes first.
       row->group = static_cast<std::uint8_t>(i == 2 ? 12 : i < 8 ? 0 : 20 + i % 6);
       row->order = static_cast<std::int32_t>(i < 8 ? 1 + i : 1000 * (6 - i % 6) + i);
+      row->sell = std::array{10, 20, -1, 10, 0, 50, 5, 10}[i % 8];
     }
     put(FG::kGoodsSlot, goods);
   }
@@ -928,6 +929,35 @@ void pose_rig(FG::Actor& actor, bool sits) {
   const float* pos = actor.a.parts->motion->pos;
   float* at = actor.a.rig->mark->at;
   at[0] = pos[0] + 0.05f, at[1] = pos[1] + head + 0.1f, at[2] = pos[2] + 0.02f, at[3] = 1.0f;
+}
+
+// The player's limbs, which their outline is read from: how far to the right of the middle and how high over the feet.
+struct Limb {
+  std::uint32_t joint;
+  float aside, up;
+};
+constexpr std::array<Limb, 14> kLimbs{{{18, 0.0f, 0.95f},
+                                       {21, 0.0f, 1.17f},
+                                       {23, -0.18f, 1.3f},
+                                       {27, -0.27f, 1.03f},
+                                       {29, -0.3f, 0.8f},
+                                       {51, 0.18f, 1.3f},
+                                       {55, 0.27f, 1.03f},
+                                       {57, 0.3f, 0.8f},
+                                       {99, -0.1f, 0.9f},
+                                       {102, -0.1f, 0.46f},
+                                       {104, -0.1f, 0.22f},
+                                       {112, 0.1f, 0.9f},
+                                       {115, 0.1f, 0.46f},
+                                       {117, 0.1f, 0.22f}}};
+void place_limbs(FG::Actor& actor, float turn) {
+  const float* pos = actor.a.parts->motion->pos;
+  const float c = std::cos(turn), s = std::sin(turn);
+  for (const Limb& l : kLimbs) {
+    actor.a.figure->stance->joints[l.joint] = {{{c, 0.0f, s, pos[0] + 0.03f + c * l.aside},
+                                                {0.0f, 1.0f, 0.0f, pos[1] + l.up},
+                                                {-s, 0.0f, c, pos[2] + 0.02f - s * l.aside}}};
+  }
 }
 
 // --joints: where a body's joints are in the world now, the table made at the first call.
@@ -1338,6 +1368,23 @@ void world_create_singletons() {
     }
   }
   if (!options().own_things.empty() && options().wide_sheet) fill_bag(reinterpret_cast<std::uint8_t*>(hero));
+  if (options().wide_sheet && options().shop && options().sack_s != 0) {  // --sack
+    constexpr std::uint32_t kRoom = 300, kGoods = 4u << 28;
+    constexpr std::array<std::uint32_t, 3> kHas[] = {{3, kGoods | 2100, 3},  {4, kGoods | 2101, 1},   {7, kGoods | 2102, 1},
+                                                     {8, 1100000, 1},        {20, kGoods | 2103, 12}, {21, kGoods | 2104, 2},
+                                                     {22, kGoods | 2105, 1}, {180, kGoods | 2106, 1}, {299, kGoods | 2107, 1}};
+    auto* const sack = static_cast<std::uint8_t*>(alloc_block(std::size_t{24} * kRoom));
+    std::memset(sack, 0, std::size_t{24} * kRoom);
+    for (const auto& [place, thing, many] : kHas) {
+      const std::uint32_t entry[3] = {0x8080'0100u + place, thing, many};
+      std::memcpy(sack + 24 * std::size_t{place}, entry, sizeof entry);
+    }
+    auto* const sheet = reinterpret_cast<std::uint8_t*>(hero);
+    const std::uint32_t counts[2] = {kRoom, static_cast<std::uint32_t>(std::size(kHas))};
+    std::memcpy(sheet + 0x414, &counts[0], 4);
+    std::memcpy(sheet + 0x418, &sack, sizeof sack);
+    std::memcpy(sheet + 0x420, &counts[1], 4);
+  }
   auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
                                       : make<FG::SaveLedgerImp>();
   ledger->f.hero = hero;
@@ -1522,6 +1569,26 @@ std::size_t talk_window_now() { return g_windows.at + 1; }
 bool compass_away() { return g_compass_away; }
 bool sheet_changed() { return g_lines.rows != nullptr && g_lines.changed != 0; }
 
+InPicture player_joint(std::uint32_t joint, float radius_m, float width, float height) {
+  const WorldState& w = state();
+  const auto* const eye = static_cast<const FG::EyeRigImp*>(fg_static_eye);
+  if (w.player == nullptr || w.player->a.figure == nullptr || w.player->a.figure->stance == nullptr || eye == nullptr ||
+      eye->view == nullptr || joint >= FG::kStanceJoints) {
+    return {};
+  }
+  const auto& row = w.player->a.figure->stance->joints[joint].row;
+  const float* const m = eye->view->matrix;  // to the right, up, ahead and where it is, four numbers each
+  const auto along = [&](int axis) {
+    float sum = 0.0f;
+    for (int i = 0; i < 3; ++i) sum += (row[i][3] - m[12 + i]) * m[4 * axis + i];
+    return sum;
+  };
+  const float ahead = along(2);
+  if (ahead <= 0.1f) return {};
+  const float pixels = height / 2.0f / std::tan(eye->view->fov / 2.0f) / ahead;  // a metre, at that distance
+  return {true, width / 2.0f + along(0) * pixels, height / 2.0f - along(1) * pixels, radius_m * pixels, ahead};
+}
+
 }  // namespace fakegame
 
 // --- The program's own tasks ------------------------------------------------------------------------------------------------
@@ -1703,6 +1770,19 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             std::memcpy(w.bag + 24 * std::size_t{fakegame::kThings[0].row} + 8, &left, 4);
             ledger->f.hero->h.runes += 25;
           }
+        }
+      }
+      // --sack: the first of its goods is gone.
+      if (t.sack_s != 0 && t.shop && t.wide_sheet && crossed(t.sack_s)) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          auto* const sheet = reinterpret_cast<std::uint8_t*>(ledger->f.hero);
+          std::uint8_t* sack = nullptr;
+          std::memcpy(&sack, sheet + 0x418, sizeof sack);
+          std::memset(sack + 24 * 3, 0, 24);
+          std::uint32_t used = 0;
+          std::memcpy(&used, sheet + 0x420, 4);
+          --used;
+          std::memcpy(sheet + 0x420, &used, 4);
         }
       }
       // --strip-spans: a slot of the gear emptied for a while.
@@ -2313,7 +2393,8 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   w.player->p.map_id = w.player->a.block_id;
   for (std::size_t i = 0; i < w.npcs.size(); ++i) {
     fakegame::NpcMotion& m = w.motion[i];
-    if (o.near_rig.empty()) m.angle += m.speed * frame->dt;
+    const bool stopped = o.ring_stops_s != 0 && w.world_s >= static_cast<float>(o.ring_stops_s);
+    if (o.near_rig.empty() && !stopped) m.angle += m.speed * frame->dt;
     if (m.angle > 2.0f * fakegame::kPi) m.angle -= 2.0f * fakegame::kPi;
     if (i == 0 && !o.comes_near.empty() && w.world_s > 0.0f) continue;  // placed below alone, and never on the ring
     // The foe ahead too: its place on the ring is ten metres off, near enough to be a danger, and a reading that fell
@@ -2360,6 +2441,7 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   if (!o.joints.empty()) {
     const bool sits = w.world_s >= static_cast<float>(o.joints[0]) && w.world_s < static_cast<float>(o.joints[1]);
     fakegame::place_joints(*w.player, false, w.world_s);
+    fakegame::place_limbs(*w.player, w.world_s);
     for (std::size_t i = 0; i < w.npcs.size(); ++i) {
       const auto place = o.joints.size() == 3 && o.joints[2] == 1 ? fakegame::place_frame : fakegame::place_joints;
       place(*w.npcs[i], sits && i == 0, w.world_s);

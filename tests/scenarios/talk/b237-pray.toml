@@ -1,0 +1,55 @@
+# hewg: what the four packs of 2027-01-01 mended (docs/lore/reviews/B237 on docs/lore). Our own scenario, invented
+# data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b237-pray"
+persona = "hewg"
+overrides = "pilot-overrides"
+mock = "b237-pray.mock.toml"
+
+[world]
+param = 81424
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v35_hold"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Do you ever pray?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "say"
+text = "To whom?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["your prayers are your own"]
+prompt_lacks = ["Asked what for"]

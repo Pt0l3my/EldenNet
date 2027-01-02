@@ -1,0 +1,85 @@
+# kale: one's own past that a question means, and one that it doesn't (docs/lore/reviews/B239 on docs/lore). Our own
+# scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b239-own-past-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "b239-own-past-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "My sister has the scarlet rot. Can it be cured?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["nothing is known to end it"]
+
+[[step]]
+do = "say"
+text = "I grew up on tales of dragons. Are there any left?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["A dragon is said to hunt over Agheel Lake"]
+
+[[step]]
+do = "say"
+text = "I had a dog when I was little. Do you like them?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_lacks = ["Stray hounds, lean and half mad"]
+
+[[step]]
+do = "say"
+text = "We used to pray to the Two Fingers."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["The Two Fingers speak for the Greater Will"]

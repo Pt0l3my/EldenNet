@@ -65,7 +65,8 @@ TEST_CASE("turning: the one talked with, who stands free, for as long as the tal
 }
 
 TEST_CASE(
-    "turning: nobody turns to a box that opens: they do with their first words, and stay so while the talk lasts") {
+    "turning: nobody turns to a box that opens: they do with their first words, and back once they have long been "
+    "silent") {
   Road r;
   r.partner = kGuide;
   r.spoke = false;
@@ -73,8 +74,14 @@ TEST_CASE(
   r.spoke = true;
   CHECK(r.between() == kNobody);
   CHECK(r.look() == kFaces);
-  r.spoke = false;  // whoever spoke last counts where one begins, and for nothing else
   CHECK(r.looks(100) == kFaces);
+  r.spoke = false;
+  const TurnOrder back = r.between();  // without waiting for a look
+  CHECK(back == kNobody);
+  CHECK(back.why == TurnNot::Silent);
+  CHECK(r.looks(100) == kNobody);
+  r.spoke = true;
+  CHECK(r.look() == kFaces);
 }
 
 TEST_CASE("turning: nobody who is far, down, asleep, called, switched off, or resting in a pose") {

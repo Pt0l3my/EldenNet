@@ -8,6 +8,7 @@
 #include <limits>
 
 #include "en/gal/roles.hpp"
+#include "en/proto/render.hpp"
 #include "toml_reader.hpp"
 
 namespace en::gal {
@@ -198,7 +199,7 @@ bool Layout::has_leads() const noexcept {
   }
   if (wares_) {
     const auto lead_sheet = [&](const ParamLayout& p) { return lead(p.status) || lead_field(p.fields); };
-    if (lead(wares_->status) || lead_sheet(wares_->shop)) return true;
+    if (lead(wares_->status) || lead_sheet(wares_->shop) || (wares_->own && lead(wares_->own->status))) return true;
     if (std::ranges::any_of(wares_->things, [&](const auto& t) { return t && lead_sheet(t->sheet); })) return true;
   }
   return std::any_of(classes_.begin(), classes_.end(),
@@ -696,10 +697,11 @@ WaresLayout read_wares(const toml::table& table, Errors& errors) {
     if (const toml::table* sheet = one.table("sheet", true)) {
       read_param(*sheet, std::string(kWareThings[k]), path + ".sheet", errors, thing.sheet);
       const auto known = [&](const FieldLayout& x) {
-        return whole(x) && (x.name == "icon" || x.name == "group" || x.name == "order");
+        return whole(x) && (x.name == "icon" || x.name == "group" || x.name == "order" ||
+                            (x.name == "sell" && x.type == FieldType::I32));
       };
       if (!thing.sheet.field("icon") || !std::ranges::all_of(thing.sheet.fields, known)) {
-        errors.add(path + ".sheet.fields", "must be icon and, where known, group and order (whole numbers)");
+        errors.add(path + ".sheet.fields", "must be icon and, where known, group, order and sell (i32; whole numbers)");
       }
       if (thing.sheet.row_size > proto::kWareRow) errors.add(path + ".sheet.row_size", "is larger than a thing's row may be");
       if (!thing.groups.empty() && !thing.sheet.field("group") == (thing.div == 0)) {
@@ -710,6 +712,39 @@ WaresLayout read_wares(const toml::table& table, Errors& errors) {
     out.things[k] = std::move(thing);
   }
   if (kinds.empty()) errors.add("wares", "names no kind of thing");
+  if (const toml::table* const t = w.table("own", false)) {
+    Table one(*t, "wares.own", errors);
+    WaresLayout::Own own;
+    const auto take = [&](std::string_view key, std::uint32_t& into, std::int64_t most, std::uint32_t whole) {
+      const auto v = one.integer(key, true, 0, most);
+      if (v && *v % whole != 0) errors.add(one.where(key), "must be a multiple of " + std::to_string(whole));
+      if (v) into = static_cast<std::uint32_t>(*v);
+    };
+    take("list", own.list, kMaxFarOffset - 8, 8);
+    take("len", own.len, kMaxFarOffset - 4, 4);
+    take("used", own.used, kMaxFarOffset - 4, 4);
+    take("step", own.step, 256, 4);
+    take("one", own.one, 252, 4);
+    take("thing", own.thing, 252, 4);
+    take("many", own.many, 252, 4);
+    const auto [least, last] = std::minmax({own.list, own.len, own.used});
+    if (last - least > WaresLayout::kOwnHead - 8) errors.add("wares.own", "has the list's head too far apart");
+    if (std::max({own.one, own.thing, own.many}) + 4 > own.step) errors.add(one.where("step"), "is less than an entry needs");
+    if (own.one == own.thing || own.one == own.many || own.thing == own.many) {
+      errors.add("wares.own", "names one place of an entry twice");
+    }
+    const std::vector<std::uint32_t> bits = read_ids(one, "kinds", errors);
+    std::vector<std::uint32_t> sorted = bits;
+    std::ranges::sort(sorted);
+    if (bits.size() != own.kinds.size() || sorted.back() > 15 || std::ranges::adjacent_find(sorted) != sorted.end()) {
+      errors.add(one.where("kinds"), "must be five different numbers below 16: of goods, weapons, armour, talismans and ashes");
+    } else {
+      std::ranges::copy(bits, own.kinds.begin());
+    }
+    own.status = read_status(one, errors).value_or(LayoutStatus::Lead);
+    one.done();
+    out.own = own;
+  }
   w.done();
   return out;
 }
@@ -733,6 +768,42 @@ std::vector<std::uint32_t> read_places(Table& t, std::string_view key, bool requ
     out.push_back(static_cast<std::uint32_t>(*at));
   }
   return out;
+}
+
+// A body's `rods`, six numbers each: from which joint to which, then in millimetres its radius, how far it goes on past
+// the second, and the least and the most from joint to joint.
+void read_rods(Table& r, JointBody& b, Errors& errors) {
+  const toml::array* const list = r.array("rods", false);
+  if (list == nullptr) return;
+  if (list->empty() || list->size() > proto::kFigureRods) {
+    errors.add(r.where("rods"), "must be 1 to " + std::to_string(proto::kFigureRods) + " rods");
+    return;
+  }
+  if (b.own_axes) errors.add(r.where("rods"), "need the world's axes");
+  for (std::size_t i = 0; i < list->size(); ++i) {
+    const std::string where = toml_read::indexed(r.where("rods"), i);
+    const toml::array* const six = list->get(i)->as_array();
+    if (six == nullptr || six->size() != 6) {
+      errors.add(where, "must be six numbers: from, to, radius, past, least, most");
+      continue;
+    }
+    constexpr std::array<std::array<std::int64_t, 2>, 6> kBounds{
+        {{0, 1023}, {0, 1023}, {10, 2000}, {0, 1000}, {1, 5000}, {1, 5000}}};
+    std::array<std::int64_t, 6> v{};
+    bool all = true;
+    for (std::size_t k = 0; k < v.size(); ++k) {
+      const auto n =
+          toml_read::integer_of(*six->get(k), toml_read::indexed(where, k), errors, kBounds[k][0], kBounds[k][1]);
+      all = all && n.has_value();
+      v[k] = n.value_or(0);
+    }
+    if (!all) continue;
+    if (v[0] == v[1]) errors.add(where, "has one joint for both its ends");
+    if (v[4] >= v[5]) errors.add(where, "must have the least length before the most");
+    const auto metres = [](std::int64_t mm) { return static_cast<float>(mm) / 1000.0f; };
+    b.rods.push_back(JointRod{static_cast<std::uint32_t>(v[0]), static_cast<std::uint32_t>(v[1]), metres(v[2]),
+                              metres(v[3]), metres(v[4]), metres(v[5])});
+  }
 }
 
 // [joints]: the bodies whose neck and head are known (layout.hpp, JointBody). Lengths in the file are millimetres.
@@ -780,6 +851,7 @@ JointsLayout read_joints(const toml::table& table, Errors& errors) {
     between("up_mm", 50000, b.low_m, b.high_m);
     if (const auto aside = r.integer("aside_mm", true, 1, 50000)) b.aside_m = metres(*aside);
     if (const auto crown = r.integer("crown_mm", true, 0, 10000)) b.crown_m = metres(*crown);
+    read_rods(r, b, errors);
     b.status = read_status(r, errors).value_or(LayoutStatus::Lead);
     r.done();
     if (b.neck == b.head) errors.add(where, "has one joint for the neck and the head");
@@ -1634,6 +1706,7 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
       for (const auto& t : wares->things) {
         if (t) sheet("wares." + t->sheet.name + ".sheet", t->sheet);
       }
+      if (wares->own && wares->own->status == LayoutStatus::Lead) refuse("wares.own");
     }
     for (const ItemEntry& i : layout.items_) {
       if (i.status == LayoutStatus::Lead) refuse("item." + i.label);

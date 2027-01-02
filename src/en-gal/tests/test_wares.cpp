@@ -1,8 +1,9 @@
 // A merchant's goods as they are now, and a thing's words (O285; ErBackend::ask_wares, wares.cpp), on invented tables: the
-// rows between two numbers, with what the flags say of each; a kind that EldenNet doesn't know; a table that fails its
+// rows between two numbers, with what the flags say of each; things that stand in no shop; a kind that EldenNet doesn't know; a table that fails its
 // proof; a shop of more rows than are told; and the channel.
 #include <doctest.h>
 
+#include <algorithm>
 #include <cstring>
 #include <string>
 #include <tuple>
@@ -90,8 +91,13 @@ void put_wares(FakeWorld& w, const std::vector<Good>& goods = kGoods) {
   put(sheet[0].second, 0x18, std::int32_t{2200});  // what they are put in order by; the third has none
   put(sheet[1].second, 0x18, std::int32_t{1100});
   put(sheet[2].second, 0x18, std::int32_t{-1});
+  put(sheet[0].second, 0x1C, std::int32_t{10});  // and what they sell for; the third nobody takes
+  put(sheet[2].second, 0x1C, std::int32_t{-1});
   w.put_table(1, w.make_rows(sheet, "GOODS_ST"));
-  w.put_table(2, w.make_rows(things(0x40, 0x2E, {{1000000, 60}, {1001000, 61}}), "ARMS_ST"));
+  auto arms = things(0x40, 0x2E, {{1000000, 60}, {1001000, 61}});
+  put(arms[0].second, 0x30, std::int32_t{-1});
+  put(arms[1].second, 0x30, std::int32_t{100});
+  w.put_table(2, w.make_rows(arms, "ARMS_ST"));
   w.put_texts(11, 300, std::vector<std::u16string>{u"A whistle <?icon@2?>of tin."});
   w.put_texts(12, 300, std::vector<std::u16string>{u"Blown by the ferryman.\n\nNobody  answers.\n", u"b"});
   w.put_texts(13, 310, std::vector<std::u16string>{std::u16string(950, u'a')});
@@ -112,6 +118,15 @@ WaresAsk words_of(ItemKind thing, std::uint32_t number, std::uint32_t ref = 1) {
   a.kind = WaresAsk::Kind::Words;
   a.thing = thing;
   a.number = number;
+  return a;
+}
+
+WaresAsk things_of(const std::vector<proto::WareThing>& some, std::uint32_t ref = 1) {
+  WaresAsk a;
+  a.ref = ref;
+  a.kind = WaresAsk::Kind::Things;
+  a.how_many = static_cast<std::uint32_t>(some.size());
+  std::ranges::copy(some.begin(), some.begin() + static_cast<std::ptrdiff_t>(std::min(some.size(), a.some.size())), a.some.begin());
   return a;
 }
 
@@ -188,6 +203,10 @@ TEST_CASE("a shop's goods: the rows between its two numbers in their order, each
   CHECK(got[2].order == 1100u);
   CHECK(got[3].group == 1u);
   CHECK_FALSE(got[3].order.has_value());  // the layout has no place for a weapon's
+  CHECK(got[0].sell == 10);
+  CHECK(got[2].sell == 0);
+  CHECK_FALSE(got[3].sell.has_value());  // one made stronger
+  CHECK_FALSE(got[6].sell.has_value());  // the table has no such thing
   CHECK_FALSE(got[6].order.has_value());
   CHECK(got[3].tab == proto::WareTab::Shields);  // by its number
   CHECK_FALSE(got[5].tab.has_value());
@@ -223,6 +242,61 @@ TEST_CASE("a shop's goods: the rows between its two numbers in their order, each
   CHECK(got[0].got == Got::Read);
   CHECK(s.all_ok());
   CHECK(s.r.task.status().wares_asks.load() == 3);
+}
+
+TEST_CASE("things that stand in no shop: what each is, in the order asked, and what it sells for") {
+  Shop s;
+  auto got = s.told(things_of({{ItemKind::Goods, 310}, {ItemKind::Weapon, 1001000}, {ItemKind::Weapon, 1001007},
+                               {ItemKind::Weapon, 1000002}, {ItemKind::Goods, 320}, {ItemKind::Goods, 999}, {ItemKind::Ash, 300},
+                               {static_cast<ItemKind>(200), 300}, {ItemKind::Goods, 300}}, 9));
+  REQUIRE(got.size() == 10);
+  for (std::uint32_t i = 0; i < 9; ++i) {
+    CHECK(got[i].what == What::Good);
+    CHECK(got[i].ref == 9);
+    CHECK(got[i].row == i);
+    CHECK(got[i].got == (i == 6 || i == 7 ? Got::Unread : Got::Read));  // kinds that the layout doesn't have
+    CHECK_FALSE(got[i].price.has_value());
+    CHECK_FALSE(got[i].amount.has_value());
+    CHECK_FALSE(got[i].offered.has_value());
+  }
+  CHECK(got[9].what == What::End);
+  CHECK(got[9].got == Got::Read);
+  CHECK(got[0].thing == ItemKind::Goods);
+  CHECK(got[0].number == 310);
+  CHECK(got[0].icon == 42u);
+  CHECK(got[0].tab == proto::WareTab::Keys);
+  CHECK(got[0].group == 9u);
+  CHECK(got[0].order == 1100u);
+  CHECK(got[0].sell == 0);
+  CHECK(got[0].text.view() == "Bent Spoon");
+  CHECK(got[1].sell == 100);
+  CHECK(got[1].text.view() == "Oar");
+  // Made stronger it is the same thing, but its sum isn't known; that nobody takes it is.
+  CHECK(got[2].number == 1001007);
+  CHECK(got[2].icon == 61u);
+  CHECK(got[2].text.view() == "Oar");
+  CHECK_FALSE(got[2].sell.has_value());
+  CHECK(got[3].sell == -1);
+  CHECK(got[4].sell == -1);
+  // A thing that the tables don't have, and kinds that the layout doesn't.
+  CHECK(got[5].number == 999);
+  CHECK(got[5].text.empty());
+  CHECK_FALSE(got[5].sell.has_value());
+  CHECK_FALSE(got[6].thing.has_value());
+  CHECK(got[6].number == 300);
+  CHECK(got[8].text.view() == "Tin Whistle");
+  CHECK(got[8].sell == 10);
+  // As many as an ask has room for, whatever it says; and none.
+  auto many = things_of(std::vector<proto::WareThing>(proto::kWareThings, {ItemKind::Goods, 300}));
+  many.how_many = 5000;
+  got = s.told(many, 6.0);
+  REQUIRE(got.size() == proto::kWareThings + 1);
+  CHECK(got[proto::kWareThings - 1].row == proto::kWareThings - 1);
+  CHECK(got.back().what == What::End);
+  got = s.told(things_of({}));
+  REQUIRE(got.size() == 1);
+  CHECK(got[0].what == What::End);
+  CHECK(s.all_ok());
 }
 
 TEST_CASE("a thing's words: the short ones, then the long ones, each on one line, in the tables' order") {
@@ -268,7 +342,9 @@ TEST_CASE("a kind's own rows as they stand, for a build that finds out what is w
   CHECK(got[0].tab == proto::WareTab::Keys);
   CHECK(got[0].group == 9u);
   CHECK(got[0].order == 1100u);
+  CHECK(got[0].sell == 0);
   CHECK(got[1].row == 320);
+  CHECK(got[1].sell == -1);
   CHECK(got[1].tab == proto::WareTab::Tools);
   CHECK_FALSE(got[1].order.has_value());
   CHECK(got[2].what == What::End);

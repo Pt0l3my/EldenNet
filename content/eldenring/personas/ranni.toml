@@ -106,7 +106,7 @@ kinds  = ["sorcery", "spirit_wise"]
 also   = [ { faction = "carian", when = ["true"] },   # her own house (B219)
            { kind = "folk", when = ["since('doll')"], spoiler = 2 } ]   # the doll sees the road (B223)
 # She knows better of the first (B68); the second speaks of her as of another (B219).
-without = ["lore.peoples.ancients.night_folk#offence", "lore.figures.carian.seluvis"]
+without = ["lore.peoples.ancients.night_folk#offence", "lore.figures.as_found.seluvis"]
 
 [[belongs.tie]]
 to = "lore.places.limgrave.church"
@@ -187,10 +187,17 @@ to     = "lore.figures.as_found.blaidd"
 when   = ["false"]
 inside = true
 
-[[belongs.tie]]
-to     = "lore.figures.as_found.seluvis"
-when   = ["false"]
+[[belongs.tie]]                     # B236
+to     = "lore.figures.carian.seluvis"
+when   = ["since('doll')"]
 inside = true
+spoiler = 2
+
+[[belongs.tie]]
+to     = "lore.figures.dragons.adula#sworn"
+when   = ["passed('ranni.in_service')"]
+inside = true
+spoiler = 2
 
 [[belongs.tie]]
 to     = "lore.figures.golden_lineage.radagon_champion"

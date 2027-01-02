@@ -64,6 +64,14 @@ TEST_CASE("said again: a line counts as answered once for each time the persona 
   CHECK(answered_before("Who wove your rug?", talk) == 2);
   CHECK(answered_before("Is the ford open", talk) == 1);
   CHECK(answered_before("Is the bridge open", talk) == 0);
+  // What is only said to them makes no other question of it, in the newest line or in the one before.
+  for (const char* line : {"Friend, who wove your rug?", "Who wove your rug, my lord?", "Thank you. Who wove your rug?",
+                           "Wren, who wove your rug?", "wren who wove your rug"}) {
+    CHECK_MESSAGE(answered_before(line, talk, "Wren") == 2, std::string(line));
+  }
+  CHECK(answered_before("Wren, who wove your rug?", talk) == 0);  // somebody who isn't spoken to
+  CHECK(same_line("Is the ford open, old friend?", "Well met. Is the ford open?"));
+  CHECK_FALSE(same_line("Is the ford open, my lord?", "Is my lord at the ford?"));
   // Put twice before one answer: answered once. Not answered at all: no answer to go by.
   const std::vector<Turn> run = {they("Who wove your rug?"), they("Who wove your rug?"), own("My aunt.")};
   CHECK(answered_before("Who wove your rug?", run) == 1);

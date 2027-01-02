@@ -22,9 +22,12 @@
 #include "content_fixture.hpp"
 #include "devkit_fixture.hpp"
 #include "memory_fixture.hpp"
+#include "samples_fixture.hpp"
 #include "saved_fixture.hpp"
+#include "search_fixture.hpp"
 #include "system_fixture.hpp"
 #include "types_fixture.hpp"
+#include "voice_fixture.hpp"
 #include "workshop_fixture.hpp"
 
 namespace {
@@ -101,6 +104,10 @@ SpaceFacts facts_of(std::uint8_t byte) {
   f.content = test::content_fixture(of);
   f.calls = test::calls_fixture(of);
   f.payloads = test::payloads_fixture(of);
+  f.voice = test::voice_fixture(of);
+  f.samples = test::samples_fixture(of);
+  f.search_model = test::search_fixture(of);
+  f.files = true;
   if (state == "off_game") {
     f.memory = test::saved_memory_fixture();
     f.saved = &test::saved_fixture();
@@ -145,7 +152,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         frame = json{{"v", 1}, {"t", "cmd"}, {"space", "eldennet"}, {"id", id}, {"name", text.substr(0, space_at)},
                      {"args", args}}.dump(-1, ' ', false, json::error_handler_t::replace);
       }
-      const std::string answer = space.command(frame, facts, 1);
+      std::vector<std::uint8_t> file(64, 0x52);  // voice.add has a use for it
+      const std::string answer = space.command(frame, facts, 1, &file);
       if (!answer.empty()) {
         const json a = json::parse(answer, nullptr, false);
         if (a.is_discarded() || !a.is_object() || a.value("t", "") != "result") fail("an answer that is no result");
@@ -162,14 +170,36 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
       const auto asked = space.take_profile_requests();
       for (const ProfileRequest& r : asked) space.answer_profile(r, ProfileAnswer{});
       if (answer.empty() && notes.empty()) fail("no answer and no word");  // answered later: the DLL has it, and the log says so
-      (void)space.take_answers();
-      (void)space.take_report_save();
-      (void)space.take_logs_open();
-      (void)space.take_memory_requests();
+      // What goes to the DLL, each answered as the DLL does; and every answer that comes of it is a result frame too.
+      const auto say = space.take_voice_try();
+      if (say && say->say.size() > kVoiceTryMax) fail("words past their bound");
+      for (const SampleRequest& r : space.take_sample_requests()) {
+        const bool somebody = !r.person.empty() || r.file != 0 || r.voice != 0;
+        if (!somebody && r.what != SampleRequest::What::Again) fail("nobody's voice");
+      }
+      if (const auto given = space.take_voice_file()) {
+        if (given->bytes.empty() || given->name.size() > kFileNameMax) fail("a file that is none");
+        space.voice_file_ended({});
+      }
+      if (space.take_folder()) space.folder_opened(true);
+      if (const auto to = space.take_logs_pack()) {  // for a browser with the archive itself
+        space.logs_packed("logs.7z", 3, 64, std::vector<std::uint8_t>(to == LogsTo::Browser ? 64 : 0, 0x37));
+      }
+      if (const auto handed = space.take_file_answer(); handed && handed->reply == 0) fail("a file for nobody");
+      if (space.take_report_save()) space.report_saved("report.txt");
+      for (const MemoryRequest& r : space.take_memory_requests()) space.forgotten(r.ask, Space::Forgot::Done);
+      for (const auto& [reply, frame_of] : space.take_answers()) {
+        const json a = json::parse(frame_of, nullptr, false);
+        if (reply == 0 || !a.is_object() || a.value("t", "") != "result") fail("a later answer that is no result");
+      }
+      (void)space.take_pick();
+      (void)space.take_search_ask();
+      (void)space.take_setup_invite();
       (void)space.take_recording_requests();
       (void)space.take_devkit_check();
       (void)space.take_devkit_ask();
       (void)space.take_devkit_picture();
+      (void)space.take_devkit_model();
       (void)space.take_devkit_tiles();
     }
     now += 700;

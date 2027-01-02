@@ -1,0 +1,69 @@
+# b247: The speaker has no word on a place, and the prompt says so. Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "b247-hewg-fact"
+persona = "hewg"
+overrides = "pilot-overrides"
+mock = "b247-hewg-fact.mock.toml"
+
+[world]
+param = 81424
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v8_late"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who lives in the castle in the marsh?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You know nothing of this yourself: the castle in the marsh."]
+
+[[step]]
+do = "say"
+text = "But who rules the castle in the marsh?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You know nothing of this yourself: the castle in the marsh."]
+
+[[step]]
+do = "say"
+text = "Who ruled Stormveil Castle?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_lacks = ["You know nothing of this yourself"]

@@ -1,0 +1,39 @@
+# v133: does naming the dead lord keep the news in its place? Our own scenario, invented data and replies.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v133-gowry-east"
+persona = "gowry"
+overrides = "pilot-overrides"
+mock = "v133-gowry-east.mock.toml"
+
+[world]
+param = 81431
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v11_gowry_general"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is the king still alive?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["a king no one sees"]

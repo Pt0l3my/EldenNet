@@ -90,7 +90,7 @@ id = "person.godfrey"
 kind = "person"
 title = "Godfrey"
 themes = ["rule", "war"]
-entries = ["lore.figures.golden_lineage.godfrey"]
+entries = ["lore.figures.golden_lineage.godfrey", "lore.figures.golden_lineage.serosh"]
 see = [
   "person.queen_marika", "person.godwyn", "person.radagon", "people.trolls", "power.crucible_and_its_knights",
   "power.tarnished", "person.godfrey_shade", "event.war_with_the_giants",
@@ -1260,6 +1260,7 @@ kind = "person"
 title = "Pidia"
 themes = ["trade"]
 regions = ["liurnia"]
+entries = ["lore.figures.carian.pidia"]
 see = ["place.caria_manor", "custom.wayside_trade", "people.albinaurics"]
 opens = "start"
 
@@ -1372,3 +1373,13 @@ opens = "start"
 
   [[record.profile]]
   id = "wilhelm"
+
+[[record]]
+id = "person.old_king_of_stormveil"
+kind = "person"
+title = "The old king of Stormveil"
+themes = ["rule", "war"]
+regions = ["stormveil"]
+entries = ["lore.history.age_of_the_tree.storm_king"]
+see = ["event.godfreys_wars"]
+opens = "start"

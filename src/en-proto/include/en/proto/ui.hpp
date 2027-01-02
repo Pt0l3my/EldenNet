@@ -190,8 +190,11 @@ struct PersonMenu {
   // The entry whose goods the Tarnished asked to see, by the game's own number of it (proposal 0024 §6): the screen shows
   // them in the entries' place, once they are there, until the player puts them away.
   std::optional<std::int64_t> open = {};
+  bool selling = false;  // what is open is the player's own goods, to sell to them
   bool way_in = false;   // EldenNet may open the game's own page of it for the player (way_in.hpp): "Buy" does that
   bool covered = false;  // the game's own menu is up: nothing of it shows, and what the player asked for stands
+  bool turns = false;    // their body may turn to the Tarnished (turning.hpp): the screen beside them may too
+  bool leads = false;    // the game's own page of it is being opened: the keys are ours until it is there
 
   bool operator==(const PersonMenu&) const = default;
 };
@@ -401,9 +404,18 @@ struct UiEvent {
     friend bool operator==(const Buy&, const Buy&) = default;
   };
 
+  // An entry pressed on the screen beside somebody (PersonMenu), by its words: said to them as the box's own button
+  // says it, the talk begun for it where none is open. No box comes with it (the owner, 2027-01-01).
+  struct Ask {
+    ChrHandle body;
+    std::string words;
+
+    friend bool operator==(const Ask&, const Ask&) = default;
+  };
+
   // A default UiEvent is an OpenChat by the talk key, as a default Lifecycle is a DataReady.
   std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped, Typing, PutAway,
-               Buy>
+               Buy, Ask>
       event;
 
   bool operator==(const UiEvent&) const = default;
@@ -506,6 +518,8 @@ void to_json(nlohmann::json& j, const UiEvent::PutAway& v);
 void from_json(const nlohmann::json& j, UiEvent::PutAway& v);
 void to_json(nlohmann::json& j, const UiEvent::Buy& v);
 void from_json(const nlohmann::json& j, UiEvent::Buy& v);
+void to_json(nlohmann::json& j, const UiEvent::Ask& v);
+void from_json(const nlohmann::json& j, UiEvent::Ask& v);
 void to_json(nlohmann::json& j, const UiEvent& v);
 void from_json(const nlohmann::json& j, UiEvent& v);
 

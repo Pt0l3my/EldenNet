@@ -976,7 +976,7 @@ TEST_CASE("surfaces: the hint, its key boxed, and the marker") {
   proto::TalkHint hint{proto::HintVerb::Speak, "Lantern-Keeper", proto::ChrHandle{0x500}};
   Painter p;
   p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  paint_hint(p, ff.faces(), kHd, hint, "T");
+  paint_hint(p, ff.faces(), kHd, {hint, "T", {}, false});
   std::string why;
   CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
   // "T", "Speak", the dash and the name: their glyphs with ink.
@@ -985,24 +985,39 @@ TEST_CASE("surfaces: the hint, its key boxed, and the marker") {
   for (const bool up : {false, true}) {
     Painter both;
     both.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-    paint_hint(both, ff.faces(), kHd, hint, "T", MenuKey{"N", up});
+    paint_hint(both, ff.faces(), kHd, {hint, "T", {"N", up}, false});
     CHECK_MESSAGE(valid(both, panel.width, panel.height, why), why);
     CHECK(both.glyphs() == p.glyphs() + 1 + std::string("Showmenu").size());  // as many letters as "Hide menu"
     Painter unbound;
     unbound.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-    paint_hint(unbound, ff.faces(), kHd, hint, "T", MenuKey{"", up});
+    paint_hint(unbound, ff.faces(), kHd, {hint, "T", {"", up}, false});
     CHECK(unbound.glyphs() == p.glyphs());
   }
+  // While the mouse is ours, what its right button does (the owner, 2027-01-02): behind the rest, by itself with the
+  // box open, and not at all where a name leaves no room.
+  const std::size_t looks = std::string("RightmousebuttonHoldtoturnthecamera").size();
+  const auto with_looks = [&](const std::optional<proto::TalkHint>& talk) {
+    Painter l;
+    l.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    paint_hint(l, ff.faces(), kHd, {talk, "T", {}, true});
+    CHECK_MESSAGE(valid(l, panel.width, panel.height, why), why);
+    return l.glyphs();
+  };
+  CHECK(with_looks(hint) == p.glyphs() + looks);
+  CHECK(with_looks({}) == looks);
+  proto::TalkHint long_name = hint;
+  long_name.name = std::string(70, 'o');
+  CHECK(with_looks(long_name) == 1 + 5 + 1 + 70);
   hint.verb = proto::HintVerb::Next;
   Painter n;
   n.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  paint_hint(n, ff.faces(), kHd, hint, "T", MenuKey{"N", false});
+  paint_hint(n, ff.faces(), kHd, {hint, "T", {"N", false}, false});
   CHECK(n.glyphs() == std::string("SpeaktoLantern-Keepernext").size());  // no key for "Speak to … next"
   hint.verb = proto::HintVerb::CallOut;
   hint.name = "Castle soldier";
   Painter c;
   c.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  paint_hint(c, ff.faces(), kHd, hint, "T");
+  paint_hint(c, ff.faces(), kHd, {hint, "T", {}, false});
   CHECK_MESSAGE(valid(c, panel.width, panel.height, why), why);
   CHECK(c.glyphs() == 1 + std::string("Callout").size() + 1 + std::string("Castlesoldier").size());
 }
@@ -1355,12 +1370,25 @@ TEST_CASE("surfaces: the box's settings: its width, rows, text size, ground and 
   rows.rows = 1;
   CHECK(box_panel(kHd, rows).height == doctest::Approx(182));
   BoxStyle large;
-  large.text = TextSize::Large;
+  large.text = 12;
   CHECK(box_panel(kHd, large).height == doctest::Approx(349));  // 10 + 274 × 1.2 + 10, rounded up
   BoxStyle small;
-  small.text = TextSize::Small;
+  small.text = 9;
   CHECK(box_panel(kHd, small).height == doctest::Approx(267));  // 10 + 274 × 0.9 + 10, rounded up
   CHECK(box_panel(kHd, BoxStyle{}).height == box_panel(kHd).height);
+  // In numbers from 5 to 20 (the owner, 2027-01-01), each a little higher than the one before.
+  float was = 0;
+  for (std::uint32_t n = kBoxText.lo; n <= kBoxText.hi; ++n) {
+    BoxStyle st2;
+    st2.text = n;
+    CHECK(box_panel(kHd, st2).height > was);
+    was = box_panel(kHd, st2).height;
+  }
+  CHECK(was == doctest::Approx(568));  // 10 + 274 × 2 + 10
+  small.text = 0;
+  CHECK(clamped(small).text == 5);
+  small.text = 99;
+  CHECK(clamped(small).text == 20);
 
   // Painted: as many rows as asked are shown; with the times off, no time is drawn and the words start at the left.
   const FourFaces ff;
@@ -1729,6 +1757,41 @@ TEST_CASE("surfaces: what the pointer can click in the box (proposal 0012 §3.8)
   }
 }
 
+// The owner, 2027-01-02: the hints name the right mouse button while it turns the camera.
+TEST_CASE("surfaces: the hints row says that the right mouse button turns the camera, where it does and has room") {
+  const FakeFace ff;
+  const Faces f = ff.faces();
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "Mirel the Weaver";
+  const auto paint = [&](const BoxStyle& style, const Addressing& a, const BoxHands& hands, HitMap& hits) {
+    const BoxRect at = box_rect(kHd, style);
+    Painter p;
+    p.reset(static_cast<std::uint32_t>(at.width), static_cast<std::uint32_t>(at.height), kWhite, 0.5f, 0.5f);
+    float scroll = 0;
+    HistoryView view;
+    (void)paint_box(p, f, kHd, style, box, EditView{}, nullptr, 0, scroll, view, a, &hits, {}, hands);
+    return p.glyphs();
+  };
+  const BoxHands looks{false, BoxHands::Keyboard::Unasked, true};
+  const std::size_t words = std::string("HoldrightmouseTurnthecamera").size();
+  HitMap plain, with;
+  CHECK(paint(BoxStyle{}, {}, looks, with) == paint(BoxStyle{}, {}, {}, plain) + words);
+  CHECK(with.find(HitKind::Hint, 2));
+  CHECK_FALSE(with.find(HitKind::Hint, 3));  // it is no button
+  // Not to hands on the pad, and not where a note stands there, or in a box too narrow for both.
+  HitMap other;
+  const BoxHands pad{true, BoxHands::Keyboard::Unasked, false}, pad_looks{true, BoxHands::Keyboard::Unasked, true};
+  CHECK(paint(BoxStyle{}, {}, pad_looks, other) == paint(BoxStyle{}, {}, pad, other));
+  Addressing note;
+  note.note = "Mirel the Weaver cannot hear you now.";
+  CHECK(paint(BoxStyle{}, note, looks, other) == paint(BoxStyle{}, note, {}, other));
+  BoxStyle narrow;
+  narrow.width_pct = 25;
+  narrow.text = 16;
+  CHECK(paint(narrow, {}, looks, other) == paint(narrow, {}, {}, other));
+}
+
 TEST_CASE("surfaces: the box's size: letters, rows and width together, within the screen (the owner, 2027-01-01)") {
   const BoxStyle home;
   CHECK(at_size(kHd, home).content_scale == doctest::Approx(0.75f));  // what was drawn until then is 133 now
@@ -1750,6 +1813,32 @@ TEST_CASE("surfaces: the box's size: letters, rows and width together, within th
   CHECK(clamped(half).size_pct == 50);
   CHECK_FALSE(at_home(twice));
   CHECK(homed(twice).size_pct == 100);
+}
+
+TEST_CASE("surfaces: no size, number of rows and size of the letters together make a box taller than the screen") {
+  for (const auto& [width, height] : {std::pair{1920.0f, 1080.0f}, std::pair{1280.0f, 800.0f}, std::pair{3840.0f, 2160.0f},
+                                      std::pair{3440.0f, 1440.0f}}) {
+    Display d = kHd;
+    d.width = width;
+    d.height = height;
+    d.content_scale = height / 1080.0f;
+    for (std::uint32_t size = kBoxSizePct.lo; size <= kBoxSizePct.hi; size += 25) {
+      for (std::uint32_t text = kBoxText.lo; text <= kBoxText.hi; ++text) {
+        float before = 0;
+        for (std::uint32_t rows = kBoxRowsRange.lo; rows <= kBoxRowsRange.hi; ++rows) {
+          BoxStyle st;
+          st.size_pct = size;
+          st.text = text;
+          st.rows = rows;
+          const BoxRect r = box_rect(at_size(d, st), st);
+          REQUIRE(r.top >= 0);
+          REQUIRE(r.top + r.height <= height + 1.0f);
+          REQUIRE(r.height >= before);  // more rows never make it smaller
+          before = r.height - 1.0f;
+        }
+      }
+    }
+  }
 }
 
 TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centre line, fractions, and where it snaps") {
@@ -1814,10 +1903,10 @@ TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centr
   CHECK(past.attach_y == AttachY::Bottom);
   CHECK(at_home(homed(past)));
   // The rows whose height is nearest, within their range.
-  CHECK(rows_for(kHd, box_height(9), TextSize::Medium) == 9);
-  CHECK(rows_for(kHd, box_height(9) + 10.0f, TextSize::Medium) == 9);
-  CHECK(rows_for(kHd, 0, TextSize::Medium) == 2);
-  CHECK(rows_for(kHd, 1e5f, TextSize::Medium) == 16);
+  CHECK(rows_for(kHd, box_height(9), 10) == 9);
+  CHECK(rows_for(kHd, box_height(9) + 10.0f, 10) == 9);
+  CHECK(rows_for(kHd, 0, 10) == 2);
+  CHECK(rows_for(kHd, 1e5f, 10) == 16);
   // The lower third: a box in the top-left corner leaves it where it is; at home it goes above the box.
   const GraceUiPanelDesc page = page_panel(kHd);
   CHECK(page_clear_of(kHd, page, tl_panel).y == page.y);
@@ -1971,8 +2060,12 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   REQUIRE(hb.top < hr.height);
   CHECK(hr.top == hb.top + hb.height + 6.0f);
   BoxStyle large = home;
-  large.text = TextSize::Large;
+  large.text = 12;
   CHECK(sheet_rect(kHd, large).width == 360.0f);
+  large.text = kBoxText.hi;  // and no larger with the largest words, nor too small to read with the smallest
+  CHECK(sheet_rect(kHd, large).width == 360.0f);
+  large.text = kBoxText.lo;
+  CHECK(sheet_rect(kHd, large).width == 270.0f);
   // Its panel: the bottom anchor's offsets for that rectangle.
   const GraceUiPanelDesc panel = bottom_panel(kHd, r);
   CHECK(panel.anchor == GRACEUI_ANCHOR_BOTTOM);
@@ -1987,8 +2080,8 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   CHECK(sheet_step(st, 0, 1).size_pct == 105);
   CHECK(sheet_step(st, 1, 1).width_pct == 36);
   CHECK(sheet_step(st, 2, -1).rows == 5);
-  CHECK(sheet_step(st, 3, 1).text == TextSize::Large);
-  CHECK(sheet_step(st, 3, -1).text == TextSize::Small);
+  CHECK(sheet_step(st, 3, 1).text == 11);
+  CHECK(sheet_step(st, 3, -1).text == 9);
   CHECK(sheet_step(st, 4, -1).opacity_pct == 75);
   CHECK(sheet_step(st, kSheetTimes, 1).times == !st.times);
   CHECK(sheet_step(st, kSheetTimes, -1).times == !st.times);
@@ -1996,12 +2089,12 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   st.size_pct = kBoxSizePct.lo;
   st.width_pct = kBoxWidthPct.hi;
   st.rows = kBoxRowsRange.lo;
-  st.text = TextSize::Large;
+  st.text = kBoxText.hi;
   st.opacity_pct = kBoxOpacityPct.hi;
   CHECK(sheet_step(st, 0, -1).size_pct == kBoxSizePct.lo);
   CHECK(sheet_step(st, 1, 1).width_pct == kBoxWidthPct.hi);
   CHECK(sheet_step(st, 2, -1).rows == kBoxRowsRange.lo);
-  CHECK(sheet_step(st, 3, 1).text == TextSize::Large);
+  CHECK(sheet_step(st, 3, 1).text == kBoxText.hi);
   CHECK(sheet_step(st, 4, 1).opacity_pct == kBoxOpacityPct.hi);
   st.attach_y = AttachY::Top;
   CHECK(sheet_step(st, kSheetReset, 1) == homed(st));

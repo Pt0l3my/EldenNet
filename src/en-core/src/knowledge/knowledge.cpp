@@ -118,9 +118,13 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 // Tarnished tells of their own life ("my mother", "back home"): unless it asks something, only the names in it find
 // anything. After a phrase of `own_thing` ("I had a") that holds for the next two words alone. `whole_names` are names
 // made of everyday words ("great rune", "lake of rot"), read whole as the names of places are, whoever is asked.
+// `[[land]]` tells of lands by their look: "the village in the snow" is none of the land at hand.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 24, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 19> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
+constexpr std::array<Field, 3> kToldLand = {required(list("says", 1, 12, 0, 32)), required(regions("regions", 4)),
+                                            regions("here", 8)};
+constexpr Spec kToldLandSpec{kToldLand};
+constexpr std::array<Field, 20> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
                                           list("here_words", 0, 16, 0, 32), list("here_not", 0, 64, 0, 32),
                                           list("self_words", 0, 128, 0, 32), list("self_not", 0, 128, 0, 32),
                                           list("kin", 0, 16, 0, 32), list("back", 0, 64, 0, 32),
@@ -130,7 +134,8 @@ constexpr std::array<Field, 19> kAliases = {required(integer("schema", 1, 1)), l
                                           list("own_life", 0, 96, 0, 32), list("own_thing", 0, 48, 0, 32),
                                           list("whole_names", 0, 64, 0, 32),
                                           list("names", 0, 255, 1, 24), list("ordinary", 0, 255, 0, 120),
-                                          integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec)};
+                                          integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec),
+                                          tables("land", 0, 16, &kToldLandSpec)};
 constexpr Spec kAliasesSpec{kAliases};
 constexpr std::array<Field, 3> kWords = {required(integer("schema", 1, 1)), list("everyday", 0, 255, 0, 120),
                                         list("as_typed", 0, 255, 0, 120)};
@@ -1216,6 +1221,14 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         for (const std::string& some : strings_at(*t, "ordinary")) {
           for (const std::string& w : topic_words(some)) k.spelling_.add_known(w);
         }
+        if (const auto* lands = (*t)["land"].as_array()) {
+          for (std::size_t i = 0; i < lands->size(); ++i) {
+            const toml::table& at = *lands->get(i)->as_table();
+            ToldLand land{{}, strings_at(at, "regions"), strings_at(at, "here")};
+            for (const std::string& w : strings_at(at, "says")) land.says.push_back(topic_words(w));
+            k.told_lands_.push_back(std::move(land));
+          }
+        }
         if (const auto* as = (*t)["alias"].as_array()) {
           for (std::size_t i = 0; i < as->size(); ++i) {
             const toml::table& at = *as->get(i)->as_table();
@@ -1385,6 +1398,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   for (const Persona& p : pack.personas) {
     KnowledgePersona info;
     info.id = p.id;
+    info.called = called_by(p.names());
     const nlohmann::json& rec = p.record;
     if (const auto own = rec.find("private"); own != rec.end() && own->is_object()) {
       if (const auto ties = own->find("ties"); ties != own->end() && ties->is_array()) {

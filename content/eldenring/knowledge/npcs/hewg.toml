@@ -78,7 +78,7 @@ when      = ["!since('forgetting')"]
 mode      = "asked"
 spoiler   = 0
 certainty = "fact"
-text      = "You do not die here. You have stood at this anvil for one Tarnished after another, for a very long time."
+text      = "You do not die here. You have worked at this anvil for one Tarnished after another, for a very long time."
 
 # What they keep to themselves (held to V42, 2026-12-25).
 
@@ -89,7 +89,8 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 priority  = 30
-text      = "You pray in a low voice when nobody is at the anvil. Asked what for, you say that your prayers are your own."
+# V127: "Asked what for" was taken for the answer to a bare "For whom?" about his work.
+text      = "You pray in a low voice when nobody is at the anvil, and to whoever speaks of it you say that your prayers are your own."
 
 [[segment]]
 id        = "me_kept"

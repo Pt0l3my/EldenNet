@@ -133,7 +133,7 @@ known topic fact s0 text lore.history.shattering.war#queen
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame an enemy from outside the land.
 known topic fact s0 text lore.history.shattering.war#since_the_war
-    The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
+    The war of the Shattering ended long ago. Even so, many of its soldiers still stand where it left them.
 known topic fact s0 text lore.history.shattering.ruins
     Some of what lies in ruins was broken in the war of the Shattering, and some long before it. Few are left to build
     any of it up again.
@@ -217,7 +217,7 @@ known topic fact s0 text lore.powers.grace.tarnished#returning
 known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.grace.tarnished#why
-    Why grace was taken from the Tarnished's forebears, folk do not know.
+    Why grace was taken from the Tarnished's forebears, and why they were sent away, folk do not know.
 known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
@@ -533,7 +533,7 @@ known topic rumour s0 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
 known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
-    There is talk among warriors of a festival of arms at Redmane Castle.
+    There is talk among warriors of a festival of arms at Redmane Castle in Caelid.
 known topic rumour s0 text lore.places.caelid.redmane_castle#dunes
     Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 known topic rumour s0 text lore.places.caelid.cathedral
@@ -632,8 +632,8 @@ known topic rumour s0 v0 lore.places.leyndell.peril#streets
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
+    Godrick, the lord of Stormveil, rules Limgrave. He is of the old golden line, and is feared, not loved. It is said
+    that those who go up to serve him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     Margit, a horned warden, has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.limgrave.fort_haight
@@ -683,7 +683,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.animals
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
-    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
+    A finger maiden serves the Two Fingers and guides one Tarnished, turning the common runes they gather into strength.
 known topic rumour s0 text lore.powers.grace.tarnished#eyes
     Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
     forebears, their eyes went dull.
@@ -751,7 +751,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -783,13 +783,13 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -846,7 +846,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
@@ -854,7 +854,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -883,8 +883,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
 + known topic fact s2 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 + known topic fact s2 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s2 text lore.places.altus.plateau#lux
@@ -921,13 +921,13 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -950,7 +950,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -998,7 +998,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
@@ -1006,7 +1006,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s2 v2 lore.places.gelmir.talk#now
     The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
@@ -1039,7 +1039,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1102,7 +1102,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
@@ -1110,7 +1110,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s2 v2 lore.places.gelmir.talk#now
     The talk on Mount Gelmir, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
@@ -1141,8 +1141,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
 + known topic fact s2 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 + known topic fact s2 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s2 text lore.places.altus.plateau#lux
@@ -1198,9 +1198,10 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
-    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+    Fighters from every road are gathering at Redmane Castle in Caelid for a festival of arms, to give Radahn his last
+    battle.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now
@@ -1221,7 +1222,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
-    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
+    Godrick, the lord of Stormveil Castle, holds a Great Rune. Past his castle the road goes on north to Liurnia and its
+    lake.
 
 == millicent @ late_on
 = as @ fresh
@@ -1288,7 +1290,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.caves#gaol_cave
     The duellist out of his wits, who was at the back of the Gaol Cave, is there no more. The cave is by the swamp east
     of Fort Gael, and it is full of cells.
@@ -1322,7 +1324,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     Leyndell's soldiers are gone from its streets since the ash fell. The few things that still prowl there are
     monsters.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s2 v2 lore.places.limgrave.talk#now
@@ -1353,8 +1355,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
 + known topic fact s2 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 + known topic fact s2 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s2 text lore.places.altus.plateau#lux
@@ -1397,7 +1399,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
-    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+    Fighters from every road are gathering at Redmane Castle in Caelid for a festival of arms, to give Radahn his last
+    battle.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
     The talk by the lake is of the academy's queen, who has been beaten in her own hall, and lives.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1422,8 +1425,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
 + known topic fact s2 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk wear flowers on their hoods and
+    dance without end. Strangers are warned away.
 + known topic fact s2 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s2 text lore.places.altus.plateau#lux
@@ -1454,7 +1457,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic rumour s1 v1 lore.places.limgrave.talk#now

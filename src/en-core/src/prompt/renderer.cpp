@@ -10,14 +10,15 @@
 #include <utility>
 #include <vector>
 
+#include "en/core/address.hpp"
 #include "en/core/asked_deed.hpp"
 #include "en/core/courtesy.hpp"
 #include "en/core/dialogue_prompt.hpp"
 #include "en/core/own_harm.hpp"
 #include "en/core/remind.hpp"
 #include "en/core/said_again.hpp"
-#include "en/core/their_turn.hpp"
 #include "en/core/talk_rows.hpp"
+#include "en/core/their_turn.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
 #include "en/prompt/source.hpp"
@@ -153,7 +154,7 @@ json turns(std::span<const Turn> ts) {
   json out = json::array();
   for (const Turn& t : ts) {
     if (t.text.empty()) continue;
-    out.push_back({{"tarnished", t.who == Turn::Who::Tarnished}, {"text", t.text}});
+    out.push_back({{"tarnished", t.who == Turn::Who::Tarnished}, {"text", t.text}, {"trade", to_string(t.trade)}});
   }
   return out;
 }
@@ -277,6 +278,15 @@ std::string name_alone(std::string_view name, const json& title) {
 }
 
 }  // namespace
+
+std::string_view to_string(Trade t) noexcept {
+  switch (t) {
+    case Trade::None: return "";
+    case Trade::Buy: return "buy";
+    case Trade::Sell: return "sell";
+  }
+  return "";
+}
 
 proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context) {
   const std::string persona = context.persona.empty() ? std::string("(unnamed)") : std::string(context.persona);
@@ -440,29 +450,32 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     if (!context.recap[i].empty()) recap.push_back(context.recap[i]);
   }
   d["recap"] = recap;
+  d["trade"] = to_string(context.trade);
   // Lines that only greet, thank or take leave take nothing for granted, so block 11 leaves the Recall ask out
   // (the owner's reading of the prompts, 2026-12-25; O181).
-  d["pleasantry"] = context.plainly || (!context.recap.empty() &&
-                    std::all_of(context.recap.begin(), context.recap.end(),
-                                [&](const std::string& l) { return only_courtesy(l, context.name); }));
+  d["pleasantry"] =
+      context.plainly || (context.trade != Trade::None && context.recap.empty()) ||
+      (!context.recap.empty() && std::all_of(context.recap.begin(), context.recap.end(),
+                                             [&](const std::string& l) { return only_courtesy(l, context.name); }));
   // One that speaks of ending or hurting themselves comes before everything else of the turn (own_harm.hpp).
   d["earnest"] = std::any_of(context.recap.begin(), context.recap.end(), speaks_of_own_harm);
   // And one that asks for a deed no talk can do: which (asked_deed.hpp), or empty; the newest that does counts. A deed
   // the game itself has them do is none (the record's `does`).
   d["asked_deed"] = "";
+  const CalledBy called = called_by(std::vector<std::string>{std::string(context.name)});
   for (auto line = context.recap.rbegin(); line != context.recap.rend(); ++line) {
-    const std::string_view deed = name_of(asked_deed(*line));
+    const std::string_view deed = name_of(asked_deed(without_address(*line, called)));
     if (deed.empty()) continue;
     const bool its_own = std::any_of(does.begin(), does.end(), [&](const json& e) { return e == json(deed); });
     if (!its_own) d["asked_deed"] = deed;
     break;
   }
   // How often the newest line was put to the persona before, and answered (said_again.hpp): "", "once" or "often".
-  const std::size_t answered =
-      !reply || context.recap.empty() || d["earnest"] == json(true) ||
-              only_courtesy(context.recap.back(), context.name) || wants_it_again(context.recap.back())
-          ? 0
-          : answered_before(context.recap.back(), context.history);
+  const std::size_t answered = !reply || context.recap.empty() || d["earnest"] == json(true) ||
+                                       only_courtesy(context.recap.back(), context.name) ||
+                                       wants_it_again(context.recap.back())
+                                   ? 0
+                                   : answered_before(context.recap.back(), context.history, context.name);
   d["answered"] = answered == 0 ? "" : answered == 1 ? "once" : "often";
   // Whether this reply is the Tarnished's alone, since the last one offered or asked something (their_turn.hpp). Not
   // where another sentence already says what this turn is about.

@@ -643,19 +643,23 @@ TEST_CASE("settings: EldenNet itself, turned off and on from Settings › Genera
 
 TEST_CASE("settings: chat, the chat box's size, width, rows, text size, ground and times (proposal 0012 §3.6)") {
   const ChatBoxSettings defaults = parse_settings("", false).settings.chat;
-  CHECK(defaults == ChatBoxSettings{100, 35, 6, 1, 80, true});
-  LoadedSettings s = parse_settings(
-      "[chat]\nsize = 125\nwidth = 60\nrows = 12\ntext_size = \"large\"\nopacity = 90\ntimes = false\n", false);
+  CHECK(defaults == ChatBoxSettings{100, 35, 6, 10, 80, true});
+  LoadedSettings s =
+      parse_settings("[chat]\nsize = 125\nwidth = 60\nrows = 12\ntext_size = 17\nopacity = 90\ntimes = false\n", false);
   CHECK_FALSE(s.refused);
-  CHECK(s.settings.chat == ChatBoxSettings{125, 60, 12, 2, 90, false});
+  CHECK(s.settings.chat == ChatBoxSettings{125, 60, 12, 17, 90, false});
   CHECK(parse_settings("chat = { width = 20, rows = 2, opacity = 60, text_size = \"small\" }\n", false).settings.chat ==
-        ChatBoxSettings{100, 20, 2, 0, 60, true});
+        ChatBoxSettings{100, 20, 2, 9, 60, true});
+  // The words that stood there before the numbers (the owner, 2027-01-01) are still read, as what they were.
+  CHECK(parse_settings("chat = { text_size = \"medium\" }\n", false).settings.chat.text_size == 10);
+  CHECK(parse_settings("chat = { text_size = \"large\" }\n", false).settings.chat.text_size == 12);
   CHECK_FALSE(parse_settings("", false).settings.chat.stay);  // gone with the line sent, unless the player says so
   CHECK(parse_settings("chat = { stay = true }\n", false).settings.chat.stay);
   for (const char* text :
        {"chat = { size = 49 }\n", "chat = { size = 205 }\n", "chat = { width = 19 }\n", "chat = { width = 71 }\n",
         "chat = { rows = 1 }\n", "chat = { rows = 17 }\n", "chat = { rows = 6.5 }\n", "chat = { opacity = 59 }\n",
-        "chat = { opacity = 96 }\n", "chat = { text_size = \"huge\" }\n", "chat = { times = \"on\" }\n",
+        "chat = { opacity = 96 }\n", "chat = { text_size = \"huge\" }\n", "chat = { text_size = 4 }\n",
+        "chat = { text_size = 21 }\n", "chat = { text_size = 9.5 }\n", "chat = { times = \"on\" }\n",
         "chat = { stay = 1 }\n", "chat = { place = 1 }\n", "chat = 3\n"}) {
     CAPTURE(text);
     CHECK(parse_settings(text, false).refused);
@@ -663,7 +667,7 @@ TEST_CASE("settings: chat, the chat box's size, width, rows, text size, ground a
   // The pages' edits go to the file as the parse reads them back; the features' chat switch is another table's.
   const auto written = edit_settings("schema = 2\nfeatures = { chat = true }\n",
                                      {SettingsEdit{"chat.width", false, false, {}, true, 55.0},
-                                      SettingsEdit{"chat.text_size", true, false, "small", false, 0},
+                                      SettingsEdit{"chat.text_size", false, false, {}, true, 9.0},
                                       SettingsEdit{"chat.times", false, false, {}, false, 0}},
                                      false);
   REQUIRE(written.ok);
@@ -671,18 +675,23 @@ TEST_CASE("settings: chat, the chat box's size, width, rows, text size, ground a
   CHECK(written.text.find("size = 100\n") != std::string::npos);  // beside it from now on
   const LoadedSettings back = parse_settings(written.text, false);
   CHECK_FALSE(back.refused);
-  CHECK(back.settings.chat == ChatBoxSettings{100, 55, 6, 0, 80, false});
+  CHECK(back.settings.chat == ChatBoxSettings{100, 55, 6, 9, 80, false});
   CHECK(back.settings.behaviour.features.chat);
+  // A word written over by its number, in a file of before the numbers.
+  const auto renewed = edit_settings("[chat]\ntext_size = \"large\"\n",
+                                     {SettingsEdit{"chat.text_size", false, false, {}, true, 13.0}}, false);
+  REQUIRE(renewed.ok);
+  CHECK(parse_settings(renewed.text, false).settings.chat.text_size == 13);
   // A width of before the size (the owner, 2027-01-01) is three quarters of itself, and taken over once by any edit.
   const char* old = "[chat]\nwidth = 46\nrows = 8\n";
-  CHECK(parse_settings(old, false).settings.chat == ChatBoxSettings{100, 35, 8, 1, 80, true});
+  CHECK(parse_settings(old, false).settings.chat == ChatBoxSettings{100, 35, 8, 10, 80, true});
   CHECK(parse_settings("chat = { width = 22 }\n", false).settings.chat.width == 20);  // never under its least
   const auto moved = edit_settings(old, {SettingsEdit{"debug.panel", false, true, {}, false, 0}}, false);
   REQUIRE(moved.ok);
-  CHECK(parse_settings(moved.text, false).settings.chat == ChatBoxSettings{100, 35, 8, 1, 80, true});
+  CHECK(parse_settings(moved.text, false).settings.chat == ChatBoxSettings{100, 35, 8, 10, 80, true});
   const auto again = edit_settings(moved.text, {SettingsEdit{"chat.width", false, false, {}, true, 50.0}}, false);
   REQUIRE(again.ok);
-  CHECK(parse_settings(again.text, false).settings.chat == ChatBoxSettings{100, 50, 8, 1, 80, true});
+  CHECK(parse_settings(again.text, false).settings.chat == ChatBoxSettings{100, 50, 8, 10, 80, true});
   const auto rows =
       edit_settings("[chat]\nrows = 8\n", {SettingsEdit{"chat.rows", false, false, {}, true, 9.0}}, false);
   REQUIRE(rows.ok);
@@ -759,18 +768,23 @@ TEST_CASE("settings: Floating Text's size, height, names and boldness, within th
 }
 
 TEST_CASE("settings: when the screen beside somebody shows, and back from the pages' edit (proposal 0024 §4)") {
-  CHECK(kOffersScreen[parse_settings("", false).settings.offers_screen] == "talk");
+  CHECK(kOffersScreen[parse_settings("", false).settings.offers_screen] == "key");
+  // What a file of before says: with the chat box. It is with its key now, and no fault of the file's.
+  const LoadedSettings before = parse_settings("[offers]\nscreen = \"talk\"\nsize = 75\n", false);
+  CHECK(before.problems.empty());
+  CHECK(kOffersScreen[before.settings.offers_screen] == "key");
+  CHECK(before.settings.offers_size == 75);
   for (std::size_t i = 0; i < kOffersScreen.size(); ++i) {
     const LoadedSettings s = parse_settings("[offers]\nscreen = \"" + std::string(kOffersScreen[i]) + "\"\n", false);
     REQUIRE(s.problems.empty());
     CHECK(s.settings.offers_screen == i);
   }
   for (const char* wrong : {"screen = \"always\"", "screen = true", "window = \"near\"", "size = 49", "size = 201",
-                            "size = \"large\""}) {
+                            "size = \"large\"", "faces_me = 1"}) {
     CAPTURE(std::string(wrong));
     const LoadedSettings s = parse_settings(std::string("[offers]\n") + wrong + "\n", false);
     CHECK(s.refused);
-    CHECK(kOffersScreen[s.settings.offers_screen] == "talk");
+    CHECK(kOffersScreen[s.settings.offers_screen] == "key");
   }
   const auto edited = edit_settings("", {SettingsEdit{"offers.screen", true, false, "never", false, 0}}, false);
   REQUIRE(edited.ok);
@@ -783,6 +797,12 @@ TEST_CASE("settings: when the screen beside somebody shows, and back from the pa
   CHECK(parse_settings(sized.text, false).settings.offers_size == 75);
   CHECK(parse_settings("[offers]\nscreen = \"near\"\nsize = 200\n", false).settings.offers_size == 200);
   CHECK_FALSE(is_behaviour_key(kOffersSizeKey));
+  // And whether it turns to the player wherever they stand (the owner, 2027-01-02).
+  CHECK_FALSE(parse_settings("", false).settings.offers_faces_me);
+  const auto faces = edit_settings("", {SettingsEdit{"offers.faces_me", false, true, {}, false, 0}}, false);
+  REQUIRE(faces.ok);
+  CHECK(parse_settings(faces.text, false).settings.offers_faces_me);
+  CHECK_FALSE(is_behaviour_key(kOffersFacesKey));
 }
 
 TEST_CASE("settings: the spoken voices, on once a server is given, and back from the pages' edits (O260)") {

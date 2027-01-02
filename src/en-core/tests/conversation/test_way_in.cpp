@@ -10,7 +10,9 @@
 #include "../snapshots.hpp"
 #include "../test_files.hpp"
 #include "en/core/answer_meant.hpp"
+#include "en/core/calls.hpp"
 #include "en/core/core.hpp"
+#include "en/core/talk_rows.hpp"
 #include "en/core/way_in.hpp"
 
 using namespace en;
@@ -82,9 +84,24 @@ TEST_CASE("the way in: what stops it, and what the player is told") {
     w.offered = false;
     w.want();
     w.step();
+    CHECK(w.notes.empty());  // not by one look
+    w.step(WayIn::kOfferMs);
     CHECK(w.opened.empty());
     CHECK(w.notes == std::vector<What>{What::Far});
     CHECK(w.notice == "Step closer to Lamp keeper: the game doesn't offer the talk from here.");
+  }
+  SUBCASE("the offer is away as the button is pressed, and back a moment later") {
+    Way w;
+    w.offered = false;
+    w.want();
+    w.step();
+    w.step();
+    CHECK(w.opened.empty());
+    w.offered = true;
+    w.step();
+    CHECK(w.opened.size() == 1);
+    CHECK(w.notes == std::vector<What>{What::Asked});
+    CHECK(w.notice.empty());
   }
   SUBCASE("the shell sees that it doesn't") {
     Way w;
@@ -93,6 +110,16 @@ TEST_CASE("the way in: what stops it, and what the player is told") {
     w.way.opened(kKeeper, TalkEnd::NotOffered);
     w.step();
     CHECK(w.notes == std::vector<What>{What::Asked, What::Far});
+  }
+  SUBCASE("something else is offered there first") {
+    Way w;
+    w.want();
+    w.step();
+    w.way.opened(kKeeper, TalkEnd::OtherAct);
+    w.step();
+    CHECK(w.notes == std::vector<What>{What::Asked, What::OtherAct});
+    CHECK(w.notice ==
+          "The game offers something else here first, such as a thing to pick up. Then ask Lamp keeper again.");
   }
   SUBCASE("it didn't come about, or the player's own key came first") {
     Way w;
@@ -195,7 +222,10 @@ struct Stall {
   std::size_t calls = 0;
   bool offer = true, window = false;
   std::uint32_t line = 0;
+  bool sells = false;  // "Sell" leads to the player's own goods, and not to some page of the game's
   float far_m = 2.0f;  // from the Tarnished
+  float bearing = 3.0f;
+  std::vector<std::string> kept;  // of the Tarnished's lines, as the journey has them
 
   explicit Stall(bool on = true, const char* build = "") {
     REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
@@ -214,6 +244,9 @@ struct Stall {
     if (last.open_talk) open_talk.push_back(last.open_talk->body);
     if (last.choose) chosen.push_back(*last.choose);
     for (const WayNote& n : last.way) way.push_back(n.what);
+    for (const Commit& c : last.commits) {
+      if (c.kind == Commit::Kind::PlayerSaid) kept.push_back(c.text);
+    }
     for (const proto::Toast& x : last.ui.toasts) {
       if (std::find(toasts.begin(), toasts.end(), x.text) == toasts.end()) toasts.push_back(x.text);
     }
@@ -232,7 +265,7 @@ struct Stall {
       c.handle = kKeeper;
       c.param = 81100;
       c.dist_m = far_m;
-      c.bearing_deg = 3.0f;
+      c.bearing_deg = bearing;
       c.hp = proto::Meter{100, 100};
       (void)s.chars.try_push_back(c);
       if (offer) {
@@ -254,9 +287,15 @@ struct Stall {
     look(1'000);
     (void)event(proto::UiEvent{proto::UiEvent::OpenChat{}});
     look(500);
+    beside();
+  }
+  // Their list read, whether a box is open or not.
+  void beside() {
+    look(500);
     TalkRows rows;
     rows.body = kKeeper;
-    rows.rows = {{4, "Buy lamps", TalkRow::Leads::Shop}, {6, "Sell", TalkRow::Leads::Other}};
+    rows.rows = {{4, "Buy lamps", TalkRow::Leads::Shop},
+                 {6, "Sell", sells ? TalkRow::Leads::Sell : TalkRow::Leads::Other}};
     (void)feed(CoreInput{CoreInput::Rows{std::move(rows)}});
     look(200);
   }
@@ -277,7 +316,7 @@ struct Stall {
     q.id = 11;
     q.list = true;
     q.answers = {{4, "Buy lamps", TalkRow::Leads::Shop, true}};
-    if (has_it) q.answers.push_back({6, "Sell", TalkRow::Leads::Other, true});
+    if (has_it) q.answers.push_back({6, "Sell", sells ? TalkRow::Leads::Sell : TalkRow::Leads::Other, true});
     q.answers.push_back({9, "Leave", TalkRow::Leads::Leave, true});
     q.whole = true;
     (void)feed(CoreInput{CoreInput::Question{std::move(q)}});
@@ -305,7 +344,7 @@ TEST_CASE("the way in through the core: \"Sell\" opens the game's talk and its l
     CHECK(r.calls == before);                            // the person says nothing to it
     CHECK(r.last.ui.chat.view == proto::BoxView::Open);  // it holds the keys until the talk is there
     r.talk_opens();
-    CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6}});
+    CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
     CHECK(r.calls == before);
     CHECK(r.way == std::vector<What>{What::Asked, What::Opened, What::Chosen});
     (void)r.feed(CoreInput{CoreInput::Chosen{11, ChoiceEnd::Done}});
@@ -333,7 +372,7 @@ TEST_CASE("the way in through the core: our talk ends as the game's begins, a li
       r.look(200);
       REQUIRE(r.open_talk.size() == 1);
       r.talk_opens(true, line_first);
-      CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6}});
+      CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
       CHECK(r.way == std::vector<What>{What::Asked, What::Opened, What::Chosen});
       CHECK(r.toasts.empty());
     }
@@ -393,7 +432,257 @@ TEST_CASE("the way in through the core: \"Buy\" on a good leads to the entry who
   REQUIRE(r.last.ui.person);
   CHECK(r.last.ui.person->open == 4);  // stays until the talk is there
   r.talk_opens();
-  CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 0, 4}});
+  CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 0, 4, 3}});
+}
+
+// The owner, 2027-01-01: the player's own goods on the floating menu, where the one beside them buys.
+TEST_CASE(
+    "the way in through the core: what the player would sell shows beside them, and its button leads to that entry") {
+  Stall r;
+  r.sells = true;
+  r.box();
+  (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Can I sell you something?", {}, {}}});
+  r.look(200);
+  REQUIRE(r.last.ui.person);
+  CHECK(r.last.ui.person->open == 6);
+  CHECK(r.last.ui.person->selling);
+  CHECK(r.calls == 1);         // a line of the Tarnished's, answered as any other
+  CHECK(r.open_talk.empty());  // and nothing of the game's opened yet
+  (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"And what do you sell?", {}, {}}});
+  r.look(200);
+  REQUIRE(r.last.ui.person);
+  CHECK(r.last.ui.person->open == 4);
+  CHECK_FALSE(r.last.ui.person->selling);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Sell", {}, {}}});
+  r.look(200);
+  REQUIRE(r.last.ui.person);
+  CHECK(r.last.ui.person->open == 6);
+  (void)r.event(proto::UiEvent{proto::UiEvent::Buy{101}});
+  r.look(200);
+  CHECK(r.open_talk == std::vector<proto::ChrHandle>{kKeeper});
+  r.talk_opens();
+  CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
+}
+
+// The owner, 2027-01-01: the entries on the screen beside somebody can be pressed, with no box of ours open.
+TEST_CASE("an entry pressed beside somebody: said to them, or the game's own page of it, and no box comes") {
+  const auto ask = [](const char* words, proto::ChrHandle whom = kKeeper) {
+    return proto::UiEvent{proto::UiEvent::Ask{whom, words}};
+  };
+  SUBCASE("a line of the Tarnished's, the talk begun for it") {
+    Stall r;
+    r.beside();
+    REQUIRE(r.last.ui.person);
+    CHECK_FALSE(r.last.ui.person->talking);
+    // What is kept of it, in the journey and for the logs: that the Tarnished turned to their wares. The entry's words
+    // are the game's, and no box has shown the list in this talk.
+    std::vector<std::string> titles;
+    CallRecord calls;
+    const auto take = [&] {
+      for (const CallNote& n : r.last.calls) calls.note(n, 1000);
+      for (const auto& q : r.last.requests) {
+        const auto told = calls.game_titles(q.id);
+        titles.assign(told.begin(), told.end());
+      }
+    };
+    (void)r.event(ask("Buy lamps"));
+    take();
+    CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+    CHECK(r.last.ui.chat.state != proto::ConvState::Closed);
+    CHECK(r.kept == std::vector<std::string>{std::string(kToTheirWares)});
+    CHECK(std::find(titles.begin(), titles.end(), "Buy lamps") != titles.end());
+    r.look(200);
+    CHECK(r.calls == 1);
+    CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+    REQUIRE(r.last.ui.person);
+    CHECK(r.last.ui.person->talking);
+    CHECK(r.last.ui.person->open == 4);  // and their goods beside them
+    CHECK(r.open_talk.empty());
+    // Once more in the same talk, its box gone.
+    (void)r.event(ask("Buy lamps"));
+    r.look(200);
+    CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+  }
+  // The owner, 2027-01-02: "can you make it so that the floating NPC menu does not open up with chatbox? those should
+  // open/close separately."
+  SUBCASE("the box and the goods have nothing to do with each other") {
+    Stall r;
+    r.beside();
+    (void)r.event(ask("Buy lamps"));
+    r.look(200);
+    const auto goods = [&] { return r.last.ui.person && r.last.ui.person->open == 4; };
+    REQUIRE(goods());
+    // The box opened over them, and closed: the goods stay.
+    (void)r.event(proto::UiEvent{proto::UiEvent::OpenChat{}});
+    r.look(200);
+    REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+    CHECK(goods());
+    (void)r.event(proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, {}, {}}});
+    r.look(20'000);
+    REQUIRE(r.last.ui.chat.view != proto::BoxView::Open);
+    CHECK(goods());
+    (void)r.event(proto::UiEvent{proto::UiEvent::PutAway{}});
+    r.look(200);
+    REQUIRE(r.last.ui.person);
+    CHECK_FALSE(r.last.ui.person->open);
+    // An entry pressed beside the open box leaves it open, with what is typed in it.
+    r.box();
+    (void)r.event(ask("Buy lamps"));
+    CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+    r.look(3'000);
+    CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+    CHECK(goods());
+  }
+  SUBCASE("they stay past the end of a talk in which nothing more is said") {
+    Stall r;
+    r.beside();
+    (void)r.event(ask("Buy lamps"));
+    r.look(150'000);
+    REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
+    REQUIRE(r.last.ui.person);
+    CHECK(r.last.ui.person->open == 4);
+    // The game offers no talk while the player looks elsewhere, or goes a few steps; and they go as the player does.
+    r.offer = false;
+    r.bearing = 170.0f;
+    r.far_m = 9.0f;
+    r.look(5'000);
+    REQUIRE(r.last.ui.person);
+    CHECK(r.last.ui.person->open == 4);
+    CHECK_FALSE(r.last.ui.person->name.empty());
+    r.far_m = 60.0f;
+    r.look(1'000);
+    CHECK_FALSE(r.last.ui.person);
+  }
+  SUBCASE("what leads to a page of the game's needs no talk of ours") {
+    Stall r;
+    r.beside();
+    const std::size_t before = r.calls;
+    (void)r.event(ask("Sell"));
+    REQUIRE(r.last.ui.person);
+    CHECK(r.last.ui.person->leads);
+    r.look(200);
+    CHECK(r.open_talk == std::vector<proto::ChrHandle>{kKeeper});
+    CHECK(r.calls == before);
+    r.talk_opens();
+    CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
+    CHECK(r.calls == before);
+  }
+  SUBCASE("somebody else's entry came too late") {
+    Stall r;
+    r.beside();
+    (void)r.event(ask("Buy lamps", proto::ChrHandle{0x999}));
+    r.look(200);
+    CHECK(r.calls == 0);
+    CHECK(r.open_talk.empty());
+    CHECK(r.last.ui.chat.state == proto::ConvState::Closed);
+  }
+  SUBCASE("what was typed before waits for the next box") {
+    Stall r;
+    r.box();
+    (void)r.event(proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "And the ferry?", {}}});
+    r.look(500);
+    REQUIRE(r.last.ui.chat.view != proto::BoxView::Open);
+    (void)r.event(ask("Buy lamps"));
+    r.look(200);
+    CHECK(r.calls == 1);
+    (void)r.event(proto::UiEvent{proto::UiEvent::OpenChat{}});
+    CHECK(r.last.ui.chat.view == proto::BoxView::Open);
+    CHECK(r.last.ui.chat.draft == "And the ferry?");
+  }
+  // An entry clicked beside the box while half a line stands in it: the box goes with the click (`leaves`), or as the
+  // game's own talk comes, and answers with what was in it.
+  SUBCASE("half a line in the box as an entry beside it is clicked stands in the next box") {
+    for (const char* entry : {"Buy lamps", "Sell"}) {
+      for (const bool leaves : {true, false}) {
+        CAPTURE(entry);
+        CAPTURE(leaves);
+        Stall r(true, "2.7.2.0-ww");  // whose own talk is told, so that our box lets go as it begins
+        r.box();
+        REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+        const proto::UiEvent half{proto::UiEvent::Close{proto::CloseReason::Shut, "And the fer", {}}};
+        (void)r.event(proto::UiEvent{proto::UiEvent::Submit{entry, {}, leaves}});
+        bool shut = false;
+        const auto goes = [&] {
+          if (shut || r.last.ui.chat.view == proto::BoxView::Open) return;
+          (void)r.event(half);
+          shut = true;
+        };
+        goes();
+        r.look(200);
+        goes();
+        if (std::string_view(entry) == "Sell") {
+          r.offer = false;
+          r.line = 41;  // their own first words: our box lets go here, and another stands with their list later
+          r.look(200);
+          goes();
+          CHECK(shut);
+          r.talk_opens();
+          CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
+          (void)r.feed(CoreInput{CoreInput::Chosen{11, ChoiceEnd::Done}});
+          r.window = false;
+          (void)r.feed(CoreInput{CoreInput::Question{}});
+          r.offer = true;
+          r.look(6'000);
+        }
+        if (!shut) {
+          CHECK_FALSE(leaves);  // the box is still there, with what stands in it
+          continue;
+        }
+        (void)r.event(proto::UiEvent{proto::UiEvent::OpenChat{}});
+        r.look(200);
+        REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+        CHECK(r.last.ui.chat.draft == "And the fer");
+        CHECK(r.kept.size() <= 1);
+      }
+    }
+  }
+  // An entry is no draft: in the box it would be joined with what the player types, and be known as the game's no more.
+  SUBCASE("one that waited for their answer as the talk ended is gone with it") {
+    for (const bool boxed : {false, true}) {
+      CAPTURE(boxed);
+      Stall r;
+      if (boxed) {
+        r.box();
+      } else {
+        r.beside();
+      }
+      const auto press = [&](const char* words) {
+        (void)r.event(boxed ? proto::UiEvent{proto::UiEvent::Submit{words, {}, {}}} : ask(words));
+      };
+      press("Buy lamps");
+      press("Buy lamps");  // their answer to the first is still to come
+      r.look(200);
+      CHECK(r.calls == 1);
+      REQUIRE(r.kept == std::vector<std::string>{std::string(kToTheirWares)});
+      r.far_m = 60.0f;  // they are left standing
+      r.look(20'000);
+      REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
+      r.far_m = 2.0f;
+      r.look(6'000);
+      r.box();
+      REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+      CHECK(r.last.ui.chat.draft.empty());
+      CHECK_FALSE(r.told("Buy lamps"));
+      const std::string line = r.last.ui.chat.draft + " And the ferry?";
+      (void)r.event(proto::UiEvent{proto::UiEvent::Submit{line, {}, {}}});
+      r.look(200);
+      CHECK(r.kept == std::vector<std::string>{std::string(kToTheirWares), "And the ferry?"});
+    }
+  }
+  SUBCASE("and what the player typed themselves comes back as before") {
+    Stall r;
+    r.box();
+    (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Is the ford open?", {}, {}}});
+    (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"And the ferry?", {}, {}}});
+    r.look(200);
+    r.far_m = 60.0f;
+    r.look(20'000);
+    REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
+    r.far_m = 2.0f;
+    r.look(6'000);
+    r.box();
+    CHECK(r.last.ui.chat.draft == "And the ferry?");
+  }
 }
 
 TEST_CASE("the way in through the core: what stops it") {
@@ -404,6 +693,8 @@ TEST_CASE("the way in through the core: what stops it") {
     r.look(300);
     (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Sell", {}, {}}});
     r.look(200);
+    CHECK_FALSE(r.told("the game doesn't offer the talk from here"));  // it may be back in a moment
+    r.look(WayIn::kOfferMs);
     CHECK(r.open_talk.empty());
     CHECK(r.told("the game doesn't offer the talk from here"));
   }

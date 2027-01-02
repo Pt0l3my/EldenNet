@@ -228,6 +228,9 @@ known topic fact s0 text lore.figures.golden_lineage.godrick#grafting
 known topic fact s0 text lore.history.age_of_the_tree.before_the_war
     Before the Shattering one throne and one Order ruled the whole land. There were markets, folk had their wits, and
     the dead went to their rest.
+known topic fact s0 text lore.history.age_of_the_tree.storm_king
+    Long before Godrick, Stormveil had a king of its own. War-hawks served him, and the storm about its walls was
+    fiercer in his day than it is now.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -239,7 +242,7 @@ known topic fact s0 text lore.history.shattering.war#queen
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.history.shattering.war#since_the_war
-    The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
+    The war of the Shattering ended long ago. Even so, many of its soldiers still stand where it left them.
 known topic fact s0 text lore.history.shattering.ruins
     Some of what lies in ruins was broken in the war of the Shattering, and some long before it. Few are left to build
     any of it up again.
@@ -344,8 +347,8 @@ known topic fact s0 text lore.places.limgrave.east_woods#ruins
 known topic fact s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic fact s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
-    who go up to serve him do not come down whole.
+    Godrick, the lord of Stormveil, rules Limgrave. He is of the old golden line, and is feared, not loved. It is said
+    that those who go up to serve him do not come down whole.
 known topic fact s0 v0 lore.places.limgrave.castle#warden
     Margit, a horned warden, has long barred the bridge to Stormveil Castle against all comers.
 known topic fact s0 text lore.places.limgrave.church
@@ -489,7 +492,7 @@ known topic fact s0 text lore.powers.grace.tarnished#returning
 known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.grace.tarnished#why
-    Why grace was taken from the Tarnished's forebears, folk do not know.
+    Why grace was taken from the Tarnished's forebears, and why they were sent away, folk do not know.
 known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
@@ -774,7 +777,7 @@ known topic rumour s0 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
 known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
-    There is talk among warriors of a festival of arms at Redmane Castle.
+    There is talk among warriors of a festival of arms at Redmane Castle in Caelid.
 known topic rumour s0 v0 lore.places.caelid.talk#now
     The talk in Caelid is, as ever, of the rot, and of the soldiers who try to burn it back.
 known topic rumour s0 text lore.places.caelid.animals
@@ -1007,7 +1010,7 @@ known topic rumour s0 text lore.powers.dragons.ancient#cult
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
-    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
+    A finger maiden serves the Two Fingers and guides one Tarnished, turning the common runes they gather into strength.
 known topic rumour s0 text lore.powers.grace.tarnished#eyes
     Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
     forebears, their eyes went dull.
@@ -1079,13 +1082,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1118,7 +1121,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1126,7 +1129,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1138,7 +1141,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -1180,7 +1183,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1188,7 +1191,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1200,7 +1203,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -1239,7 +1242,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
     The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -1249,7 +1252,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1260,7 +1263,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.talk#now
     The talk in Caelid is of the great general's death, and of the rot that is there still.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -1287,13 +1290,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1348,7 +1351,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
     The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
@@ -1358,7 +1361,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s0 v1 lore.places.limgrave.summonwater#boatman
@@ -1379,7 +1382,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.gelmir.talk#now
@@ -1422,13 +1425,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1481,7 +1484,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s2 v2 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
@@ -1493,7 +1496,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s2 v2 lore.places.limgrave.talk#now
@@ -1509,7 +1512,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v2 lore.places.gelmir.talk#now
@@ -1551,13 +1554,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now
@@ -1568,7 +1571,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
-    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+    Fighters from every road are gathering at Redmane Castle in Caelid for a festival of arms, to give Radahn his last
+    battle.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -1590,7 +1594,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s1 v1 lore.powers.grace.road#on
-    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
+    Godrick, the lord of Stormveil Castle, holds a Great Rune. Past his castle the road goes on north to Liurnia and its
+    lake.
 
 == gostoc @ late_on
 = as @ fresh
@@ -1646,7 +1651,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s3 text new_court
     The storm castle has a new lord, Nepheli Loux, and you serve in her hall. You still have things to sell.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s3 text stock_price
     The price of a thing here is marked beside it in runes and never named aloud.
 + known topic fact s3 text stock_at_court
@@ -1686,7 +1691,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s0 v1 lore.places.limgrave.caves#groveside
@@ -1721,7 +1726,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
-    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
+    A festival of arms was held at Redmane Castle in Caelid, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 v2 lore.places.caelid.talk#now
     The talk in Caelid, as everywhere, is of the burning of the Erdtree.
 + known topic rumour s2 v1 lore.places.gelmir.caves#volcano_cave
@@ -1800,7 +1805,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been beaten in her own hall, and lives.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
-    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
+    Fighters from every road are gathering at Redmane Castle in Caelid for a festival of arms, to give Radahn his last
+    battle.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala. She has been beaten in her own hall at the academy, and lives.
 + known topic rumour s1 v1 lore.places.liurnia.talk#now
@@ -1830,13 +1836,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead.
+    The one who ruled Stormveil Castle is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
-    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
+    Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     Margit, the horned warden who barred the bridge to Stormveil Castle, is gone from it.
 + known topic fact s1 v1 lore.places.limgrave.talk#now

@@ -118,15 +118,16 @@ EldenNet also writes every request and every answer to two files on this PC, so 
 character said what it said: `requests.log` and `replies.log`, in `%APPDATA%\EldenNet\logs`. They hold what AI ›
 Payloads shows, with the same marks in place of keys, paths, addresses and SteamIDs. The entries of a character's own
 menu in the game are left out, and so are a question of the game's and its answers: EldenNet keeps the game's words in
-memory alone, and so it does with the names, the words and the pictures of a trader's goods, which go to no provider
-either. Your own words are in the two files, and what the characters answered. EldenNet sends them to nobody and puts
-them in no bug report, so read one before you give it to anyone. Each time you play they begin anew, and the last time's
-are kept beside them, as `requests.1.log` and `replies.1.log`. What the dashboard asks a model with the game closed goes
-into files of its own there, whose names begin with `dashboard-`. **Pack all logs**, on System › Logs and under Logs in
-EldenNet's own window, puts them into one file with the other logs, on this PC and only when you press it. A forget on
-History › Memories clears the page and deletes these files, and a packed one in the same folder. A packed one your
-browser saved is yours to delete, and so is a copy you put elsewhere. The same goes for the file in your Downloads
-folder that a test build makes of its tester's logs, notes and pictures, when they press F7 after its list's last step.
+memory alone, and so it does with the names, the words and the pictures of a trader's goods and of your own, which go
+to no provider either. Your own words are in the two files, and what the characters answered. EldenNet sends them to
+nobody and puts them in no bug report, so read one before you give it to anyone. Each time you play they begin anew,
+and the last time's are kept beside them, as `requests.1.log` and `replies.1.log`. What the dashboard asks a model with
+the game closed goes into files of its own there, whose names begin with `dashboard-`. **Pack all logs**, on System ›
+Logs and under Logs in EldenNet's own window, puts them into one file with the other logs, on this PC and only when you
+press it. A forget on History › Memories clears the page and deletes these files, and a packed one in the same folder.
+A packed one your browser saved is yours to delete, and so is a copy you put elsewhere. The same goes for the file in
+your Downloads folder that a test build makes of its tester's logs, notes and pictures, when they press F7 after its
+list's last step.
 
 ## Voices
 
@@ -135,6 +136,9 @@ with what a character says, once you gave its address. It is sent under the char
 `Tarnished.wav`, never under your file's own name. No log, report or packed file holds a recording, a file's name, a
 spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete its file.
 Your server may have a copy of its own, under the character's name.
+With a voice of your own, your lines are spoken too, and so is an entry you choose from a character's menu, where it is
+something to say: its words go to your speech server as your line. One that opens a trader's goods, or another page of
+the game's, is not spoken and doesn't go there.
 
 **Voices from your game** reads the recordings of your own game on this PC, once you gave a speech server or open
 Voice › Voice samples. It keeps the one in use for each character, with a list of who has recordings, in `voices\game`.

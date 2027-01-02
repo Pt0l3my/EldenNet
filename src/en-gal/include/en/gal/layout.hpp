@@ -171,7 +171,8 @@ struct TalkWordsLayout {
 struct WaresLayout {
   struct Thing {
     ParamLayout sheet;       // `icon`, and where they are known `group`: what sort of thing it is, by the game's number;
-                             // and `order`: where it stands among others, the lower the earlier (0 and below: nowhere)
+                             // `order`: where it stands among others, the lower the earlier (0 and below: nowhere);
+                             // and `sell`: the runes that a merchant gives for one (below 0 LIKELY: nobody takes it)
     std::uint32_t div = 0, mod = 1;  // else `by_number = [div, mod]`: the group is number / div % mod; 0: there is none
     std::uint32_t kind = 0;  // as the shop's row has it
     proto::WareTab tab = proto::WareTab::Tools;                     // `tab`: where it stands in the window, and `tabs`,
@@ -183,6 +184,19 @@ struct WaresLayout {
   // what is sold; 0: none does).
   ParamLayout shop;
   std::array<std::optional<Thing>, proto::kItemKinds> things;  // by proto::ItemKind
+  // `[wares.own]`, what the player carries: in their sheet (class.player_data) the address of the list at `list`, how many
+  // places it has at `len`, and at `used` how many of them hold a thing; and of a place, `step` bytes long, where the
+  // thing's own number is (`one`), what it is (`thing`: its number under four bits that say its kind) and how many
+  // (`many`). `kinds` names those bits' values, by proto::ItemKind.
+  struct Own {
+    std::uint32_t list = 0, len = 0, used = 0;
+    std::uint32_t step = 0, one = 0, thing = 0, many = 0;
+    std::array<std::uint32_t, proto::kItemKinds> kinds{};
+    LayoutStatus status = LayoutStatus::Lead;
+  };
+  static constexpr std::uint32_t kOwnMost = proto::kOwnMost;  // places of the list: the game's has 2,688
+  static constexpr std::uint32_t kOwnHead = 64;     // bytes of the sheet that hold its head, at most
+  std::optional<Own> own;
   LayoutStatus status = LayoutStatus::Lead;                    // of the kinds' numbers and the tables of words
 };
 
@@ -275,11 +289,19 @@ struct ChrSets {
 //
 // The game holds more than one such table. The common body's is read in the world's axes; for two that were met in
 // round 60 another one was found, in the body's own axes, with a count of its own: `own_axes` says it is that one.
+//
+// `rods` are the outline of such a body, where it is known: a rod with round ends from one joint to another, and on
+// past the second, with the lengths it can have from joint to joint. All of them hold, or there is no outline.
+struct JointRod {
+  std::uint32_t from = 0, to = 0;
+  float radius_m = 0, past_m = 0, least_m = 0, most_m = 0;
+};
 struct JointBody {
   std::int64_t model = 0;
   std::uint32_t neck = 0, head = 0;
   bool own_axes = false;
   float neck_from_m = 0, neck_to_m = 0, low_m = 0, high_m = 0, aside_m = 0, crown_m = 0;
+  std::vector<JointRod> rods;
   LayoutStatus status = LayoutStatus::Lead;
 };
 struct JointsLayout {

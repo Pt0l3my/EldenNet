@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "537ef67208176a6b"
+    "hash": "ff7b4c7247db7e90"
   },
   "settings": [
     {
@@ -164,15 +164,11 @@
     {
       "key": "offers.screen",
       "type": "choice",
-      "default": "talk",
+      "default": "key",
       "choices": [
         {
           "value": "near",
           "label": "Whenever I could talk to them"
-        },
-        {
-          "value": "talk",
-          "label": "While we talk"
         },
         {
           "value": "key",
@@ -184,11 +180,12 @@
         }
       ],
       "label": "Beside them in the world",
-      "help": "The same entries on a floating screen beside the person, turned to your character. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. It goes while the game's own menu is open. A trader's goods stand there too, when you ask for them; with Never they are not shown. The chat box shows the entries whether the screen does or not. Takes effect at once.",
+      "help": "The same entries on a floating screen beside the person. Its key shows it near them and puts it away again: N at first, and GraceUI › Hotkeys changes it. The chat box opens and closes by itself, whatever this screen does. The mouse chooses on it, also while the chat box is open, and the right mouse button, held, turns the camera; your keys still move you. It goes while the game's own menu is open. A trader's goods stand there when you ask for them, and your own when you want to sell; with Never neither is shown. Takes effect at once.",
       "synonyms": [
         "menu",
         "goods",
         "wares",
+        "sell",
         "floating",
         "screen",
         "panel",
@@ -230,6 +227,29 @@
       "availability": "live",
       "locked": false,
       "preview": "beside"
+    },
+    {
+      "key": "offers.faces_me",
+      "type": "bool",
+      "default": false,
+      "label": "Always turned to me",
+      "help": "The screen beside a person turns only as far as they can: for someone who sits, as far as their head goes, so from behind them you see it at a slant. Turn this on and it faces you wherever you stand. Takes effect at once.",
+      "synonyms": [
+        "menu",
+        "goods",
+        "wares",
+        "floating",
+        "screen",
+        "turn",
+        "face",
+        "behind",
+        "side",
+        "angle"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
     },
     {
       "key": "features.game_talks",
@@ -560,24 +580,13 @@
     },
     {
       "key": "chat.text_size",
-      "type": "choice",
-      "default": "medium",
-      "choices": [
-        {
-          "value": "small",
-          "label": "Small"
-        },
-        {
-          "value": "medium",
-          "label": "Medium"
-        },
-        {
-          "value": "large",
-          "label": "Large"
-        }
-      ],
+      "type": "integer",
+      "default": 10,
+      "min": 5,
+      "max": 20,
+      "step": 1,
       "label": "Text size",
-      "help": "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Takes effect at once.",
+      "help": "The size of the chat box's words, from 5 to 20. Names and times follow, and the box grows or shrinks with them. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -970,7 +979,7 @@
       "type": "bool",
       "default": false,
       "label": "People turn to you when they speak",
-      "help": "Someone who stands free turns their body to you with their first words, whether you spoke to them or they began, and follows you as you walk round them until the talk is over. EldenNet sets which way they face in the running game, and nothing else of it, and then gives it back. Only a few people are known to stand free so far. Anyone who sits, leans or lies stays as they are. Takes effect at once.",
+      "help": "Someone who stands free turns their body to you with their first words, whether you spoke to them or they began, and follows you as you walk round them. Ten seconds after their last word they turn back. EldenNet sets which way they face in the running game, and nothing else of it, and then gives it back. Only a few people are known to stand free so far. Anyone who sits, leans or lies stays as they are. Takes effect at once.",
       "synonyms": [
         "turn",
         "face",

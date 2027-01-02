@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <iterator>
 #include <nlohmann/json.hpp>
 #include <numbers>
 
@@ -44,7 +45,7 @@ bool shows(When when, const proto::PersonMenu& m, std::optional<bool> asked) noe
   if (when == When::Never || m.covered) return false;
   if (m.open) return true;  // the player asked for what they sell
   if (asked) return *asked;
-  return m.talking ? when != When::Key : when == When::Near && m.at_hand;
+  return when == When::Near && m.at_hand;
 }
 
 void Asked::look(const std::optional<proto::PersonMenu>& m, std::uint64_t now) noexcept {
@@ -71,21 +72,44 @@ std::string list_of(const proto::PersonMenu& m) {
   return list.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 }
 
-std::string to_buy(std::string_view goods) {
-  constexpr std::string_view kLook = "\"choose\":false", kPress = "\"press\":\"Buy in the shop\"";
+std::string to_buy(std::string_view goods, bool selling) {
+  constexpr std::string_view kLook = "\"choose\":false";
+  const std::string_view kPress = selling ? "\"press\":\"Sell in the shop\"" : "\"press\":\"Buy in the shop\"";
   std::string out(goods);
   const std::size_t at = out.find(kLook);
   if (at == std::string::npos || out.size() - kLook.size() + kPress.size() > GRACEUI_LIST_BYTES_MAX) return out;
   return out.replace(at, kLook.size(), kPress);
 }
 
-std::optional<std::uint32_t> good_of(std::string_view row) noexcept {
-  if (!row.starts_with('g')) return std::nullopt;
+namespace {
+
+// The number after a row's letter.
+std::optional<std::uint32_t> number_of(std::string_view row, char letter) noexcept {
+  if (!row.starts_with(letter)) return std::nullopt;
   std::uint32_t n = 0;
   const char* const end = row.data() + row.size();
   const auto [to, no] = std::from_chars(row.data() + 1, end, n);
   return no == std::errc{} && to == end ? std::optional(n) : std::nullopt;
 }
+
+}  // namespace
+
+std::optional<std::uint32_t> good_of(std::string_view row) noexcept { return number_of(row, 'g'); }
+std::optional<std::size_t> entry_of(std::string_view row) noexcept { return number_of(row, 'e'); }
+
+namespace {
+
+// The point the screen turns to: the Tarnished's place, or the nearest way to it that a head turns.
+std::array<float, 3> faced(const proto::Head& head, const std::array<float, 3>& self) noexcept {
+  const float x = head.pos[0] - self[0], z = head.pos[2] - self[2], far_m = std::hypot(x, z);
+  if (!head.way_known || !(far_m > 0.4f)) return self;  // so near no way can be told
+  const float aside = std::remainder(std::atan2(x, z) - head.way, 2.0f * std::numbers::pi_v<float>);
+  if (!(std::fabs(aside) > kHeadTurn)) return self;
+  const float way = head.way + std::copysign(kHeadTurn, aside);
+  return {head.pos[0] - far_m * std::sin(way), self[1], head.pos[2] - far_m * std::cos(way)};
+}
+
+}  // namespace
 
 std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& who) noexcept {
   if (who.panel == 0 || !feed.camera_ok || !feed.self_ok) return std::nullopt;
@@ -97,10 +121,11 @@ std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& w
   if (!unit(feed.view, 0, p.camera_right) || !unit(feed.view, 4, p.camera_up) || !unit(feed.view, 8, p.camera_forward)) {
     return std::nullopt;
   }
+  const std::array<float, 3> faces = who.follows ? feed.self : faced(*head, feed.self);
   for (std::size_t i = 0; i < 3; ++i) {
     p.camera[i] = feed.view[12 + i];
     p.beside[i] = head->pos[i];
-    p.faces[i] = feed.self[i];
+    p.faces[i] = faces[i];
   }
   p.fov_y = feed.fov_rad;
   p.world_up[1] = 1.0f;
@@ -108,6 +133,18 @@ std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& w
   p.beside_radius = p.beside_height > kLargeM ? p.beside_height * kWideShare : 0.0f;
   p.object_size = who.scale;  // as large as they are, and smaller with them (D539); an older GraceUI passes it over
   return p;
+}
+
+std::uint32_t front_of(const proto::RenderFeed& feed, Front& out) noexcept {
+  static_assert(proto::kFigureRods <= GRACEUI_FRONT_MAX);
+  std::uint32_t n = 0;
+  for (const proto::Rod& r : feed.figure) {
+    GraceUiCapsule& c = out[n++];
+    std::copy(r.a.begin(), r.a.end(), std::begin(c.a));
+    std::copy(r.b.begin(), r.b.end(), std::begin(c.b));
+    c.radius = r.radius;
+  }
+  return n;
 }
 
 void Stand::through(Put put, GraceUiConsumer me) noexcept {
@@ -118,8 +155,12 @@ void Stand::through(Put put, GraceUiConsumer me) noexcept {
 bool Stand::put(const proto::RenderFeed& feed, const Who& w) noexcept {
   const Put to = put_.load(std::memory_order_acquire);
   if (to == nullptr) return false;
-  const std::optional<GraceUiPlace> p = place_of(feed, w);
+  std::optional<GraceUiPlace> p = place_of(feed, w);
   if (!p) return false;
+  Front front{};  // GraceUI copies them before the call returns
+  p->front_count = front_of(feed, front);
+  p->front = p->front_count != 0 ? front.data() : nullptr;
+  p->front_size = sizeof(GraceUiCapsule);
   const float far_m = std::hypot(p->beside[0] - p->camera[0], p->beside[1] - p->camera[1], p->beside[2] - p->camera[2]);
   if (far_m < 1000.0f) cm_.store(static_cast<std::uint32_t>(far_m * 100.0f), std::memory_order_relaxed);
   if (p->fov_y > 0.0f && p->fov_y < 4.0f) {

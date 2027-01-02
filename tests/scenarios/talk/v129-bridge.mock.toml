@@ -1,0 +1,13 @@
+# The replies of v129-bridge.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Not for the likes of us. There is a bridge, and it is watched."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have said what I have to say."
+first_token_ms = 600
+chunk_ms = 40

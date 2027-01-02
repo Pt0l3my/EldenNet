@@ -194,7 +194,7 @@ TEST_CASE("the game's question: the box opens with it and its answers, and a pla
   REQUIRE(f.model.chat.history.size() == 1);
   CHECK(f.model.chat.history[0].text == kAsk);
   f.types("Yes, gladly.");
-  CHECK(f.chosen == std::vector<ChosenAnswer>{{7, 0, 1}});
+  CHECK(f.chosen == std::vector<ChosenAnswer>{{7, 0, 1, 2}});
   CHECK(f.requests.empty());
   CHECK(f.model.chat.view == proto::BoxView::Open);  // the player's keys stay with the box while the light moves
   CHECK(f.model.chat.offers.empty());
@@ -224,7 +224,7 @@ TEST_CASE("the game's question: a box of yes and no has our words for its two nu
   CHECK(f.model.chat.offers == std::vector<std::string>{"Yes", "No"});
   CHECK(f.model.chat.history.empty());
   f.types("I would rather not");
-  CHECK(f.chosen == std::vector<ChosenAnswer>{{7, 1, 2}});
+  CHECK(f.chosen == std::vector<ChosenAnswer>{{7, 1, 2, 2}});
 }
 
 TEST_CASE("the game's question: what the rules don't settle goes to a model, and none of its answers brings it back") {
@@ -241,7 +241,7 @@ TEST_CASE("the game's question: what the rules don't settle goes to a model, and
   CHECK(f.model.chat.state == proto::ConvState::Awaiting);
   SUBCASE("it names one") {
     f.picks("1");
-    CHECK(f.chosen == std::vector<ChosenAnswer>{{7, 0, 1}});
+    CHECK(f.chosen == std::vector<ChosenAnswer>{{7, 0, 1, 2}});
     CHECK(f.decided.size() == 1);
     CHECK(f.count(QuestionNote::What::Said) == 1);
   }
@@ -290,7 +290,7 @@ TEST_CASE("the game's question: without a decisions model the dialogue's matches
   REQUIRE(f.asked() != nullptr);
   CHECK(f.asked()->slot == proto::kDialogue);
   f.picks("2");
-  CHECK(f.chosen == std::vector<ChosenAnswer>{{7, 1, 2}});
+  CHECK(f.chosen == std::vector<ChosenAnswer>{{7, 1, 2, 2}});
 
   Ford g;
   g.calls = false;
@@ -301,7 +301,7 @@ TEST_CASE("the game's question: without a decisions model the dialogue's matches
   CHECK(g.model.chat.returned == 1);
   CHECK_FALSE(g.model.chat.returned_note.empty());
   g.types("the second one");
-  CHECK(g.chosen == std::vector<ChosenAnswer>{{7, 1, 2}});
+  CHECK(g.chosen == std::vector<ChosenAnswer>{{7, 1, 2, 2}});
 }
 
 TEST_CASE("the game's question: after a silence the person says once that there is a choice; typing holds the time") {

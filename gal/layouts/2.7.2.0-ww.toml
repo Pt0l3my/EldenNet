@@ -1262,6 +1262,27 @@ neck_mm = [80, 140]  # measured on two people alone; somebody of other build may
 up_mm = [250, 2200]
 aside_mm = 1000
 crown_mm = 200
+# Its outline, for what stands in the world behind the player: a rod a line, from one joint to another, then in
+# millimetres its radius, how far it goes on past the second, and the least and the most from joint to joint. The joints
+# are round 55's as well: 677 looks at the player, standing, seated, crouched and jumping, in which each length stayed
+# within 10 mm (the upper arm 286, the forearm 234, the thigh 444, knee to calf 237, chest to neck 215), the left and
+# the right the same, and one other person's within 3 mm of theirs. The radii are ours, rather a little thin than thick.
+# The foot isn't known for certain, so the leg goes on from the calf.
+rods = [
+  [78, 79, 120, 50, 60, 160],     # neck to head
+  [21, 78, 120, 0, 140, 300],     # chest to neck
+  [18, 21, 170, 0, 120, 600],     # pelvis to chest
+  [23, 51, 90, 0, 150, 600],      # shoulder to shoulder
+  [99, 112, 130, 0, 60, 450],     # hip to hip
+  [23, 27, 65, 0, 190, 400],      # the left arm
+  [27, 29, 55, 130, 150, 340],
+  [51, 55, 65, 0, 190, 400],      # the right arm
+  [55, 57, 55, 130, 150, 340],
+  [99, 102, 90, 0, 300, 600],     # the left leg
+  [102, 104, 70, 210, 150, 340],
+  [112, 115, 90, 0, 300, 600],    # the right leg
+  [115, 117, 70, 210, 150, 340],
+]
 status = "lead"
 # A broad sitting body. Round 60: the two joints 103 to 106 mm apart, the head's 766 to 780 mm over the feet and at most
 # 83 aside, turning after the player by some 45 degrees each way while the body stays; the tip of the hat 285 mm over
@@ -1501,7 +1522,10 @@ type_mark = 0xA1DEC29E
 status = "lead"
 # `order`, here and below: what the game's own windows LIKELY sort by. Its places are leads from memory; EldenNet counts in
 # play whether what stands there can be one (eldennet's wares_order.hpp), and goes by it only where it can.
-fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" }, order = { off = 0x20, ty = "i32", status = "lead" } }
+# `sell`, here and below: what LIKELY a merchant gives for one, in runes, and below 0 where nobody takes it. Leads from
+# memory too: whether the place can hold such sums is counted in play by the same, and that no good of a shop sells for more
+# than it costs (wares.hpp). That it is the sum given, only a sale shows.
+fields = { icon = { off = 0x30, ty = "u16", status = "lead" }, group = { off = 0x3E, ty = "u8", status = "lead" }, order = { off = 0x20, ty = "i32", status = "lead" }, sell = { off = 0x14, ty = "i32", status = "lead" } }
 
 [wares.weapons]
 kind = 0
@@ -1516,7 +1540,7 @@ rows = 3636
 row_size = 664
 type_mark = 0xAD399C3C
 status = "lead"
-fields = { icon = { off = 0xBE, ty = "u16", status = "lead" }, order = { off = 0x8, ty = "i32", status = "lead" } }
+fields = { icon = { off = 0xBE, ty = "u16", status = "lead" }, order = { off = 0x8, ty = "i32", status = "lead" }, sell = { off = 0x20, ty = "i32", status = "lead" } }
 
 [wares.armour]
 kind = 1
@@ -1531,7 +1555,7 @@ rows = 838
 row_size = 416
 type_mark = 0xFD38AB66
 status = "lead"
-fields = { icon = { off = 0xA6, ty = "u16", status = "lead" }, order = { off = 0x4, ty = "i32", status = "lead" } }
+fields = { icon = { off = 0xA6, ty = "u16", status = "lead" }, order = { off = 0x4, ty = "i32", status = "lead" }, sell = { off = 0x20, ty = "i32", status = "lead" } }
 
 [wares.talismans]
 kind = 2
@@ -1545,9 +1569,10 @@ rows = 157
 row_size = 96
 type_mark = 0x20122D66
 status = "lead"
-fields = { icon = { off = 0x26, ty = "u16", status = "lead" }, order = { off = 0x1C, ty = "i32", status = "lead" } }
+fields = { icon = { off = 0x26, ty = "u16", status = "lead" }, order = { off = 0x1C, ty = "i32", status = "lead" }, sell = { off = 0x18, ty = "i32", status = "lead" } }
 
-# The place of an ash's picture isn't known at all: the first of its numbers, for the count to find a better one.
+# The place of an ash's picture isn't known at all: the first of its numbers, for the count to find a better one. Its other
+# three are from memory like the others', and less sure: the sort it stands with, its place in the order, and its sum.
 [wares.ashes]
 kind = 4
 tab = "war_ashes"
@@ -1559,7 +1584,24 @@ rows = 242
 row_size = 96
 type_mark = 0x590F3C29
 status = "lead"
-fields = { icon = { off = 0x4, ty = "u16", status = "lead" } }
+fields = { icon = { off = 0x4, ty = "u16", status = "lead" }, group = { off = 0x7, ty = "u8", status = "lead" }, order = { off = 0x24, ty = "i32", status = "lead" }, sell = { off = 0x20, ty = "i32", status = "lead" } }
+
+# WHAT THE PLAYER CARRIES (O285's note of 2027-01-01: read to show them what they have to sell, in memory alone): a list
+# behind player_data, offsets from the sheet. Rounds 44 to 47 (Lodestar): `len` held 2,688 in every one; the next list
+# begins where so many entries of 24 bytes end; as many of its places had a thing as `used` counts; the kinds' four bits and
+# the numbers under them answered in the game's own tables; and two goods used up by one each went down by one. Key things
+# have a list of their own, which is not read. A LEAD, for `one` alone: that an entry's first word stays the same for as long
+# as they have the thing, and is no other's. It is believed only whole (en-gal's own_things.cpp).
+[wares.own]
+list = 0x418
+len = 0x414
+used = 0x420
+step = 24
+one = 0x0
+thing = 0x4
+many = 0x8
+kinds = [4, 0, 1, 2, 8]
+status = "lead"
 
 # How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen
 # bytes, a body's address first in each. Leads of round 49's four tapes, CONFIRMED by round 51 (below). The handle's

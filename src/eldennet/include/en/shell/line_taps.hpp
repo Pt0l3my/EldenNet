@@ -20,7 +20,8 @@ class WindowLook {
   static constexpr std::uint64_t kGoneMs = 300;  // a look or two that read no lines are no window gone
 
   // As `ui` has it, read at `at_ms`; none once no window is up. What was chosen in it is told after it has gone too, and
-  // a look that reads nothing leaves the one before as it was, with its own time: no tap is asked for on that.
+  // a look that reads nothing leaves the one before as it was, with its own time: no tap is asked for on that. So does one
+  // that finds the next window up, of neither kind, with a number in it: that is LIKELY what was chosen in this one.
   const std::optional<WindowSeen>& look(const proto::Ui& ui, std::uint64_t at_ms);
   void clear() noexcept { seen_.reset(); }
 
@@ -36,6 +37,7 @@ class HeldBack {
   static constexpr std::uint64_t kHeldMs = 140;     // asked for a little before GraceUI lets go
   static constexpr std::uint64_t kAgainMs = 700;    // from one to the next: GraceUI gives none within half a second
   static constexpr std::uint64_t kDueMs = 110;      // the next look has to come within so much of its beginning
+  static constexpr std::uint64_t kSettleMs = 50;    // and no sooner, for the light shows a little later than it moved
 
   using Ask = std::function<Tapped()>;  // GraceUI's word, at once
 
@@ -74,6 +76,8 @@ class LineTaps {
     PickEnd how = PickEnd::Done;
     std::uint32_t taps = 0;  // moves asked for
     std::uint64_t ms = 0;
+    bool chose = false;      // the choice's tap was taken
+    PickSaid said = PickSaid::None;
   };
 
   // The answer that the core asks for, in a window of `lines`. One that can't be begun ends at once, at the next step.

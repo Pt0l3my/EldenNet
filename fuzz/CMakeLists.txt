@@ -31,6 +31,8 @@ en_fuzz_target(sanitize en_core)   # en-core's sanitizer on a reply streamed in 
 en_fuzz_target(typed en_core)      # the player's own line: made safe, then read for a deed or their own harm
 en_fuzz_target(pager en_core)      # en-core's pager: the caps, the page splitter and lazy sealing (NPC 8.5, 8.6)
 en_fuzz_target(content en_core)    # en-core's whole load of the content, over a file a player wrote into the overrides
+en_fuzz_target(turns en_core)      # what a talk's turn takes from the knowledge files: lines, keys, names asked for
+target_compile_definitions(en_fuzz_turns PRIVATE EN_FLAGSTATES="${PROJECT_SOURCE_DIR}/tests/fixtures/flagstates")
 en_fuzz_target(memory en_core)     # en-core's reader of a model's answer to a memory job
 en_fuzz_target(command en_overlay) # EldenNet's space: a view's commands, over the fixture states' invented facts
 target_include_directories(en_fuzz_command PRIVATE ${PROJECT_SOURCE_DIR}/src/en-overlay/tests)

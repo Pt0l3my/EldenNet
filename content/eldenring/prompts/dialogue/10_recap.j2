@@ -1,4 +1,6 @@
 {# Block 10, the recap (NPC §7.3): the Tarnished's newest lines since the persona last spoke, at most three, quoted.
+   After them what the Tarnished does, where goods were opened and no word went with it (the owner, 2027-01-02): for one
+   who buys and sells, the game's own "Sell" alone had the merchant praise his own wares.
    At most 120 tokens. #}
 [ user ]
 {% if not empty(recap) %}
@@ -6,4 +8,9 @@ Just said to you:
 {% for line in recap %}
 The Tarnished: {{ quote(line) }}
 {% endfor %}
+{% endif %}
+{% if trade == "buy" %}
+Without a word, the Tarnished turns to your wares, to see what they may buy.
+{% else if trade == "sell" %}
+Without a word, the Tarnished turns out their own pack, to sell you what is in it. This time you are the one who looks, and who pays.
 {% endif %}

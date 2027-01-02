@@ -112,15 +112,17 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
   # The lord, before and after the news of his fall: a reader gets the later version only when it has that news.
   [[entry.part]]
   id      = "lord"
-  topics  = ["lord of the castle", "castle's lord", "lord of stormveil"]
+  topics  = ["lord of the castle", "castle's lord", "lord of stormveil", "rules stormveil", "ruled stormveil"]
   near    = ["who rules", "ruler", "lord of this", "who is the lord", "who is your lord", "lord like", "in charge", "whose land"]
     [[entry.part.version]]
     when    = ["true"]
-    text    = "The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
+    lexicon = ["Godrick"]                             # V127: asked who the lord is, a trader named the warden
+    text    = "Godrick, the lord of Stormveil, rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1
-    text    = "Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open."
+    lexicon = ["Godrick"]                             # B242: "Who ruled it?" found no name once he was dead
+    text    = "Limgrave has had no lord since Godrick of Stormveil died. The road north through his castle lies open."
 
   [[entry.part]]
   id      = "warden"

@@ -145,7 +145,6 @@ static_assert(en::shell::kFloatingSize.lo == en::overlay::floating::kSizeMin &&
               en::shell::kFloatingHeight.lo == en::overlay::floating::kHeightMin &&
               en::shell::kFloatingHeight.hi == en::overlay::floating::kHeightMax);
 static_assert(en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Near)] == "near" &&
-              en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Talk)] == "talk" &&
               en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Key)] == "key" &&
               en::shell::kOffersScreen[static_cast<std::size_t>(en::overlay::beside::When::Never)] == "never");
 
@@ -323,7 +322,7 @@ en::overlay::surfaces::BoxStyle box_style(const en::shell::ChatBoxSettings& c) n
   b.size_pct = c.size;
   b.width_pct = c.width;
   b.rows = c.rows;
-  b.text = static_cast<en::overlay::surfaces::TextSize>(c.text_size);
+  b.text = c.text_size;
   b.opacity_pct = c.opacity;
   b.times = c.times;
   b.stay = c.stay;
@@ -372,7 +371,8 @@ struct SpaceState {
   en::shell::ChatBoxSettings chat;  // the chat box's settings: settings.toml's at the start, the pages' since
   en::shell::FloatingSettings floating;  // Floating Text's, likewise
   std::uint8_t offers_screen = 1;  // when the screen beside somebody shows, likewise (kOffersScreen's index)
-  std::uint32_t offers_size = 100;  // and how large it is
+  std::uint32_t offers_size = 100;  // how large it is
+  bool offers_faces_me = false;     // and whether it always turns to the Tarnished
   en::shell::Settings file;  // settings.toml as last read (the defaults if it was refused), for what changes by hand
   bool file_read = false;    // whether it was ever read without a problem: a refused edit then keeps what it held
 };
@@ -402,6 +402,7 @@ SpaceState& space_state(const Shell& s) {
     g_space->floating = s.settings.floating;
     g_space->offers_screen = s.settings.offers_screen;
     g_space->offers_size = s.settings.offers_size;
+    g_space->offers_faces_me = s.settings.offers_faces_me;
   }
   return *g_space;
 }
@@ -615,19 +616,12 @@ bool chat_edit(en::shell::ChatBoxSettings& c, const en::shell::SettingsEdit& e) 
   if (e.key == "chat.size") return whole(en::shell::kChatSize, c.size);
   if (e.key == "chat.width") return whole(en::shell::kChatWidth, c.width);
   if (e.key == "chat.rows") return whole(en::shell::kChatRows, c.rows);
+  if (e.key == "chat.text_size") return whole(en::shell::kChatTextSize, c.text_size);
   if (e.key == "chat.opacity") return whole(en::shell::kChatOpacity, c.opacity);
   if (e.key == "chat.times" || e.key == "chat.stay") {
     if (e.is_number || e.is_text) return false;
     (e.key == "chat.times" ? c.times : c.stay) = e.flag;
     return true;
-  }
-  if (e.key == "chat.text_size" && e.is_text) {
-    for (std::size_t i = 0; i < en::shell::kChatTextSizes.size(); ++i) {
-      if (e.text == en::shell::kChatTextSizes[i]) {
-        c.text_size = static_cast<std::uint8_t>(i);
-        return true;
-      }
-    }
   }
   return false;
 }
@@ -687,33 +681,28 @@ void placed(SpaceState& st, const en::overlay::surfaces::BoxStyle& b, std::uint6
   c.size = b.size_pct;
   c.width = b.width_pct;
   c.rows = b.rows;
-  c.text_size = static_cast<std::uint8_t>(static_cast<std::uint32_t>(b.text) % en::shell::kChatTextSizes.size());
+  c.text_size = b.text;
   c.opacity = b.opacity_pct;
   c.times = b.times;
   c.x = b.x;
   c.y = b.y;
   c.attach_x = static_cast<std::uint8_t>(b.attach_x);
   c.attach_y = static_cast<std::uint8_t>(b.attach_y);
-  const std::string size(en::shell::kChatTextSizes[c.text_size]);
   st.space.set_value("chat.size", c.size);
   st.space.set_value("chat.width", c.width);
   st.space.set_value("chat.rows", c.rows);
-  st.space.set_value("chat.text_size", size);
+  st.space.set_value("chat.text_size", c.text_size);
   st.space.set_value("chat.opacity", c.opacity);
   st.space.set_value("chat.times", c.times);
-  for (const auto& [key, value] : {std::pair{"chat.size", c.size}, std::pair{"chat.width", c.width},
-                                   std::pair{"chat.rows", c.rows}, std::pair{"chat.opacity", c.opacity}}) {
+  for (const auto& [key, value] :
+       {std::pair{"chat.size", c.size}, std::pair{"chat.width", c.width}, std::pair{"chat.rows", c.rows},
+        std::pair{"chat.text_size", c.text_size}, std::pair{"chat.opacity", c.opacity}}) {
     en::shell::SettingsEdit e;
     e.key = key;
     e.is_number = true;
     e.number = value;
     st.edits[key] = std::move(e);
   }
-  en::shell::SettingsEdit text;
-  text.key = "chat.text_size";
-  text.is_text = true;
-  text.text = size;
-  st.edits[text.key] = std::move(text);
   en::shell::SettingsEdit times;
   times.key = "chat.times";
   times.flag = c.times;
@@ -810,6 +799,15 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
       return false;
     }
     st.offers_size = static_cast<std::uint32_t>(e.number);
+    said("now");
+    return true;
+  }
+  if (e.key == en::shell::kOffersFacesKey) {  // ...and whether it turns to the Tarnished wherever they stand
+    if (e.is_text || e.is_number) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    st.offers_faces_me = e.flag;
     said("now");
     return true;
   }
@@ -1042,9 +1040,17 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     if (o == nullptr) return;  // headless: nothing can be drawn this session (ARCH §10.3)
     if (options.surfaces) {
       const en::overlay::SurfacesReport& sr = r.surfaces;
-      log(Line("surfaces").word("state", sr.state).num("faces", sr.faces).num("edges", sr.edges).num("face_status", sr.face_status)
-              .flag("fonts", sr.files != 0).flag("italic", sr.italic).word("talk", sr.talk)
-              .word("chord", sr.chord).flag("wake", sr.wake),
+      log(Line("surfaces")
+              .word("state", sr.state)
+              .num("faces", sr.faces)
+              .num("edges", sr.edges)
+              .num("sizes", sr.sizes)
+              .num("face_status", sr.face_status)
+              .flag("fonts", sr.files != 0)
+              .flag("italic", sr.italic)
+              .word("talk", sr.talk)
+              .word("chord", sr.chord)
+              .flag("wake", sr.wake),
           std::string_view(sr.state) == "ready" ? LogLevel::Info : LogLevel::Warn);
       // The faces chosen for the session (O134), by their files' names: the serif's, or Plain text's with GraceUI's
       // Plain text on at connect; "graceui" where GraceUI's notices' face stands in.
@@ -1274,7 +1280,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       sf->floating(floating_style(space != nullptr ? space->floating : s.settings.floating));  // and Floating Text's
       sf->beside(
           static_cast<en::overlay::beside::When>(space != nullptr ? space->offers_screen : s.settings.offers_screen),
-          space != nullptr ? space->offers_size : s.settings.offers_size);
+          space != nullptr ? space->offers_size : s.settings.offers_size,
+          space != nullptr ? space->offers_faces_me : s.settings.offers_faces_me);
     }
     en::overlay::Overlay::Step step =
         pages ? o.step(view, &space->space, &facts, now) : o.step(view, nullptr, nullptr, now);
@@ -1496,9 +1503,12 @@ Holds overlay_holds(const Shell& s) noexcept {
   const OverlayLink* const link = s.overlay.load(std::memory_order_acquire);
   const en::overlay::Surfaces* const sf = link != nullptr && !link->lost ? link->overlay->surfaces() : nullptr;
   if (sf == nullptr) return {};
-  const bool goods = sf->goods_holding();
+  constexpr std::uint32_t kHands = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD;
+  const std::uint32_t beside = sf->beside_holds();
+  const bool keys = (beside & kHands) == kHands;
   // With Ctrl held, or a box opened with the pad, the mouse is the game's.
-  return {goods || sf->holding(), goods || (sf->holding() && sf->mouse()), !goods && sf->turns()};
+  return {keys || sf->holding(), (keys && (beside & GRACEUI_WANT_MOUSE) != 0) || (sf->holding() && sf->mouse()),
+          beside == 0 && sf->turns()};
 }
 #endif
 

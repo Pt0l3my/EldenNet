@@ -48,6 +48,7 @@ self_words = [
   "companion", "miss", "alone", "lonely", "trust", "what are you", "human", "creature", "being are you",
   "thing are you", "alive", "your body", "made", "inside you", "in there", "your face", "monster", "wear", "wearing",
   "hat", "hood", "mask", "helm", "cloak", "robe", "dressed", "cover", "you pray", "you praying",
+  "you ever pray", "you still pray",
   "your prayers", "orphan", "adopted", "childhood", "you were young", "were you raised",
 ]
 # The same words where they mean something else, set aside first; and what makes a question about somebody else than the
@@ -83,12 +84,20 @@ whole = ["cave", "tunnel", "mine", "catacombs", "grave", "tomb", "evergaol", "ga
 
 # Names made of everyday words, read whole whoever is asked (Lore's sheet B228): "a Great Rune" isn't the rune one pays
 # with, "the Lake of Rot" isn't Caelid's swamp, and Redmane Castle isn't Stormveil. A line finds them by the name.
+# So too a castle said with its land (Lore's sheet B241): the castle in the snow isn't Stormveil either. Never with a
+# side of the sky alone, since from the lake country it is Stormveil that lies in the south.
 whole_names = [
   "great rune", "rune of death", "rune arc", "lake of rot", "three fingers", "bloody finger", "furled finger",
   "wizened finger", "twin maidens", "tree sentinel", "tree spirit", "erdtree avatar",
   "redmane castle", "shaded castle", "castle morne", "castle sol", "church of vows", "flame of ruin", "elden beast",
   "fallingstar beast", "beast clergyman", "bell bearing hunter", "prince of death", "black knives", "greater will",
   "secret medallion", "haligtree medallion", "grand lift of rold",
+  "castle in the snow", "castle up in the snow", "castle on the plateau", "castle in the marsh", "castle in the swamp",
+  "castle in the sky", "city in the sky",
+  "castle on the coast", "castle on the peninsula", "smith by the lake", "tree in the snow",
+  "castle in the red land", "castle in the red country", "castle in the red wastes", "castle in the rotten land",
+  "castle in the rotting land", "castle under the red sky", "castle in caelid",
+  "manor by the lake", "manor near the lake", "manor on the lake", "manor on the mountain", "manor in the mountain",
 ]
 
 # What stands in every land (B220). Alone, such a word finds no place of another land: asked in the capital who guards
@@ -123,13 +132,14 @@ idioms = [
   "dead wrong", "dead end", "over my dead body",
   "the rest of", "tell me the rest", "all the rest", "rest assured", "no rest for the wicked", "rest my case",
   "rest my hopes",
-  "face the music", "same song", "over the moon", "you're a star", "guiding star", "the moon and the stars",
+  "face the music", "same song", "over the moon", "you're a star", "guiding star", "fall asleep", "fall in love",
   "feel like a ghost", "you've seen a ghost", "butterflies in my stomach",
-  "water under the bridge", "cross that bridge when", "burn your bridges", "burn my bridges", "burned my bridges",
+  "water under the bridge", "cross that bridge when i", "cross that bridge when we",
+  "burn your bridges", "burn my bridges", "burned my bridges",
   "burnt my bridges",
   "skin and bones", "bone to pick", "to the bone", "in my bones", "an arm and a leg", "cost me an arm and a leg",
   "cost you an arm and a leg", "a price to pay", "hard bargain", "trade places with", "money doesn't grow on trees",
-  "in the same boat", "rock the boat", "calm before the storm", "storm in a teacup", "castle in the air",
+  "in the same boat", "rock the boat", "calm before the storm", "storm in a teacup",
   "castles in the air", "got carried away", "get carried away", "towers over me", "towers over us", "tower over me",
   "tower over us",
   "hungry for more", "out of the woods yet", "bury the hatchet", "buried in work", "dig my own grave",
@@ -140,11 +150,13 @@ idioms = [
   "the gods know", "by the gods", "for god's sake", "swear to god", "god forbid", "gods forbid",
   "gave the order", "give the order", "gave that order", "gave orders", "on whose order", "on whose orders",
   "in order to",
+  "these days", "as well", "right now", "all right", "one more thing", "though",
 ]
 
 # What the Tarnished tells of their own life asks for nothing of the land (B225): "My mother was a tailor" had the
 # sewing demi-humans come up, and "I had a dog" the strays of Limgrave. In a sentence with a phrase of `own_life` only
-# the names find anything, unless it asks; after one of `own_thing` the next two words find nothing.
+# the names find anything, unless it asks; after one of `own_thing` the next two words find nothing. Where the question
+# after it means what was told ("I grew up on tales of dragons. Are there any left?"), it is found after all (B239).
 own_life = [
   "my mother", "my mum", "my mom", "my father", "my dad", "my parents", "my brother", "my sister", "my wife",
   "my husband", "my son", "my daughter", "my children", "my child", "my kid", "my uncle", "my aunt", "my cousin",
@@ -249,6 +261,43 @@ ordinary = [
   "ya yeah yep yes yo youre youve",
 ]
 
+# Lands told by their look (Lore's sheet B246): "the village in the snow" is none of this land's, and "any caves on the
+# plateau" means the plateau's. `here` names the other lands where the phrase means the one at hand: Limgrave and the
+# Mountaintops have a lake of their own. Only what tells of one land: a swamp and a shore are in many.
+[[land]]
+says    = ["in the snow", "in the snows", "in the snowfields", "in the frozen north", "on the snowy mountain"]
+regions = ["mountaintops", "snowfield"]
+here    = ["haligtree"]
+
+[[land]]
+says    = ["on the plateau", "on that plateau", "up on the plateau"]
+regions = ["altus"]
+here    = ["leyndell"]
+
+[[land]]
+says    = ["in the red land", "in the red lands", "in the red country", "in the red wastes", "under the red sky",
+           "in the rotten land", "in the rotting land", "in the rotten lands"]
+regions = ["caelid", "dragonbarrow"]
+
+[[land]]
+says    = ["on the peninsula", "on that peninsula", "down the peninsula"]
+regions = ["weeping_peninsula"]
+
+[[land]]
+says    = ["on the mountain", "on that mountain", "up the mountain", "on the volcano", "in the volcano"]
+regions = ["gelmir", "volcano_manor"]
+here    = ["mountaintops", "snowfield"]
+
+[[land]]
+says    = ["by the lake", "on the lake", "in the lake", "near the lake", "in the lake country"]
+regions = ["liurnia"]
+here    = ["limgrave", "stormhill", "raya_lucaria", "caelid", "mountaintops", "underground", "depths"]
+
+[[land]]
+says    = ["in the clouds", "above the clouds"]
+regions = ["farum_azula"]
+here    = ["underground", "depths"]
+
 # "The tree" is the great golden one, which stands in sight of nearly every road; a wood is trees (B112).
 [[alias]]
 says  = ["the tree", "that tree", "gold tree"]
@@ -257,11 +306,13 @@ topic = "erdtree"
 [[alias]]
 says  = ["won the war", "win the war", "won the shattering", "who won", "about the war", "of the war", "in the war",
          "what war", "since the war", "happened to this land", "happened to the land", "happened to this world",
-         "war that broke", "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore"]
+         "war that broke", "war that ruined", "war about", "this war", "was there a war", "the lore", "any lore", "some lore",
+         "was the ring broken", "was the elden ring broken"]
 topic = "shattering"
 
 [[alias]]
-says  = ["still fighting", "war still", "fighting still", "still a war"]
+says  = ["still fighting", "war still", "fighting still", "still a war", "long has the war", "long did the war",
+         "when was the war", "war lasted", "the war begin", "the war start", "war long ago", "war been over", "old is the war"]
 topic = "the war over"
 
 [[alias]]
@@ -350,7 +401,7 @@ says  = ["sells prawns", "selling prawns", "boiling prawns", "boils prawns", "cr
 topic = "boggart"
 
 [[alias]]
-says  = ["giant smith", "giant blacksmith", "troll blacksmith", "smith by the manor"]
+says  = ["giant smith", "giant blacksmith", "troll blacksmith", "smith by the manor", "smith by the lake", "smith in liurnia"]
 topic = "iji"
 
 [[alias]]
@@ -393,6 +444,16 @@ topic = "Tarnished"
 [[alias]]
 says  = ["capitol", "capitel"]
 topic = "capital"
+
+# Two houses are called "the manor" (B243): said with its land, each is found wherever the two speak.
+[[alias]]
+says  = ["manor by the lake", "manor near the lake", "manor on the lake", "manor above the lake", "manor in liurnia"]
+topic = "caria manor"
+
+[[alias]]
+says  = ["manor on the mountain", "manor in the mountain", "manor on the volcano", "manor in the volcano",
+         "manor on gelmir", "manor on mount gelmir"]
+topic = "volcano manor"
 
 [[alias]]
 says  = ["caria", "carians"]
@@ -561,7 +622,7 @@ topic = "the faith"
 
 [[alias]]
 says  = ["cemetery", "burying", "bury", "back to the roots", "to the roots", "the bodies", "the corpses",
-         "bury them", "bury the dead", "bury their dead", "dead bodies"]
+         "bury them", "bury the dead", "bury their dead", "dead bodies", "who buries", "buries the dead", "cares for the dead"]
 topic = "burial"
 
 [[alias]]
@@ -592,7 +653,9 @@ says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the
 topic = "old tale"
 
 [[alias]]
-says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital"]
+says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital", "ruled the capital", "ruled leyndell",
+         "is the king", "the king still", "the king alive", "the king dead", "the king die", "who is king", "king here",
+         "about the king", "happened to the king", "name of the king", "the king's name"]
 topic = "who rules leyndell"
 
 [[alias]]
@@ -825,7 +888,9 @@ topic = "black smoke"
 
 [[alias]]
 says  = ["safe to sleep", "place to sleep", "where to sleep", "sleep safely", "spend the night", "somewhere safe",
-         "anywhere safe", "a safe place", "rest tonight", "make camp", "catch my breath"]
+         "anywhere safe", "a safe place", "rest tonight", "make camp", "catch my breath",
+         "place that is safe", "place that's safe", "anywhere that is safe", "somewhere that is safe",
+         "safe to stay", "am i safe", "i can hide", "can i hide", "to hide in", "any shelter", "shelter nearby", "take shelter"]
 topic = "place to rest"
 
 [[alias]]
@@ -912,7 +977,7 @@ says  = ["two halves", "both halves", "other half", "the halves"]
 topic = "medallion"
 
 [[alias]]
-says  = ["lives under the city", "beneath the city", "lies under the city", "forsaken depths"]
+says  = ["lives under the city", "beneath the city", "lies under the city", "under the city", "forsaken depths"]
 topic = "sewers"
 
 [[alias]]
@@ -940,7 +1005,7 @@ says  = ["burning in the mountain", "inside the volcano", "fire in the mountain"
 topic = "molten rock"
 
 [[alias]]
-says  = ["another great tree", "second great tree", "are there two trees"]
+says  = ["another great tree", "second great tree", "are there two trees", "tree in the snow"]
 topic = "haligtree"
 
 [[alias]]
@@ -969,7 +1034,8 @@ says  = ["ash falling", "falling ash", "ash in the air", "ash from the sky", "ra
 topic = "burning tree"
 
 [[alias]]
-says  = ["before godfrey", "before marika"]
+says  = ["before godfrey", "before marika", "before the golden order", "first people", "first folk",
+         "lived here first", "were here first", "first to live here", "here before everyone", "are the oldest", "oldest people"]
 topic = "lord before the erdtree"
 
 [[alias]]
@@ -1055,7 +1121,7 @@ says  = ["the best thing you have", "that could help me", "what you brought", "r
 topic = "goods in stock"
 
 [[alias]]
-says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave"]
+says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave", "ruled limgrave", "ruled over limgrave"]
 topic = "lord of stormveil"
 
 [[alias]]
@@ -1180,6 +1246,11 @@ says  = ["castle in the snow", "castle up in the snow", "fort in the snow"]
 topic = "castle sol"
 
 [[alias]]
+says  = ["castle in the red land", "castle in the red country", "castle in the red wastes",
+         "castle in the rotten land", "castle in the rotting land", "castle under the red sky"]
+topic = "redmane castle"
+
+[[alias]]
 says  = ["bowl on the mountain", "bowl of fire", "fire that never goes out", "fire never goes out", "flame of ruin"]
 topic = "giants' flame"
 
@@ -1275,8 +1346,17 @@ says  = ["checkpoint", "save point", "where do i save", "save my game", "save th
 topic = "site of grace"
 
 [[alias]]
-says  = ["respawn", "respawned", "respawning"]
+says  = ["respawn", "respawned", "respawning", "do i wake", "will i wake", "woke up by", "woke up at", "woke up beside",
+         "waking up by", "waking up next to", "wake up again", "alive again", "if i fall", "when i fall", "keep coming back",
+         "it kills me", "thing kills me", "they kill me", "i get killed", "i am killed", "do i come back here",
+         "do i come back at", "will i come back if", "do i end up"]
 topic = "back to life"
+
+[[alias]]
+says  = ["we banished", "banished us", "people banished", "people were banished", "banished the tarnished",
+         "tarnished banished", "throw us out", "threw us out", "cast us out", "we cast out", "drove us out",
+         "were driven out"]
+topic = "why were we sent away"
 
 [[alias]]
 says  = ["backstab", "crouch", "crouching", "stealth", "stealthy"]
