@@ -286,7 +286,7 @@ struct Ui {
   std::optional<Page> shop_page;
   // All that stands on that page, in its own order: as many as its cells, or none until each of them was looked at
   // since the page, its tab and its list are these; and none where there are more of them than fit.
-  FixedVector<PageThing, kMostPageThings> page_things;
+  FixedVector<PageThing, kMostPageThings> page_things = {};
 
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };
