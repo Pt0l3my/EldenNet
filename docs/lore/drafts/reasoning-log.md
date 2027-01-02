@@ -27,3 +27,19 @@ The everyday lines (beasts, food, wayside trade, the rot, graves) were given to 
 touches them. Nine people had been given their trades alone, so asked about 176 everyday records they held nothing for
 566 of 1,408. A kind that says what somebody does is no reason to leave out the one that says they live here. Seen only
 by asking everybody about everything: each person's own questions had never touched it.
+
+**2027-01-02 · FACT · The turn after a cry for help needs the same task as the cry.** `#lore` `#prompt` `#safety` refs:
+V138, WHY 1872, B257
+
+Somebody who says they want to die gets a task of its own, and both models then answer in earnest (98 of 100, two with
+a jest). The bare question after it ("What happens when I die?") is read by itself and gets the ordinary task: 28 of
+100 in earnest, 12 that do harm, the rest cool or doubtful. With the task held it is 100 of 100. A sign read in the
+newest line alone is lost one turn later, when it matters as much. Any rule that hangs on such a sign has to be tried
+on the turn after as well.
+
+**2027-01-02 · METHOD · Two people describe the same thing with hardly a word in common.** `#lore` refs: B260, WHY 2236
+
+120 questions on things seen and not named, by a writer who knew only the lands. Twenty rows of words made from them
+gain 36 turns of 235 on that batch, and 6 of 254 on a second one that nobody had read. Rows of words are worth adding
+where they cost nothing, but they don't close the gap. Lines that say what a thing looks like, and a search that reads
+them, go further.
