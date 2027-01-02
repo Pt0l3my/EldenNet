@@ -513,8 +513,10 @@ inline constexpr std::size_t kDescribedWords = 2;
 inline constexpr double kDescribedSum = 0.8;
 // More for a line that needs its looks (Lore's B142) to be found: they are everyday words, and somebody else's line in
 // the place of the one asked about is worse than none. Over 4,107 turns, at 0.6 they brought the right line to 432 and
-// only somebody else's to 309; at 1.0 to 310 and to 46.
-inline constexpr double kLooksSum = 1.0;
+// only somebody else's to 309; at 1.0 to 310 and to 46. That was with 278 entries in the library. A word gives less with
+// every line that holds it, so the same bar asks for more as the library grows: at 462 entries 1.0 lost five of V70's
+// fifty that it had found (test_described.cpp), and 0.85 finds them again, and changes 11 of 4,179 other lines.
+inline constexpr double kLooksSum = 0.85;
 // So many words of a line's looks make it what was asked about: in a turn full of what the talk named, the
 // best such line takes the last place.
 inline constexpr std::size_t kLooksSure = 3;
