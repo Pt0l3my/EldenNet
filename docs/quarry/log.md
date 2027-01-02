@@ -4030,3 +4030,19 @@ O286; OpenQuestion, `fuzz/question`, `test/stronger-sum` (d4ed85d1d)
   test changed a flag for one of the two alone. What it then put on its screen no script can show.
 - **Mended by changing both,** and the input is kept: 646,000 runs since, no report. A target that plays a made-up world
   has to keep that world's rules, or its reports cost the time of real ones.
+
+### y1.259 What the player's own hand does between two presses of ours
+
+`2027-01-02` · FACT (on an invented page, with random input; nothing of it seen in play) · `#devkit` `#tests` · refs:
+O286 (its note of 2027-01-01); GoodsDeal, GoodsTaps, GoodsPick; `fuzz/deal`, `test/deal-fuzz` (e7e597cac)
+
+- **The gap:** GraceUI holds the player's keys back for each press of ours and no longer. Between the choice on the
+  page and the OK in the box that asks how many lie a few looks at the game, and there the keys are the player's.
+- **A box isn't ours because we opened one.** Any box that said 1 was answered. Shut by hand and opened again over
+  another thing within two seconds, it would have bought that. The page tells which cell is lit while a box is up, so
+  the box is now held to the window, the kind of things and the cell that we chose.
+- **A proof needs a beginning from just before the press.** A sale is proven by the list of what is carried, before and
+  after. The one from before was read as the page came up; a sale by hand in between then counted as ours gone wrong,
+  and shut buying and selling until the next start. It is read anew once the runes have moved.
+- **The cases written by hand had neither,** though one of them plays 400 random courses: its player never touched the
+  page. In a test of something that shares the keys with the player, they are the first thing to invent.
