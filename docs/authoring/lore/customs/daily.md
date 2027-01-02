@@ -72,6 +72,7 @@ are empty of townsfolk. Living folk are left in a few: the jars' village, the wi
   - [told in the game] Fights were once held in the great arenas, a rite as much as a contest (`customs.war.arenas`).
   - That hardly anyone makes merry follows from what is told of the folk since the war (`peoples.commoners.folk`).
 - **Who would know it, and from when:** everybody, from the start.
-- **Leaves out:** Dominula's dancers, who are no merriment, and the festival at Redmane Castle, which has lines of its own.
+- **Leaves out:** Dominula's dancers, who are no merriment, and the festival at Redmane Castle, which has lines of its
+  own.
 - **Test questions:** what people do for fun; whether anyone plays music.
 - **Lexicon:** none.

@@ -18,8 +18,8 @@ can be mended.
 | `customs.daily.unwelcome` | an alias row: "trying to kill me" and its like |
 | `aliases.toml` | two pairs of rows with one topic are joined, so 251 rows stand where 252 did |
 
-- **What supports them:** the notes `### mending`, `### light` and `### pastimes` in `docs/authoring/lore/`. That gold is
-  holy to the faithful is LIKELY, and said so there.
+- **What supports them:** the notes `### mending`, `### light` and `### pastimes` in `docs/authoring/lore/`. That gold
+  is holy to the faithful is LIKELY, and said so there.
 - **The mending is an entry of its own, in a record of its own.** As a part of the Ring's entry it came with every
   question on runes and crowded other lines out of 26 of the questions of the big count. Now it changes one of them, the
   one that asks for it.
