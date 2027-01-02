@@ -111,16 +111,20 @@ std::uint64_t WaresOrder::count(std::vector<Numbered>& of, Note& out) {
 }
 
 WaresOrder::Note WaresOrder::look(std::uint32_t place, bool own) const {
-  Note n;
-  n.thing = static_cast<ItemKind>(kind_);
-  n.place = place;
-  n.own = own;
-  n.rows = static_cast<std::uint32_t>(rows_.size());
   std::vector<Numbered> of;
   for (const Row& r : rows_) {
     const auto number = own ? r.order : number_at(r.bytes, place);
     if (number && r.group) of.push_back({*number, *r.group, r.row});
   }
+  return note_of(of, place, own);
+}
+
+WaresOrder::Note WaresOrder::note_of(std::vector<Numbered>& of, std::uint32_t place, bool own) const {
+  Note n;
+  n.thing = static_cast<ItemKind>(kind_);
+  n.place = place;
+  n.own = own;
+  n.rows = static_cast<std::uint32_t>(rows_.size());
   const std::uint64_t pairs = count(of, n);
   n.holds = n.rows >= kOrderLeast && n.held * 2 >= n.rows && n.numbers * 2 >= n.held &&
             (together(n.sorts, n.runs, n.chance) || side_by_side(n.held, n.sorts, n.runs, pairs));
@@ -197,12 +201,56 @@ void WaresOrder::gather_order() {
   }
   std::ranges::stable_sort(others, {}, [](const Note& n) { return std::tuple(n.runs - n.sorts, n.rows - n.held, n.held - n.numbers); });
   if (others.size() > kOrderTold) others.resize(kOrderTold);
+  if (!held && others.empty()) others = pairs(bytes);
   if (held) {
     apart(at, bytes);
   } else if (!others.empty()) {
     apart(others.front().place, bytes);
   }
   notes_.insert(notes_.end(), others.begin(), others.end());
+}
+
+// Where no place fits the sorts that the layout tells, LIKELY it is the sorts that are wrong, and a right place shows
+// nothing (the ashes of war in play, 2027-01-02: nothing stood at the layout's place, and no other held). So each place
+// with numbers to sort by is held against each byte as the sort, and the best byte of each is told. A byte of the number
+// itself, or one that only follows it, fits as well: whoever reads the log sees that by the places.
+std::vector<WaresOrder::Note> WaresOrder::pairs(std::size_t bytes) const {
+  std::vector<std::uint32_t> sorts;  // bytes that can tell some: neither a flag nor a number of each thing's own
+  for (std::uint32_t at = 0; at < bytes; ++at) {
+    std::array<bool, 256> seen{};
+    for (const Row& r : rows_) seen[std::to_integer<std::size_t>(r.bytes[at])] = true;
+    const auto different = static_cast<std::size_t>(std::ranges::count(seen, true));
+    if (different >= kApartLeast && different * 3 <= rows_.size()) sorts.push_back(at);
+  }
+  const auto worse = [](const Note& n) { return std::tuple(n.runs - n.sorts, n.rows - n.held, n.held - n.numbers, ~n.sorts); };
+  std::vector<Note> out;
+  for (std::uint32_t place = 0; place + 4 <= bytes; place += 4) {
+    std::vector<Numbered> numbers;
+    std::vector<const Row*> rows;
+    for (const Row& r : rows_) {
+      if (const auto number = number_at(r.bytes, place)) {
+        numbers.push_back({*number, 0, r.row});
+        rows.push_back(&r);
+      }
+    }
+    std::vector<Numbered> of = numbers;
+    Note plain;
+    (void)count(of, plain);
+    if (plain.held * 2 < rows_.size() || plain.numbers * 2 < plain.held) continue;  // none to sort by, whatever the sorts
+    std::optional<Note> best;
+    for (const std::uint32_t by : sorts) {
+      if (by - place < 4) continue;
+      of = numbers;
+      for (std::size_t i = 0; i < of.size(); ++i) of[i].sort = std::to_integer<std::uint32_t>(rows[i]->bytes[by]);
+      Note n = note_of(of, place, false);
+      n.by = by;
+      if (n.holds && n.back != 0 && (!best || worse(n) < worse(*best))) best = n;
+    }
+    if (best) out.push_back(*best);
+  }
+  std::ranges::stable_sort(out, {}, worse);
+  if (out.size() > kPairsTold) out.resize(kPairsTold);
+  return out;
 }
 
 // The kind is put in order as its goods are, tab after tab and by the number; then each byte of the rows is looked at in turn.
