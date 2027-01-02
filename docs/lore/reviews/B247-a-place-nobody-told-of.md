@@ -30,7 +30,9 @@ When unsure, the rule stays silent, and the prompt is as it was.
 | 20 on a place told by where it stands | 126 of 440 |
 | 20 more, written after the first rule | 117 of 440 |
 | 10 that must stay without it | 0 of 220 |
-| 13,450 single questions, to one speaker each | 0 |
+| 13,450 single questions | 0 |
+
+The last row says little: only 42 of those lines tell a place by where it stands.
 
 The second batch found five slips in the first rule: "the castle in the snow far", "is there a village ...", a question
 that goes on after a comma, "the mine in the cliffs" read as somebody's own, and "the city in the distance".
