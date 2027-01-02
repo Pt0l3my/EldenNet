@@ -2255,6 +2255,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2237 | 2027-01-02 | Two words near each other find what a list of phrases misses | FACT | `#lore` |
 | 2238 | 2027-01-02 | A line that answers a question is used when it holds a word of it, or stands alone | FACT | `#lore` `#prompt` |
 | 2239 | 2027-01-02 | The tests' GraceUI kept back a key that the real one gives, and a mend looked broken | METHOD | `#graceui` `#overlay` `#tests` |
+| 2240 | 2027-01-02 | A case that mixes frames and seconds goes by how busy the computer is | METHOD | `#tests` `#method` |
 
 ## Entries
 
@@ -31968,3 +31969,17 @@ docs/proposals/0018-the-games-talk-taken-over.md
   does the same, and the stand-in game, which runs the real GraceUI, shows the goods put away by that key.
 - So a check that fails in the suite alone is first held against GraceUI's header, and the double mended where it
   differs; a detour in EldenNet's own code for it would have been for nothing.
+
+### 2240. A case that mixes frames and seconds goes by how busy the computer is
+
+`2027-01-02` · METHOD · `#tests` `#method` · refs: roadmap S15.3.a
+
+- The stand-in case of the compass's job (`launcher-eldennet-read-job5`) passed in the last package's round and failed
+  twice on a head that had changed nothing it touches, the second time alone on the computer. The game's map opened at
+  a set frame, 5,850, and the job's rows go by the clock. At some 58 frames a second the map was up 1.9 s before the
+  press of the row ahead of its own, so that row had the change and the map's row had none.
+- LIKELY it had passed because frames came slower in that round: for the map to fall into its row, some 55 a second or
+  fewer. Nobody kept that run's times, so this is worked out and not seen.
+- What a job's rows wait for now happens by the world's seconds too (`--map-up`), and the case passes alone, twice
+  running. Two things held together in one case go by one clock.
+- Left as it is: the compass's first job (p70) has the same kind of frame number, and no list runs it any more.
