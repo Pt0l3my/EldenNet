@@ -95,9 +95,14 @@ TEST_CASE("a purchase: a way in that led nowhere takes it along, and says why it
 TEST_CASE("a purchase: no answer is never taken for a no") {
   Counter c;
   CHECK(c.want(7));
+  c.step(Purchase::kMostMs - 1);  // a long greeting first
   c.p.led(true);
   c.step();
-  c.step(Purchase::kMostMs);
+  REQUIRE(c.asked.size() == 1);
+  c.step(Purchase::kAnswerMs - 1);  // it may still be at it
+  CHECK(c.said.empty());
+  CHECK(c.p.busy());
+  c.step(1);
   REQUIRE(c.said.size() == 1);
   CHECK(c.said[0].find("can't tell whether it was bought") != std::string::npos);
   c.p.over(7, BuyEnd::Bought, c.t);  // too late

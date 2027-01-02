@@ -789,6 +789,47 @@ TEST_CASE("\"Buy\" in one go through the core: after a wrong sum the button only
   CHECK_FALSE(r.last.ui.person->buys);
 }
 
+TEST_CASE("\"Buy\" in one go through the core: it belongs to its own way, and not to another page that is opened") {
+  SUBCASE("the page for selling is on its way, asked for with a thing that isn't sold for the player") {
+    Stall r(true, "", true);
+    r.sells = true;
+    at_goods(r);
+    (void)r.feed(CoreInput{CoreInput::WaresNow{{{7, 40}}, true}});
+    (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Sell", {}, {}}});
+    r.look(200);
+    (void)r.event(proto::UiEvent{proto::UiEvent::Buy{8}});
+    r.look(200);
+    REQUIRE(r.open_talk.size() == 1);
+    REQUIRE(r.told("This one is yours to sell"));
+    (void)r.event(proto::UiEvent{proto::UiEvent::Ask{kKeeper, "Buy lamps"}});
+    r.look(200);
+    REQUIRE(r.last.ui.person);
+    REQUIRE(r.last.ui.person->open == 4);
+    (void)r.event(proto::UiEvent{proto::UiEvent::Buy{101}});
+    r.look(200);
+    r.talk_opens();
+    CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});  // "Sell", as it was asked for first
+    CHECK(r.buys.empty());
+    CHECK(r.bought.size() == 1);
+  }
+  SUBCASE("another entry is asked for while the purchase still waits for the game's offer") {
+    Stall r(true, "", true);
+    at_goods(r);
+    r.offer = false;
+    r.look(200);
+    (void)r.event(proto::UiEvent{proto::UiEvent::Buy{101}});
+    r.look(200);
+    REQUIRE(r.open_talk.empty());
+    (void)r.event(proto::UiEvent{proto::UiEvent::Submit{"Sell", {}, {}}});
+    r.offer = true;
+    r.look(200);
+    REQUIRE(r.open_talk.size() == 1);
+    r.talk_opens();
+    CHECK(r.chosen == std::vector<ChosenAnswer>{{11, 1, 6, 3}});
+    CHECK(r.buys.empty());
+  }
+}
+
 TEST_CASE("\"Sell\" in one go through the core: a lock of its own, and the shell told that it is a sale") {
   Stall r(true, "", true);
   r.sells = true;

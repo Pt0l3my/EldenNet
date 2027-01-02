@@ -146,10 +146,10 @@ void Purchase::over(std::uint32_t ware, BuyEnd end, Mono now) {
 Purchase::Out Purchase::step(Mono now) {
   Out out;
   if (at_ && at_->in && !at_->asked) {
-    at_->asked = true;
+    at_->asked = now;
     out.buy = at_->good;
     note(BuyNote::What::Asked, at_->since, now);
-  } else if (at_ && now - at_->since >= kMostMs) {
+  } else if (at_ && (at_->asked ? now - *at_->asked >= kAnswerMs : now - at_->since >= kMostMs)) {
     // Asked, and no answer: nobody can say what came of it. Not asked yet, and nothing was pressed in the shop.
     ended(at_->asked ? BuyEnd::Untold : BuyEnd::Gone, now);
   }
