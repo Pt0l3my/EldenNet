@@ -92,8 +92,11 @@ whole_names = [
   "redmane castle", "shaded castle", "castle morne", "castle sol", "church of vows", "flame of ruin", "elden beast",
   "fallingstar beast", "beast clergyman", "bell bearing hunter", "prince of death", "black knives", "greater will",
   "secret medallion", "haligtree medallion", "grand lift of rold",
-  "castle in the snow", "castle up in the snow", "castle on the plateau", "castle in the marsh",
+  "castle in the snow", "castle up in the snow", "castle on the plateau", "castle in the marsh", "castle in the swamp",
+  "castle in the sky", "city in the sky",
   "castle on the coast", "castle on the peninsula", "smith by the lake", "tree in the snow",
+  "castle in the red land", "castle in the red country", "castle in the red wastes", "castle in the rotten land",
+  "castle in the rotting land", "castle under the red sky", "castle in caelid",
   "manor by the lake", "manor near the lake", "manor on the lake", "manor on the mountain", "manor in the mountain",
 ]
 
@@ -288,6 +291,11 @@ here    = ["mountaintops", "snowfield"]
 says    = ["by the lake", "on the lake", "in the lake", "near the lake", "in the lake country"]
 regions = ["liurnia"]
 here    = ["limgrave", "stormhill", "raya_lucaria", "caelid", "mountaintops", "underground", "depths"]
+
+[[land]]
+says    = ["in the clouds", "above the clouds"]
+regions = ["farum_azula"]
+here    = ["underground", "depths"]
 
 # "The tree" is the great golden one, which stands in sight of nearly every road; a wood is trees (B112).
 [[alias]]
@@ -1235,6 +1243,11 @@ topic = "great lift"
 [[alias]]
 says  = ["castle in the snow", "castle up in the snow", "fort in the snow"]
 topic = "castle sol"
+
+[[alias]]
+says  = ["castle in the red land", "castle in the red country", "castle in the red wastes",
+         "castle in the rotten land", "castle in the rotting land", "castle under the red sky"]
+topic = "redmane castle"
 
 [[alias]]
 says  = ["bowl on the mountain", "bowl of fire", "fire that never goes out", "fire never goes out", "flame of ruin"]
