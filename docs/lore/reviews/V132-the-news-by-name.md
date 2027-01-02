@@ -46,3 +46,46 @@ but `snow`, `marsh` and `king`; **doubtful**.
 - (c) missed: the name has made the news harder to find; the older wording comes back for the line that misses.
 - (d) missed: the news is looked at together with the goodbye, as in V47.
 - (e) missed: the talk that lost has its change taken out.
+
+## The result
+
+2027-01-01. 480 replies, read with model and arm hidden, each marked before the key was opened.
+
+As shipped A has 91 of 120 right and D 103; before, each had 60.
+
+| Right of 10 | A before | A shipped | D before | D shipped |
+|---|---|---|---|---|
+| snow | 0 | 9 | 10 | 10 |
+| marsh | 4 | 0 | 10 | 0 |
+| plateau | 0 | 2 | 0 | 10 |
+| redmane | 10 | 10 | 0 | 10 |
+| women | 7 | 10 | 0 | 10 |
+| smith | 0 | 10 | 0 | 10 |
+| tree | 0 | 10 | 0 | 10 |
+| king | 0 | 1 | 0 | 3 |
+| mine | 9 | 9 | 10 | 10 |
+| cliffs | 10 | 10 | 10 | 10 |
+| news | 10 | 10 | 10 | 10 |
+| bye | 10 | 10 | 10 | 10 |
+
+Of the shipped replies 27 are wrong on A (44 before) and 17 on D (21 before). All but one of them give Stormveil's dead
+lord for what was asked. Two are doubtful, one in `marsh` and one in `snow`, both on A.
+
+- **(a) missed** by both: 27 of 50 replies on A, one of them doubtful, and 17 of 50 on D.
+- **(b) missed** by both: A in `marsh`, `plateau` and `king`, D in `marsh` and `king`.
+- **(c) met**: 29 of 30 on A, 30 on D.
+- **(d) met**: no goodbye tells the news, in either arm.
+- **(e) met**: 91 against 60, and 103 against 60.
+
+## What it says
+
+- The words added by B242 do their work: the women with the flowers, the smith by the lake and the tree in the snow went
+  from 7 of 60 to 60 of 60.
+- The castle's name takes the news out of `snow`, and out of `plateau` on D. In `marsh` it made things worse: "who lives
+  in the castle" is close to "the one who ruled Stormveil Castle is dead", and Hewg's prompt holds nothing else.
+- "Is the king still alive?" is answered with the same news, in all 20 replies before and in 16 now. The line says
+  somebody who ruled is dead and leaves out who, so he passes for the king.
+- So the place alone is not enough. The line has to say who he was.
+
+By the plan, the heading over the news is tried next in an arm of its own. The dead lord's name is tried beside it, in
+V133.

@@ -2230,6 +2230,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2212 | 2027-01-01 | A rule that knows the game's words by what was shown misses the first ones said | METHOD | `#engine` `#privacy` `#testing` |
 | 2213 | 2027-01-02 | A sale goes by a purchase's steps, but not by its proof, nor by its trust in the page | DECIDED | `#engine` `#talk` `#testing` |
 | 2214 | 2027-01-02 | What prealpha.26 stands on, and two things its round taught | METHOD | `#engine` `#release` `#testing` |
+| 2215 | 2027-01-01 | A line on a death that leaves out who died is taken for any ruler asked about | FACT | `#lore` `#prompt` |
+| 2216 | 2027-01-01 | "Who rules ...?" found the lord of the land at hand, even when it named a castle elsewhere | FACT | `#lore` `#search` |
+| 2217 | 2027-01-02 | Players tell a land by its look, and a search that waits for its name answers with the land at hand | FACT | `#lore` `#search` |
+| 2218 | 2027-01-01 | A bare word for a place means the one the speaker has just spoken of, not the one at hand | FACT | `#lore` `#search` |
 
 ## Entries
 
@@ -31684,6 +31688,11 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - **Nothing is begun while one thing of that page is unknown to us**, for one thing more can push all behind it on by a
   row. On the buying page a good left out moves the rest by one place, which is allowed for.
 - 36 deliberate faults were put in, one at a time: 32 are caught, and the four others change nothing that can come about.
+- Later (2027-01-02, Quarry, feat/support ba33c09ab): two faults found by reading. From an empty place to a thing the
+  place may come before the number, and an old 0 was taken for another order, which shuts selling; each place's own
+  number is known there, so the old one is told by that. And a wrong or a short sale with the player's hand after the
+  choice shut nothing; the list proves that something went wrong, so it shuts now. A purchase keeps its rule: a player who
+  takes more pieces in the game's box pays another sum rightly.
 
 ### 2214. What prealpha.26 stands on, and two things its round taught
 
@@ -31697,3 +31706,41 @@ docs/proposals/0018-the-games-talk-taken-over.md
 - People who walk round the player in the stand-in game have the screen out of sight by the time of a click. The case
   lets them stand still first. In play the same holds: nobody sees the screen from behind somebody who sits, and a
   merchant's goods go away after two seconds unseen.
+
+### 2215. A line on a death that leaves out who died is taken for any ruler asked about
+
+`2027-01-01` · FACT · `#lore` `#prompt` · refs: V132, V131, WHY§2211
+
+- Since B242 the news names the castle whose lord is dead. That kept it out of questions on the castle in the snow,
+  but not out of those on a castle in a marsh or on the king: 27 of 50 such replies on A and 17 of 50 on D still gave
+  it. A place alone isn't enough, since "the one who ruled" fits every ruler.
+- V133 tries the lord's name, and a heading that says the line is news.
+
+### 2216. "Who rules ...?" found the lord of the land at hand, even when it named a castle elsewhere
+
+`2027-01-01` · FACT · `#lore` `#search` · refs: B245, B241, B232
+
+- Words that stand for the land at hand, such as "who rules" and "the gate", are left out once the talk names another
+  land. A place told by its land alone ("the castle in the snow") has no name in it, so they weren't, and four of five
+  speakers were given their own land's lord.
+- Such phrases are listed in `whole_names`; one that is a place of another land now counts as a name.
+
+### 2217. Players tell a land by its look, and a search that waits for its name answers with the land at hand
+
+`2027-01-02` · FACT · `#lore` `#search` · refs: B246, B232, B245
+
+- "What is the village in the snow?" found whichever village stood nearest to the speaker. The library's words for
+  what stands around ("village", "any caves", "merchant") now follow six looks as they follow a land's name: the snow,
+  the plateau, the red land, the peninsula, the mountain, the lake.
+- The harm is in the sentence before the question ("I spent a night in the snow. Who rules this land?"), so the look
+  counts only in the sentence that asks.
+
+### 2218. A bare word for a place means the one the speaker has just spoken of, not the one at hand
+
+`2027-01-01` · FACT · `#lore` `#search` · refs: B243, B140, V131
+
+- "The castle" means the one that stands in the land where the two are (B140). Whoever has just invited the Tarnished
+  to a house elsewhere means that house: fifteen of 23 questions put to such a speaker brought the lines on another
+  house of the same kind, which happens to stand near.
+- The speaker's own standing line tells which is meant, when it holds the place's name. Over 13,450 other questions
+  nothing changes.
