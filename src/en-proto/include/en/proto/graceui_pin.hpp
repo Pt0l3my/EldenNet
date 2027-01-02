@@ -186,12 +186,14 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // line between sorts of goods (D547), not taken yet, and the mouse on the screen beside somebody, with the chat box
 // open and without it (D549, D550, cap "pointer-list"): the headers move, the floor stays; and at 0.2.204 (f197b43) for
 // ABI 1.32's rods before a screen in the world (D551, cap "world-front"), the Tarnished's outline, which the screen
-// beside somebody is left free of: the headers move, the floor stays; GraceUI's desktop of windows
+// beside somebody is left free of: the headers move, the floor stays; and at 0.2.205 (a336459) for goods that stay where
+// they are as the keys go to the chat box, and a light that stays under a still hand (D553, D554): likewise; GraceUI's
+// desktop of windows
 // (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22 but the pages is
 // used only behind its has_cap, or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file:
 // without it the Tarnished's lines are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 201};
-inline constexpr std::string_view kCommit = "f197b43";  // GraceUI's main (D169 to D552), GraceUI 0.2.204
+inline constexpr std::string_view kCommit = "a336459";  // GraceUI's main (D169 to D554), GraceUI 0.2.205
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {
