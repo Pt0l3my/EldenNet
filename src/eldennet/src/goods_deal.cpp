@@ -75,14 +75,15 @@ PageSeen GoodsDeal::seen(const Look& look) const {
     if (look.ui->talk_kind == proto::Ui::Window::Question) out.kind = PageSeen::Kind::Question;
     return out;
   }
-  if (page->box) {
+  out.id = look.ui->talk_window_number << 8 | page->tab;  // each kind of their own things is a page of its own
+  if (page->box) {  // over the thing that it is for
     out.kind = PageSeen::Kind::Pieces;
     out.pieces = page->pieces;
+    out.place = page->lit;
     return out;
   }
   if (look.side == Side::Unknown) return out;
   out.kind = look.side == Side::Sell ? PageSeen::Kind::Own : PageSeen::Kind::Goods;
-  out.id = look.ui->talk_window_number;
   out.across = page->across;
   out.count = page->cells;
   if (page->told) {

@@ -129,6 +129,8 @@ struct Shop {
       if (late_left > 0) --late_left;
       was_lit = lit;
     } else if (front == PageSeen::Kind::Pieces) {
+      seen.id = id;
+      seen.place = lit;
       if (pieces_told) seen.pieces = torn && !std::exchange(box_looked, true) ? 1 : box_says;
     }
   }

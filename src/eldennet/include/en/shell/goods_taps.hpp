@@ -70,11 +70,12 @@ class GoodsTaps {
   bool chose_ = false;        // the good's tap was taken
   std::vector<LineTaps::Over> news_;
 
-  // A sale's: what is sold and for how much; since when its page is up, at least as long as it is asked for; the newest list; and what the player had before
-  // the choice, by which the proof goes.
+  // A sale's: what is sold and for how much; since when its page is up, at least as long as it is asked for, or since
+  // the runes last moved on it; the newest list; and what the player had before the choice, by which the proof goes.
   std::optional<proto::WareThing> ware_;
   std::uint32_t sum_ = 0;
   std::optional<std::uint64_t> page_ms_;
+  std::optional<std::uint32_t> seen_runes_;  // at the look before, on the way to the choice
   std::vector<Carried> list_, before_;
   std::uint64_t begun_ms_ = 0;
   bool fresh_ = false;  // it came since the last wake

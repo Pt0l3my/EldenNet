@@ -221,7 +221,10 @@ GoodsPick::Out GoodsPick::go(const In& in) {
   if (shown_ && *s.place == from_) return ended(GoodsEnd::Shown);
   const bool it = !shown_ && *s.number == want_->numbers[want_->place];
   if ((it || *s.place == place_) && !again) return {};
-  if (it && !want_->only_show) return asked(PageTap::Choose);
+  if (it && !want_->only_show) {
+    place_ = *s.place;
+    return asked(PageTap::Choose);
+  }
   if (it && (went_ || places() == 1)) {
     // Back over a row's end to the left nobody has seen it go, and only the way there is gone again.
     if (*s.place == from_ || (along_ && *s.place / s.across != *from_ / s.across)) return ended(GoodsEnd::Shown);
@@ -293,14 +296,15 @@ GoodsPick::Out GoodsPick::sold(const In& in) {
   return accept(in);
 }
 
-// The box that asks how many, if one came: 1 is accepted, and all else is the player's.
+// The box that asks how many, if one came: 1 is accepted, and all else is the player's. So is one over another thing:
+// they shut ours and chose that by hand.
 GoodsPick::Out GoodsPick::accept(const In& in) {
   const PageSeen& s = in.seen;
   if (s.at <= over_at_ || hands_off_ || asked_ != PageTap::None) return {};
   if (s.kind == PageSeen::Kind::Question) return ended(GoodsEnd::Asks);
   if (s.kind != PageSeen::Kind::Pieces || stage_ != Stage::Chose || !s.pieces) return {};  // it may be on its way
   if (!twice(in)) return {};
-  if (*s.pieces != 1) return ended(GoodsEnd::Asks);
+  if (*s.pieces != 1 || s.id != page_ || s.place != place_) return ended(GoodsEnd::Asks);
   if (in.now > s.at + kPickFreshMs || !in.ours) return {};
   return asked(PageTap::Choose);
 }
