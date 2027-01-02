@@ -22,6 +22,7 @@
 #include "dll.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/own_goods.hpp"
+#include "en/shell/page_check.hpp"
 #include "en/shell/wares_order.hpp"
 
 namespace eldennet {
@@ -55,8 +56,21 @@ struct Own {
   en::shell::OwnGoods goods;
   std::optional<en::shell::OwnGoods::News> news;  // the newest, for the screen whenever it opens
   bool given = false;                             // the screen that is open has it
+  std::vector<en::proto::OwnThing> things;        // the newest list itself, which the game's page is held against
+  bool read = false;                              // it was read since they are open
 };
 constinit Own* g_own = nullptr;
+constinit en::shell::PageCheck* g_page = nullptr;  // the game's own page of goods: made with the first, never destroyed
+
+void write(const en::shell::PageCheck::Note& n) {
+  using Side = en::shell::PageCheck::Side;
+  log(Line("wares").word("what", "page")
+          .word("side", n.side == Side::Buy ? "buy" : n.side == Side::Sell ? "sell" : "unknown").num("looks", n.looks)
+          .num("untold", n.untold).num("cells", n.cells).num("things", n.things)
+          .num("counted", n.counted).num("count_ours", n.count_ours).num("lit", n.lit).num("ours", n.ours)
+          .num("in_order", n.in_order).num("empty", n.empty).num("strange", n.strange).num("unheld", n.unheld)
+          .num("tabs", n.tabs).num("boxes", n.boxes).num("ms", n.ms));
+}
 
 void write(const Wares::Note& n) {
   Line l("wares");
@@ -174,6 +188,7 @@ void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds
     g_own->list.close();
     g_own->goods.close();
     g_own->news.reset();
+    g_own->read = false;
     return;
   }
   if (g_own == nullptr) g_own = new Own;
@@ -188,7 +203,11 @@ void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds
   }
   own.list.tick(now);
   own.goods.tick(now);
-  if (auto all = own.list.list()) own.goods.carried(std::move(*all), now);
+  if (auto all = own.list.list()) {
+    own.things = *all;
+    own.read = true;
+    own.goods.carried(std::move(*all), now);
+  }
   if (const auto n = own.list.note()) write(*n);
   if (const auto n = own.goods.note()) write(*n);
   // One that finds no room is late, and asked again.
@@ -204,6 +223,44 @@ void own_step(Shell& s, Wares& w, const std::vector<en::proto::WaresTold>& tolds
   }
   if (own.news && !std::exchange(own.given, true)) w.own(own.news->goods, own.news->carried, own.news->whole, now);
   if (!own.news && own.list.unread()) w.own_unread(now);
+}
+
+// The game's own page of goods, held against what we have for it: one line when it has gone (page_check.hpp).
+void page_step(const Wares* w, const en::proto::WorldSnapshot* snapshot, std::uint64_t now) {
+  using en::shell::PageCheck;
+  const en::proto::Ui* const ui = snapshot != nullptr ? &snapshot->ui : nullptr;
+  if (g_page == nullptr) {
+    if (ui == nullptr || !ui->shop_page) return;
+    g_page = new PageCheck;
+  }
+  PageCheck& page = *g_page;
+  if (!page.up() && (ui == nullptr || !ui->shop_page)) return;
+  auto side = PageCheck::Side::Unknown;
+  if (ui != nullptr && ui->talk_entry) {
+    if (rows_sell(*ui->talk_entry)) side = PageCheck::Side::Sell;
+    else if (rows_shop(*ui->talk_entry)) side = PageCheck::Side::Buy;
+  }
+  const bool was_up = page.up();
+  PageCheck::Ours ours;
+  std::vector<en::proto::OwnThing> goods;
+  if (side == PageCheck::Side::Sell && g_own != nullptr) {
+    ours = {g_own->read, g_own->things};
+    if (g_own->news && g_own->news->whole) {
+      auto& by_tab = ours.by_tab.emplace();
+      for (const Wares::Good& g : g_own->news->goods) {
+        if (g.tab) ++by_tab[static_cast<std::size_t>(*g.tab)];
+      }
+    }
+  } else if (side == PageCheck::Side::Buy && w != nullptr && w->is_open() && !w->is_own() && w->known()) {
+    for (const Wares::Good& g : w->goods()) {
+      goods.push_back({{g.thing.value_or(en::proto::ItemKind::Goods), g.thing ? g.number : 0u}, 0, 1, false});
+    }
+    ours = {true, goods};
+  }
+  page.look(ui, side, ours, now);
+  // What was bought or used since the list was read is missing there.
+  if (!was_up && page.up() && side == PageCheck::Side::Sell && g_own != nullptr) g_own->list.again();
+  if (const auto n = page.note()) write(*n);
 }
 
 #if EN_PROBE
@@ -299,6 +356,7 @@ WaresNew wares_tick(Shell& s, const en::proto::WorldSnapshot* snapshot, const en
     if (g_wares == nullptr && GetEnvironmentVariableW(L"ELDENNET_TEST_WARES", nullptr, 0) != 0) g_wares = new Wares;
 #endif
     write_tables(s);
+    page_step(g_wares, in_world ? snapshot : nullptr, now);
     // The goods of the person at hand are read ahead, so that they stand at once when they are asked for.
     const bool wanted = in_world && person != nullptr && person->open;
     std::optional<en::shell::ShopRows> shop = wanted ? rows_shop(person->open) : std::nullopt;

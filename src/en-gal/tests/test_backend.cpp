@@ -3427,7 +3427,10 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
 }
 
 TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own list, what stands there") {
-  FakeWorld w;
+  WorldOptions with_list;
+  with_list.wares = true;  // for the kinds of the things in the player's own list
+  with_list.own = true;
+  FakeWorld w(with_list);
   w.world();
   std::string layout = w.layout;
   const auto change = [&](const std::string& from, const std::string& to) {
@@ -3455,7 +3458,8 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
       "cells = { off = 0x8, ty = \"ptr\", group = \"ui\" }\n"
       "things = { off = 0x40, ty = \"ptr\", far = true, group = \"ui\" }\n");
   cls("goods_cells", "copy_size = 0x20",
-      "count = { off = 0x10, ty = \"i32\", group = \"ui\" }\nlit = { off = 0x14, ty = \"i32\", group = \"ui\" }\n");
+      "count = { off = 0x10, ty = \"i32\", group = \"ui\" }\nlit = { off = 0x14, ty = \"i32\", group = \"ui\" }\n"
+      "columns = { off = 0x18, ty = \"i32\", group = \"ui\" }\n");
   cls("page_things", "copy_size = 0x28",
       "first = { off = 0x18, ty = \"ptr\", group = \"ui\" }\nend = { off = 0x20, ty = \"ptr\", group = \"ui\" }\n");
   cls("page_thing", "stride = 0x18",
@@ -3508,6 +3512,7 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
   w.mem.put<std::uint64_t>(goods + 0x40, things);
   w.mem.put<std::uint64_t>(kinds + 0x8, row);
   w.mem.put<std::uint32_t>(row + 0x4, 12);
+  w.mem.put<std::uint32_t>(cells + 0x18, 5);
   w.mem.put<std::uint64_t>(things + 0x18, list);
   thing(0, 1, 0x1000'2710u, 0x9080'00ECu);
   thing(1, 23, 0x4000'06A4u, 0xB000'06A4u);
@@ -3519,16 +3524,19 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
   en::proto::WorldSnapshot snap;
   const auto look = [&] {
     REQUIRE(backend.snapshot(gt, snap).has_value());
-    return snap.ui.shop_page;
+    Told told = snap.ui.shop_page;
+    if (told) told->filled = told->counted = 0;  // (below)
+    return told;
   };
+  using en::proto::ItemKind;
   const auto page = [](std::uint16_t count, std::uint16_t lit, std::uint16_t listed) {
-    return Page{count, lit, listed, 12};
+    return Page{count, lit, listed, 0, false, 5, 12};
   };
-  const Page second{5, 1, 5, 12, false, 0x4000'06A4u, 0xB000'06A4u, 23, true};
+  const Page second{5, 1, 5, 0, false, 5, 12, false, true, ItemKind::Goods, 1700, 0xB000'06A4u, 23};
   CHECK(look() == Told(second));
   CHECK(snap.ui.talk_list == std::nullopt);
   put(5, 0);
-  CHECK(look() == Told(Page{5, 0, 5, 12, false, 0x1000'2710u, 0x9080'00ECu, 1, true}));
+  CHECK(look() == Told(Page{5, 0, 5, 0, false, 5, 12, false, true, ItemKind::Armour, 10000, 0x9080'00ECu, 1}));
   // An empty cell, by nothing or by all ones where its number would stand.
   Page empty = page(5, 2, 5);
   empty.told = true;
@@ -3537,13 +3545,25 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
     put(5, 2);
     CHECK(look() == Told(empty));
   }
-  // The box over the page, and the kind of things shown; neither costs the cell.
+  // A kind that no list has, and a thing of which there are none, are nothing that can be told.
+  for (const auto& [number, many] : {std::pair{0x5000'2710u, 1u}, std::pair{0x4000'2710u, 0u}}) {
+    thing(2, many, number, 0xB000'2710u);
+    CHECK(look() == Told(page(5, 2, 5)));
+  }
+  // The box over the page, how many stand in a row, and the kind of things shown; none of them costs the cell.
   put(5, 1);
   w.mem.put<std::uint32_t>(menus + 0x204, 1);
   Page with = second;
   with.box = true;
   CHECK(look() == Told(with));
   w.mem.put<std::uint32_t>(menus + 0x204, 0);
+  for (const std::uint32_t none : {0u, 33u, 0xFFFF'FFFFu}) {
+    w.mem.put<std::uint32_t>(cells + 0x18, none);
+    with = second;
+    with.across = 0;
+    CHECK(look() == Told(with));
+  }
+  w.mem.put<std::uint32_t>(cells + 0x18, 5);
   for (const std::uint32_t none : {32u, 0xFFFF'FFFFu}) {
     w.mem.put<std::uint32_t>(row + 0x4, none);
     with = second;
@@ -3568,7 +3588,7 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
     const Told told = look();
     REQUIRE(told.has_value());
     CHECK_FALSE(told->told);
-    CHECK(told->thing == 0);
+    CHECK(told->number == 0);
     w.mem.put<std::uint64_t>(things + 0x18, list);
     w.mem.put<std::uint64_t>(goods + 0x40, none);
     CHECK(look() == Told(page(5, 1, 0)));
@@ -3602,6 +3622,40 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
   CHECK(look() == Told());
   w.mem.put<std::uint32_t>(windows + 0x58, 1);
   CHECK(look() == Told(second));
+  // How many of its cells hold a thing is told once the whole list was looked through, a piece a look.
+  const auto counted = [&]() -> std::optional<std::uint32_t> {
+    REQUIRE(backend.snapshot(gt, snap).has_value());
+    if (!snap.ui.shop_page || !snap.ui.shop_page->counted) return std::nullopt;
+    return snap.ui.shop_page->filled;
+  };
+  using Count = std::optional<std::uint32_t>;
+  thing(2, 0, 0, 0);
+  CHECK(counted() == Count(2));
+  thing(2, 1, 0x4000'2710u, 1);
+  CHECK(counted() == Count(3));
+  const std::uint64_t more = w.mem.alloc(400 * kStep);
+  for (std::uint32_t i = 0; i < 300; ++i) w.mem.put<std::uint32_t>(more + i * kStep + 0xC, 0x4000'1000u + i);
+  w.mem.put<std::uint32_t>(more + 300 * kStep + 0xC, 0xFFFF'FFFFu);
+  w.mem.put<std::uint64_t>(things + 0x18, more);
+  w.mem.put<std::uint64_t>(things + 0x20, more + 400 * kStep);
+  put(400, 1);
+  CHECK(counted() == std::nullopt);  // 170 of them, and then 340
+  CHECK(counted() == std::nullopt);
+  CHECK(counted() == Count(300));
+  w.mem.put<std::uint32_t>(more + 300 * kStep + 0xC, 0x4000'2000u);
+  CHECK(counted() == Count(300));
+  CHECK(counted() == Count(300));
+  CHECK(counted() == Count(301));
+  w.mem.put<std::uint32_t>(row + 0x4, 13);  // another tab: from the beginning, though the list stands where it stood
+  CHECK(counted() == std::nullopt);
+  CHECK(counted() == std::nullopt);
+  CHECK(counted() == Count(301));
+  w.mem.put<std::uint32_t>(windows + 0x58, 0);
+  CHECK(counted() == std::nullopt);
+  w.mem.put<std::uint32_t>(windows + 0x58, 1);
+  CHECK(counted() == std::nullopt);
+  CHECK(counted() == std::nullopt);
+  CHECK(counted() == Count(301));
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 

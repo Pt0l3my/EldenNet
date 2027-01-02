@@ -703,6 +703,7 @@ class ErBackend final : public proto::GameBackend {
   void keep_missed(const proto::GameThread& gt, proto::WorldSnapshot& out, std::size_t near);
   void read_ui(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_choice(const proto::GameThread& gt, proto::Ui& out);
+  void count_page(const proto::GameThread& gt, std::uint64_t first, proto::Ui::Page& page, std::uint32_t step);
   void read_place(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // The camera as it stands this frame, for the render feed: false where it can't be read or is no camera. A miss is
@@ -1176,6 +1177,17 @@ class ErBackend final : public proto::GameBackend {
   bool talk_asked_ = false;  // once at least
   std::uint64_t window_at_ = 0;    // where the talk's window stood at the last look; 0: none was up
   std::uint32_t window_number_ = 0;
+  // A shop's page whose things are being counted (count_page): which list it is, how far this round of looking is and
+  // what it has found, and what the last whole one found.
+  struct PageCount {
+    std::uint64_t first = 0;
+    std::uint32_t window = 0;
+    std::uint16_t listed = 0;
+    std::uint8_t tab = 0;
+    std::uint32_t at = 0, filling = 0;
+    std::uint16_t filled = 0;
+    bool counted = false;
+  } page_count_;
   std::size_t talk_at_ = 0;       // the ids answered so far
   std::uint8_t talk_tries_ = 0;   // of the next one
   std::uint32_t talk_set_ = 0;    // the flags read so far that are set
