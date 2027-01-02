@@ -27,8 +27,8 @@ enum class When : std::uint8_t {
   Never,
 };
 // `asked`: what the key said last beside this person, whatever the setting says by itself: shown, or put away (a press
-// each: the owner, 2027-01-01). None before the first press. Nothing of it stands over the game's own menu. The chat box
-// has no part in it: each opens and closes by itself (the owner, 2027-01-02).
+// each: the owner, 2027-01-01). None before the first press. Nothing of it stands over the game's own menu. The chat
+// box has no part in it: each opens and closes by itself (the owner, 2027-01-02).
 [[nodiscard]] bool shows(When when, const proto::PersonMenu& m, std::optional<bool> asked) noexcept;
 
 // What the key says, for as long as they are at hand: another person starts anew, and so does one who was gone for a

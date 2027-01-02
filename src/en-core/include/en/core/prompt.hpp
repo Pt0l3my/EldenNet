@@ -34,8 +34,8 @@ namespace en::core {
 // cuts the same run-on where a provider takes none (a stripped retry, en-llm's request.hpp).
 inline constexpr std::array<std::string_view, 2> kDialogueStops = {"\nThe Tarnished:", "\nTarnished:"};
 
-// A line of a conversation, as it was committed: the Tarnished's as sent (sanitized and capped), the persona's as shown.
-// A turn of the Tarnished's that no word goes with: they look at the speaker's goods, or show theirs to sell.
+// A line of a conversation, as it was committed: the Tarnished's as sent (sanitized and capped), the persona's as
+// shown. A turn of the Tarnished's that no word goes with: they look at the speaker's goods, or show theirs to sell.
 enum class Trade : std::uint8_t { None, Buy, Sell };
 [[nodiscard]] std::string_view to_string(Trade t) noexcept;  // "" for none, as the templates have it
 

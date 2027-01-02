@@ -224,6 +224,7 @@ struct Stall {
   std::uint32_t line = 0;
   bool sells = false;  // "Sell" leads to the player's own goods, and not to some page of the game's
   float far_m = 2.0f;  // from the Tarnished
+  float bearing = 3.0f;
   std::vector<std::string> kept;  // of the Tarnished's lines, as the journey has them
 
   explicit Stall(bool on = true, const char* build = "") {
@@ -264,7 +265,7 @@ struct Stall {
       c.handle = kKeeper;
       c.param = 81100;
       c.dist_m = far_m;
-      c.bearing_deg = 3.0f;
+      c.bearing_deg = bearing;
       c.hp = proto::Meter{100, 100};
       (void)s.chars.try_push_back(c);
       if (offer) {
@@ -511,14 +512,14 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     r.look(200);
     const auto goods = [&] { return r.last.ui.person && r.last.ui.person->open == 4; };
     REQUIRE(goods());
-    // The box opened over them, and closed: the talk ends with it, the goods stay.
+    // The box opened over them, and closed: the goods stay.
     (void)r.event(proto::UiEvent{proto::UiEvent::OpenChat{}});
     r.look(200);
     REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
     CHECK(goods());
     (void)r.event(proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, {}, {}}});
     r.look(20'000);
-    REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
+    REQUIRE(r.last.ui.chat.view != proto::BoxView::Open);
     CHECK(goods());
     (void)r.event(proto::UiEvent{proto::UiEvent::PutAway{}});
     r.look(200);
@@ -540,7 +541,15 @@ TEST_CASE("an entry pressed beside somebody: said to them, or the game's own pag
     REQUIRE(r.last.ui.chat.state == proto::ConvState::Closed);
     REQUIRE(r.last.ui.person);
     CHECK(r.last.ui.person->open == 4);
-    r.far_m = 60.0f;  // and go as the player does
+    // The game offers no talk while the player looks elsewhere, or goes a few steps; and they go as the player does.
+    r.offer = false;
+    r.bearing = 170.0f;
+    r.far_m = 9.0f;
+    r.look(5'000);
+    REQUIRE(r.last.ui.person);
+    CHECK(r.last.ui.person->open == 4);
+    CHECK_FALSE(r.last.ui.person->name.empty());
+    r.far_m = 60.0f;
     r.look(1'000);
     CHECK_FALSE(r.last.ui.person);
   }

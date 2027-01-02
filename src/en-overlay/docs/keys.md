@@ -63,7 +63,7 @@ how many of each, what one brings where EldenNet can tell, and what you use now.
 | Look at another of the goods | The arrows, or the mouse | D-pad |
 | The next kind of goods, or the one before | E or Q | RB or LB |
 | Look around | The right mouse button, held | None |
-| Back to what they can be asked | Esc | B |
+| Put the goods away | Esc | B |
 | Put the screen away | N | None |
 
 **Answer the game's lists and questions in your own words** is a switch on the same page, off at first and in test

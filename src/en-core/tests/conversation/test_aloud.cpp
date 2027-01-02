@@ -250,10 +250,10 @@ TEST_CASE("aloud: an entry of somebody's list is said in the player's voice wher
       if (box) {
         r.open_box();
       } else {
-        r.wait(1000);
+        r.wait(3250);
       }
       (void)r.ui(proto::UiEvent{proto::UiEvent::Ask{body, "An entry"}});
-      CHECK((r.conv.model().chat.view == proto::BoxView::Open) == box);  // one that is open stays so
+      CHECK((r.last.ui.chat.view == proto::BoxView::Open) == box);  // one that is open stays so
       REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
       CHECK(r.of(Commit::Kind::PlayerSaid)[0].text == k.kept);
       CHECK((r.voice->made == Lines{"An entry"}) == k.spoken);

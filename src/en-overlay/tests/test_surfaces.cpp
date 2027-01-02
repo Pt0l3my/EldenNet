@@ -993,8 +993,8 @@ TEST_CASE("surfaces: the hint, its key boxed, and the marker") {
     paint_hint(unbound, ff.faces(), kHd, {hint, "T", {"", up}, false});
     CHECK(unbound.glyphs() == p.glyphs());
   }
-  // While the mouse is ours, what its right button does (the owner, 2027-01-02): behind the rest, by itself with the box
-  // open, and not at all where a name leaves no room.
+  // While the mouse is ours, what its right button does (the owner, 2027-01-02): behind the rest, by itself with the
+  // box open, and not at all where a name leaves no room.
   const std::size_t looks = std::string("RightmousebuttonHoldtoturnthecamera").size();
   const auto with_looks = [&](const std::optional<proto::TalkHint>& talk) {
     Painter l;

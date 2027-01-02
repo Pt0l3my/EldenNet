@@ -1998,8 +1998,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
 }
 
 // Whose own list is wanted now (O285): the one's with whom a talk of the game's runs, the partner's while a talk of
-// ours is open, else that of the one the talk key would open on. What is known of anybody else's is let go: it may have
-// changed by the time they are asked again.
+// ours is open, the one's whose goods are open while they are near, else that of the one the talk key would open on.
+// What is known of anybody else's is let go: it may have changed by the time they are asked again.
 void Core::want_rows(Outputs& out) {
   const Features& f = behaviour_.features;
   const bool here = content_loaded_ && state_.phase == Phase::InWorld;
@@ -2008,6 +2008,11 @@ void Core::want_rows(Outputs& out) {
   } else if (here && f.offers) {
     if (const proto::ChrHandle body = conversation_.body(); body.raw != 0) {
       out.rows_want = body;
+    } else if (goods_ && rows_ && last_ &&
+               std::any_of(last_->chars.begin(), last_->chars.end(), [&](const proto::Chr& c) {
+                 return c.handle == rows_->body && c.dist_m <= ConversationTimes::kWalkAwayM;
+               })) {
+      out.rows_want = rows_->body;  // the camera may be turned from them, and the key would open on nobody
     } else if (out.ui.hint && out.ui.hint->verb != proto::HintVerb::CallOut) {
       out.rows_want = out.ui.hint->target;
     }
@@ -2074,7 +2079,9 @@ void Core::person_menu(Outputs& out) {
   proto::PersonMenu m;
   m.body = rows_->body;
   m.talking = conversation_.body() == m.body;
-  m.name = m.talking ? out.ui.chat.partner : out.ui.hint ? out.ui.hint->name : std::string();
+  const bool hinted = out.ui.hint && out.ui.hint->target == m.body;
+  // Goods that are open are the last menu's, and so is the name.
+  m.name = m.talking ? out.ui.chat.partner : hinted ? out.ui.hint->name : open ? beside_ : std::string();
   if (m.name.empty()) return;
   beside_ = m.name;
   m.at_hand = last_->ui.offer_at_hand == m.body;

@@ -887,7 +887,8 @@ TEST_CASE("the shipped blocks tell who buys and who sells where goods were opene
     for (const BlockReport& b : report->blocks) CHECK_FALSE((b.block == Block::Recap && b.over_cap));
     return all_text(report->prompt);
   };
-  const std::string to_buy = "turns to your wares", to_sell = "turns out their own pack", recall = "First write one line";
+  const std::string to_buy = "turns to your wares", to_sell = "turns out their own pack",
+                    recall = "First write one line";
   const std::string buys = text_of(Trade::Buy, {}, {}), sells = text_of(Trade::Sell, {}, {});
   CHECK(buys.find(to_buy) != std::string::npos);
   CHECK(buys.find(to_sell) == std::string::npos);
@@ -903,9 +904,9 @@ TEST_CASE("the shipped blocks tell who buys and who sells where goods were opene
   CHECK(both.find(recall) != std::string::npos);
   CHECK(text_of(Trade::None, {"What is new?"}, {}).find("Without a word") == std::string::npos);
   // And in the turns before: as what they did, never as words of theirs.
-  const std::string after = text_of(Trade::None, {"What is new?"},
-                                    {Turn{Turn::Who::Tarnished, std::string(kToOwnGoods), Trade::Sell},
-                                     Turn{Turn::Who::Persona, "Show me, then."}});
+  const std::string after = text_of(
+      Trade::None, {"What is new?"},
+      {Turn{Turn::Who::Tarnished, std::string(kToOwnGoods), Trade::Sell}, Turn{Turn::Who::Persona, "Show me, then."}});
   CHECK(after.find("The Tarnished turned out their own pack, to sell to you.") != std::string::npos);
   CHECK(after.find(std::string(kToOwnGoods)) == std::string::npos);
 }

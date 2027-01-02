@@ -1,6 +1,6 @@
-// What of a line is only said to somebody: "Friend, where is the smith?", "Thank you. And the king?", "Hey Kalé, what do
-// you sell?". Nobody asks after a friend there, nor after Kalé: whoever reads a line for what it is about leaves that
-// out first (Knowledge::said_to for one whose name is known).
+// What of a line is only said to somebody: "Friend, where is the smith?", "Thank you. And the king?", "Hey Kalé, what
+// do you sell?". Nobody asks after a friend there, nor after Kalé: whoever reads a line for what it is about leaves
+// that out first (Knowledge::said_to for one whose name is known).
 #pragma once
 
 #include <span>

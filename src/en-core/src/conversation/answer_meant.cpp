@@ -5,10 +5,9 @@
 #include <exception>
 #include <map>
 #include <memory>
+#include <nlohmann/json.hpp>
 #include <utility>
 #include <vector>
-
-#include <nlohmann/json.hpp>
 
 #include "en/core/spelling.hpp"  // plain_letters
 #include "en/prompt/environment.hpp"

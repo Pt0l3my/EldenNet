@@ -346,7 +346,7 @@ struct Conversation::Impl {
   std::optional<Mono> quiet_until;
   Toasts toasts;
   std::vector<KeptDraft> drafts;
-  std::vector<Active::Title> past_titles;  // the last talk's Active::titles
+  std::vector<Active::Title> past_titles;       // the last talk's Active::titles
   std::map<std::string, DeflectionRing> rings;  // each persona's deflections, least recently used first (§8.4)
   std::optional<std::pair<std::string, Mono>> shut_for;  // the persona a Close{Shut} after an end belongs to
 
@@ -1170,9 +1170,9 @@ struct Conversation::Impl {
   }
   [[nodiscard]] bool is_entry(const std::string& line) const { return entry(line) != nullptr; }
 
-  // An entry that opens goods, or another menu of the game's, is no talk: the player's voice says none of it (the owner,
-  // 2027-01-02), and who has goods to show is told what the Tarnished does, not the entry's one word. "Sell" alone had
-  // the merchant praise his own wares.
+  // An entry that opens goods, or another menu of the game's, is no talk: the player's voice says none of it (the
+  // owner, 2027-01-02), and who has goods to show is told what the Tarnished does, not the entry's one word. "Sell"
+  // alone had the merchant praise his own wares.
   [[nodiscard]] bool unspoken(const std::string& line) const {
     const Active::Title* t = entry(line);
     return t != nullptr && (trade_of(line) != Trade::None || t->leads == TalkRow::Leads::Other);
