@@ -22,3 +22,15 @@ as coin are the trade customs' entry (`customs/trade`).
 - **Later (2026-12-06, sheet A1, the late-state audit):** `ring#great_runes` no longer says each Great Rune is held by
   one of the queen's children: it was false from the first rune taken, and not every holder is her own child. It says
   each was taken up by one of the demigods when the Ring was broken.
+
+### mending: whether the Ring can be made whole (B253)
+
+- **Held to be so:**
+  - [told in the game] The Two Fingers' people at the Hold say that enough Great Runes are needed to mend the Ring.
+  - [told in the game] The Tarnished are called to become Elden Lord, and to stand before the Ring.
+- **Who would know it, and from when:** everybody, as something told. That nobody has done it is plain to all.
+- **Leaves out:** how it is mended, by what rune, and what comes of it: that is the end of the journey.
+- **An entry of its own:** as a part of the Ring's entry it came with every question on runes, and crowded other lines out
+  of 26 questions of the big count.
+- **Test questions:** whether the Ring can be mended; who could do it; whether it is broken for good.
+- **Lexicon:** Great, Runes, Elden, Lord, Ring.

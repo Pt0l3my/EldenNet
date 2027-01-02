@@ -53,6 +53,10 @@ are the burial customs' entry (`customs/burial`).
 
 - **Held to be so:**
   - [seen] By day the light over most of the land is golden, and it comes from the Erdtree.
+  - [told in the game] Those whom the tree has blessed carry a touch of gold in their eyes, and the gold of grace is its
+    blessing (`powers.grace.tarnished#eyes`).
+  - [LIKELY] So gold itself is holy to the faithful of the Golden Order (the part `holy`, B253). No text says it in so
+    many words; the Order bears its name, and its churches and prayers shine with it.
 - **Leaves out:** the lands under the ground, and what the light does to those who live in it. Closed once the tree
   burns.
 - **Who would know it, and from when:** everyone, from the start.

@@ -44,3 +44,12 @@ Without that, "the one who broke the Ring" found somebody whose line speaks of t
 
 Three batches of questions on people rose by 46 of 190, 33 of 216 and 27 of 127. The fourth was written last, when the
 words and the rule stood, and rose by 9 of 86. That is the number to expect in play, so the sheet gives it first.
+
+**2027-01-02 · FACT · Two words near each other find what a list of phrases misses.** `#lore` refs: B253, B254
+
+"Is gold holy?" stood among the search phrases, and "Is gold sacred?" and "Why does everyone here worship gold?" found
+nothing. A row now holds two lists, and one word of each has to stand in the line, at most six words apart, in any
+order. On 84 questions written by somebody who had never seen the search words, put to four speakers, 167 of 336 found
+their line, against 110 with phrases alone and 58 before. Of 160 that use the same everyday words for something else
+none found one of the six matters. Half of a stranger's ways of asking still find nothing: they tell what happened and
+name the matter nowhere.
