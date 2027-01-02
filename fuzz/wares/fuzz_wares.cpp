@@ -149,9 +149,10 @@ class Shop {
       }
       case 9: {
         const std::uint32_t which = in.byte();
-        // Any of those asked for, in its turn or out of it, and some a second time.
+        // Any of those asked for, in its turn or out of it, and one that has come already.
         Wares::PictureAsk of{which, 0};
         if (which < 128 && !drawing_.empty()) of = drawing_[which / 4 % drawing_.size()];
+        if (which >= 192) of = drawn_;
         std::optional<WarePicture> p;
         if (which % 4 != 0) {
           p.emplace();
@@ -160,7 +161,8 @@ class Shop {
           p->rgba.assign(std::size_t{4} * p->width * p->height + (which % 4 == 3 ? 1 : 0), shade(of.icon));
         }
         w_.drawn(of.ref, std::move(p), now_);
-        if (which % 32 != 9) std::erase_if(drawing_, [&](const auto& d) { return d.ref == of.ref; });
+        std::erase_if(drawing_, [&](const auto& d) { return d.ref == of.ref; });
+        drawn_ = of;
         break;
       }
       case 10: w_.held(in.byte() % 3 == 0 ? std::nullopt : std::optional(in.two() * 997)); break;
@@ -537,6 +539,7 @@ class Shop {
   std::uint64_t now_ = 1'000;
   std::uint32_t row_ = 0;
   std::vector<Wares::PictureAsk> drawing_;  // pictures asked for and not answered
+  Wares::PictureAsk drawn_{};               // the one answered last
   std::uint64_t wanted_ms_ = 0;             // the player's own goods, since when
   bool waited_ = false;                     // for the kinds that aren't judged, long enough
   std::size_t cells_ = 0, told_n_ = 0;
