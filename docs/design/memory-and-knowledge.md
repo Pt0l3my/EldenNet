@@ -1076,6 +1076,15 @@ then by score: after three questions on one land the line that answers the fourt
   `topic = "wolf"`: several words or a phrase can stand for one topic word. Aliases are used for matching only and
   never rendered, so an alias may even name what no prompt shows yet: a match only chooses among units that are
   already open, and a word in the Tarnished's line never opens anything.
+- **Two words near each other (since 2027-01-02; Lore's sheets B253 and B254, WHY§2237):** `knowledge/words.toml` holds
+  `[[both]]` tables: `says` and `with`, two lists of words or phrases, and the `topic` they stand for. The topic counts
+  where one of each list stands in the Tarnished's own line, at most six words apart and in any order: "Is gold
+  sacred?" and "Why does everyone here worship gold?" find the same line. `unless` lists what means something else
+  and turns the table off for that line. The replies of the one they talk with are never read so.
+- **Asked for by what was seen of them (since 2027-01-02; Lore's sheet B251, WHY§2235):** "Who is the man with the
+  donkey?" asks for a person. There a word counts by how few of the library's people have it, one of the words has to
+  be a look of that person, and somebody who fits far less isn't told of beside them. Whoever was found by their
+  looks alone isn't named to a speaker who doesn't know them; only a name that was typed is.
 - **Names typed in a hurry (since 2026-12-24; engine 2d7b0afb, Lore's sheet B87, WHY§1752):** `names` in the same file lists the
   names a line may mean, and `ordinary` the everyday words that are none of them. A word of four letters or more that is
   no known word is read as the one name it comes nearest to, by sound or by one letter (two where both are long); two

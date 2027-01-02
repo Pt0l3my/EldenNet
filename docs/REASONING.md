@@ -2245,13 +2245,16 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2227 | 2027-01-02 | What belongs to the screen must not hang on the talk | FACT | `#engine` `#overlay` |
 | 2228 | 2027-01-02 | One word of the game's tells a model nothing about who sells | FACT | `#engine` `#prompt` |
 | 2229 | 2027-01-02 | Seventy degrees to either side looks like a screen that always faces you | FACT | `#overlay` |
-| 2230 | 2027-01-02 | One plain sentence on what is not known ends the borrowed and the made-up answer | FACT | `#lore` `#prompt` |
-| 2231 | 2027-01-02 | A line answers a question on a place only when it says where the place stands | FACT | `#lore` |
-| 2232 | 2027-01-02 | A rule on what follows from a bar may only hang on what the change can move | METHOD | `#lore` `#method` |
-| 2233 | 2027-01-02 | A question that asks for a person is settled by words that few of the people share | FACT | `#lore` |
-| 2234 | 2027-01-02 | What a batch gains on words picked with it in sight is not what the next batch gains | METHOD | `#lore` `#method` |
-| 2235 | 2027-01-02 | Two words near each other find what a list of phrases misses | FACT | `#lore` |
-| 2236 | 2027-01-02 | A line that answers a question is used when it holds a word of it, or stands alone | FACT | `#lore` `#prompt` |
+| 2230 | 2027-01-02 | A store that forgets all at once also forgets what is on the screen | FACT | `#engine` `#overlay` |
+| 2231 | 2027-01-02 | Deliberate faults prove nothing against tests that fail already | METHOD | `#method` `#tests` |
+| 2232 | 2027-01-02 | One plain sentence on what is not known ends the borrowed and the made-up answer | FACT | `#lore` `#prompt` |
+| 2233 | 2027-01-02 | A line answers a question on a place only when it says where the place stands | FACT | `#lore` |
+| 2234 | 2027-01-02 | A rule on what follows from a bar may only hang on what the change can move | METHOD | `#lore` `#method` |
+| 2235 | 2027-01-02 | A question that asks for a person is settled by words that few of the people share | FACT | `#lore` |
+| 2236 | 2027-01-02 | What a batch gains on words picked with it in sight is not what the next batch gains | METHOD | `#lore` `#method` |
+| 2237 | 2027-01-02 | Two words near each other find what a list of phrases misses | FACT | `#lore` |
+| 2238 | 2027-01-02 | A line that answers a question is used when it holds a word of it, or stands alone | FACT | `#lore` `#prompt` |
+| 2239 | 2027-01-02 | The tests' GraceUI kept back a key that the real one gives, and a mend looked broken | METHOD | `#graceui` `#overlay` `#tests` |
 
 ## Entries
 
@@ -31867,7 +31870,27 @@ docs/proposals/0018-the-games-talk-taken-over.md
   player at all times": from most places a player stands in, the bound isn't reached.
 - They called either way "a matter of preference", so it is a setting now, off at first, and the bound stays.
 
-### 2230. One plain sentence on what is not known ends the borrowed and the made-up answer
+### 2230. A store that forgets all at once also forgets what is on the screen
+
+`2027-01-02` · FACT · `#engine` `#overlay` · refs: O285, WHY§2224, WHY§2225
+
+- What was read of goods is kept to the game's end now, within bounds (feat/support c51d7c997). The words had the
+  plainest one: when full, drop them all. A test with eleven shops of 200 goods showed the fault: the words of the
+  goods just shown went too, and were read anew in front of the player. Those of the open list stay now.
+- Whether a kind's things have sums is found out by a count that takes some seconds. Listing them before that shows
+  notes and flasks first and takes them away after. They wait for the count instead, twelve seconds at most.
+- In the unit tests a second opening has every name, word and picture of the first in its first list. The times with the
+  real game's tables aren't known yet.
+
+### 2231. Deliberate faults prove nothing against tests that fail already
+
+`2027-01-02` · METHOD · `#method` `#tests` · refs: WHY§2230
+
+- A round of 71 deliberate faults told "caught" for all but one. One new test failed on the sound code too, so each
+  fault ended in a failure and looked caught. The same round against passing tests let ten through.
+- The script now runs the tests on the code as it stands first, and stops when they fail.
+
+### 2232. One plain sentence on what is not known ends the borrowed and the made-up answer
 
 `2027-01-02` · FACT · `#lore` `#prompt` · refs: V134, V133, B247, V94
 
@@ -31876,7 +31899,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
   dead lord named there, 10 of the smaller model's 70 were wrong again, though the sentence stood in the prompt. Five
   of them gave that lord, and five a king out of another line of the speaker's.
 
-### 2231. A line answers a question on a place only when it says where the place stands
+### 2233. A line answers a question on a place only when it says where the place stands
 
 `2027-01-02` · FACT · `#lore` · refs: V134, V135, B250, V120
 
@@ -31885,7 +31908,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
   it said where the castle stands did not help. With the land in the line itself 9 of 10 were right (V135), and over
   five such talks 48 of 50, where there had been 37.
 
-### 2232. A rule on what follows from a bar may only hang on what the change can move
+### 2234. A rule on what follows from a bar may only hang on what the change can move
 
 `2027-01-02` · METHOD · `#lore` `#method` · refs: V134, V135
 
@@ -31894,7 +31917,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
   replies, and the sentence was kept against the plan, said openly as a change after the reading. From now on each bar
   is held against the arms before it is frozen: does the change stand in the prompts that the bar reads?
 
-### 2233. A question that asks for a person is settled by words that few of the people share
+### 2235. A question that asks for a person is settled by words that few of the people share
 
 `2027-01-02` · FACT · `#lore` · refs: B251, B142, V134, B236
 
@@ -31905,7 +31928,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
   people a word belongs to, the donkey is his alone, and the batch came to 148. One of the words has to be a look of
   that person. Without that, "the one who broke the Ring" found somebody whose line speaks of the Ring.
 
-### 2234. What a batch gains on words picked with it in sight is not what the next batch gains
+### 2236. What a batch gains on words picked with it in sight is not what the next batch gains
 
 `2027-01-02` · METHOD · `#lore` `#method` · refs: B251, WHY 2221
 
@@ -31913,7 +31936,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
   the words and the rule stood, and rose by 9 of 86. That is the number to expect in play, so the sheet gives it
   first.
 
-### 2235. Two words near each other find what a list of phrases misses
+### 2237. Two words near each other find what a list of phrases misses
 
 `2027-01-02` · FACT · `#lore` · refs: B253, B254
 
@@ -31925,7 +31948,7 @@ docs/proposals/0018-the-games-talk-taken-over.md
   standing, had 126 of 384 before and 203 with their rows. About half of a stranger's ways of asking still find
   nothing: they tell what happened and name the matter nowhere.
 
-### 2236. A line that answers a question is used when it holds a word of it, or stands alone
+### 2238. A line that answers a question is used when it holds a word of it, or stands alone
 
 `2027-01-02` · FACT · `#lore` `#prompt` · refs: V136, B256
 
@@ -31933,3 +31956,15 @@ docs/proposals/0018-the-games-talk-taken-over.md
   replies named a wrong person. Two failed where the line lacked the very look that had found it: one on the smaller
   model alone, one on both, twenty times of twenty. Both prompts held other lines beside it. A line found by a list of
   search words has to hold what the search went by, or the speaker takes it for something else.
+
+### 2239. The tests' GraceUI kept back a key that the real one gives, and a mend looked broken
+
+`2027-01-02` · METHOD · `#graceui` `#overlay` `#tests` · refs: WHY§2223, 0024 §12, GraceUI D77, D520, D550
+
+- The screen beside a person is put away by its own key, goods and all. The overlay's suite said that the key did
+  nothing while goods stood there, for the goods hold the keyboard, and the tests' GraceUI gave no hotkey to anyone
+  while a holder had it. The real one does: a mod's own hotkeys still reach it while a list of its own has the
+  keyboard, before the list's own keys, and never by a pad's chord (its header's part on lists). The tests' GraceUI now
+  does the same, and the stand-in game, which runs the real GraceUI, shows the goods put away by that key.
+- So a check that fails in the suite alone is first held against GraceUI's header, and the double mended where it
+  differs; a detour in EldenNet's own code for it would have been for nothing.
