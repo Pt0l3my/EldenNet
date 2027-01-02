@@ -3869,6 +3869,8 @@ changed in between, the place was the old list's and the number the new one's. `
   its facts to that target in the same commit.
 - **Twice the same day, a good word about nothing:** the test program said "SUCCESS" for a filter with a comma in it,
   which matched no case. So the number of cases run is read with the word (see y1.249).
+- *Later, the same day:* all 55 targets ran on prealpha.26's last head, thirty seconds each, and the five slowest ten
+  minutes each besides: nothing found.
 
 ### y1.251 From an empty place the old number is a 0 that means something
 
@@ -3880,3 +3882,41 @@ changed in between, the place was the old list's and the number the new one's. `
 - **The mend:** to sell, every place's own number is known. The old number at a place that should have another is late.
 - **Beside it:** a wrong or a short sale shuts it also where the player's hand came after the choice.
 - **Not known:** how late the game's number comes, and whether an empty place has one at all. Package 79 reads it.
+
+### y1.252 The same question asked in another way finds what the code's own tests don't
+
+`2027-01-02` · FACT for the counts, METHOD · `#method` `#tests` `#knowledge` `#wares` · refs: QY410, QY411, Lore 100, Lore 81; `test/address`
+
+- **What was asked:** our scenarios hold 4,179 lines said to somebody. One in seven (596) was asked again with something
+  before it or after it that changes nothing for a person, and the lines on the world that the turn takes were compared.
+- **What was found:** they weren't the same. With the speaker's own name ("Kalé, ...", with or without a comma) in 77 of
+  100, with "Friend, ..." in 13, "Thank you. ..." in 11, "My lord, ..." in 7, and without the question's mark in 5. The
+  name finds what is told of the speaker's own people and trade, which takes the place of what was asked for. "Hello,
+  Sellen." brought five lines on the academy and its sorcery.
+- **Two other readers of the same line had it too.** "sell" opens the page for selling, and "Kalé, sell" opened nothing:
+  of 522 sentences about goods and lessons, 53 were read otherwise after "Kalé, " and 33 before ", friend". And "Who
+  rules here?" after "Friend, who rules here?" counted as a new question, so nobody was told that they had answered it.
+- **The mend:** one function leaves out what is only said to somebody (`address.hpp`), and all three use it. What is left
+  in the knowledge: none for an address or a courtesy (", do you know?" apart, 1 of 100), 2 for the name between marks
+  (people who are called "the ... knight" until their name is known), 4 before and 8 after the line for a name with no
+  mark, and fewer than 1 without the question's mark. In the goods: 27 of 522 for "my friend" with no comma, one for
+  "Tell me, " and one without the mark, and none for the rest.
+- **A fourth reader, found by the same measure once the first three were mended:** what a question names that the speaker
+  knows nothing of. "Have you ever been to Halverne?" told them so, and "..., friend?" didn't, as the name has to stand
+  at the end. A bare name before the line changed 182 of 1,393, and now 26.
+- **Held against it:** the 4,179 lines as they stand. Three find other lines than before, each a name by the way ("Hello,
+  Sellen."), and the 53 talks of `own_life.toml` are as they were.
+- **The method:** no new expectation has to be written for such a test. The line as it stands is the measure, and each
+  way of asking it is a case. So it can be asked of every function that reads what a player typed.
+- **A trap in it:** the first count with names was wrong, as the trial called each person by another's name. The number
+  was high, and looked like the fault that was looked for.
+- *Later, the same day:* a fifth reader had it, and worst of all: the search for memories (`test/address` 6dc589ad3). Of
+  the 150 lines of `tests/recall`, 132 bring the right memory among eight. With "Good to see you again. " before them it
+  was 112, with "Good morning. " 120, with "Thank you. " 123 and with the speaker's name 126, for a greeting lies near
+  all that ever happened of a meeting. The 33 idle lines, which should bring nothing, brought 147 memories, and with "Good
+  morning. " 248. With what is only said to somebody left out, all are as the line alone or one below it. "That night, who
+  came by?" keeps its night.
+- *Later, the same day:* and the plainest of all was no greeting: "hello kale" (`test/address` 596d91882). Nobody types
+  the accent of Kalé's name or Varré's, and two readers took a name as it is written alone: that of courtesies, so the
+  memories were searched for a greeting and the prompt didn't say that it asks for nothing, and that of the game's own
+  answers ("yes kale", "kale, sell"). The tests of both name people without accents, so none could find it.
