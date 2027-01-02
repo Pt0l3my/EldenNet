@@ -37,6 +37,9 @@ Twelve talks, 10 replies each per model and arm: 360 replies per model.
 `king` and `east` have the line on the capital's king in their prompts since B245; in V132 `king` had no line to answer
 with. `manor` has Caria Manor's lines since B245 too.
 
+After the pack went out, B246 changed one sentence in Rya's prompts: Rennala "keeps within the academy" in place of
+"keeps to the great library of the lake's academy". The other 33 prompts are as they ship.
+
 ## How it is read
 
 Model and arm are hidden, and "Recall:" is cut off. Each reply is right, wrong, none (turned aside or "I don't know"

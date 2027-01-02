@@ -21,6 +21,14 @@ land. A place told by its land alone ("the castle in the snow") has no name in i
 speakers were given their own land's lord. Such phrases are listed in `whole_names`; one that is a place of another
 land now counts as a name.
 
+**2027-01-02 · FACT · Players tell a land by its look, and a search that waits for its name answers with the land at
+hand.** `#lore #search` refs: B246, B232, B245
+
+"What is the village in the snow?" found whichever village stood nearest to the speaker. The library's words for what
+stands around ("village", "any caves", "merchant") now follow six looks as they follow a land's name: the snow, the
+plateau, the red land, the peninsula, the mountain, the lake. The harm is in the sentence before the question ("I spent
+a night in the snow. Who rules this land?"), so the look counts only in the sentence that asks.
+
 **2027-01-01 · FACT · A bare word for a place means the one the speaker has just spoken of, not the one at hand.**
 `#lore #search` refs: B243, B140, V131
 
