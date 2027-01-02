@@ -883,6 +883,7 @@ class Core {
   std::optional<std::pair<proto::ChrHandle, Mono>> told_us_;  // who spoke to the Tarnished last, and until when
   std::optional<TalkRows> rows_;  // CoreInput::Rows, the newest
   std::optional<std::int64_t> goods_;  // the entry whose goods are open (PersonMenu::open)
+  std::optional<std::int64_t> goods_after_;  // and were, as a talk of the game's own began that still runs
   std::string beside_;                 // the name on the screen beside them
   WayIn way_;                          // "Buy" and "Sell": into the game's own page
   Purchase purchase_;                  // and "Buy" in one go
