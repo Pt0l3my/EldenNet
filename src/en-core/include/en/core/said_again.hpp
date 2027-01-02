@@ -18,8 +18,9 @@ namespace en::core {
 
 // Whether two lines of the Tarnished's put the same: the same words in the same order, whatever their capitals and
 // marks, without the small words that lead in or press ("please", "tell me", "then", "again") and without what is only
-// said to the persona: `who` holds its names ("Kalé, who rules here?"; address.hpp). A line of fewer than three words says too little ("yes", "why?"), and so does one that only points ("what is that?") or hangs on what was
-// said just before ("How do you know?"); and one that asks for more, or for another thing, asks for the next (e707).
+// said to the persona: `who` holds its names ("Kalé, who rules here?"; address.hpp). A line of fewer than three words
+// says too little ("yes", "why?"), and so does one that only points ("what is that?") or hangs on what was said just
+// before ("How do you know?"); and one that asks for more, or for another thing, asks for the next (e707).
 [[nodiscard]] bool same_line(std::string_view a, std::string_view b, const CalledBy& who = {});
 
 // How many times the newest line was put to the persona before and answered, in this talk (`history`): the last one may
