@@ -21758,7 +21758,7 @@ JOB_CASES = {
                         "--quick-turns", ",".join(map(str, QUICK_TURNS))], 5700, job_steps),
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
     "p70-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
-                          "--own-menu", "2870,2930"], 5400, job_compass),
+                          "--map-up", "370,380"], 5400, job_compass),
     # (--near-rig as well: everybody stands still, and nobody who moves is walked.)
     "p68-heads": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
                         "--joints", "900,901",
