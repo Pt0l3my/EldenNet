@@ -7089,11 +7089,11 @@ def check_wares_page(r):
     failures = []
     pages = [e for e in r.events("ELDENNET", "wares") if e.get("what") == "page"]
     print("the pages: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items() if kv[0] != "_rest") for e in pages))
-    told = [tuple(e.get(k) for k in ("side", "cells", "things", "counted", "count_ours", "lit", "ours", "in_order", "empty",
-                                     "strange", "unheld", "tabs", "boxes")) for e in pages]
-    need(told == [("buy", "4", "4", "1", "1", "4", "4", "4", "0", "0", "0", "1", "0"),
-                  ("buy", "5", "4", "1", "0", "5", "4", "2", "0", "1", "0", "1", "0"),
-                  ("sell", "8", "308", "2", "0", "4", "3", "0", "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
+    told = [tuple(e.get(k) for k in ("side", "cells", "things", "counted", "count_ours", "orders", "orders_ours", "lit", "ours",
+                                     "in_order", "empty", "strange", "unheld", "tabs", "boxes")) for e in pages]
+    need(told == [("buy", "4", "4", "1", "1", "1", "1", "4", "4", "4", "0", "0", "0", "1", "0"),
+                  ("buy", "5", "4", "1", "0", "1", "0", "5", "4", "2", "0", "1", "0", "1", "0"),
+                  ("sell", "8", "308", "2", "0", "2", "0", "4", "3", "0", "1", "0", "0", "2", "0")], "the pages: %s" % told, failures)
     need(all(e.get("untold") == "0" and int(e.get("looks", 0)) >= 20 for e in pages), "the looks: %s" % pages, failures)
     return failures + en_log_is_clean(r)
 

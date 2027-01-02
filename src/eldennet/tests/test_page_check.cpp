@@ -74,7 +74,7 @@ TEST_CASE("page check: on the page where the player sells a cell is ours by its 
   p.on(12, ItemKind::Talisman, 820, 12);
   CHECK(p.check.up());
   CHECK(p.check.note() == std::nullopt);
-  CHECK(p.closed() == Note{Side::Sell, 7, 0, 20, 4, 0, 0, 6, 3, 0, 1, 2, 0, 1, 0, 600});
+  CHECK(p.closed() == Note{Side::Sell, 7, 0, 20, 4, 0, 0, 0, 0, 6, 3, 0, 1, 2, 0, 1, 0, 600});
   CHECK(p.check.note() == std::nullopt);
   CHECK(p.closed() == std::nullopt);
 }
@@ -87,7 +87,7 @@ TEST_CASE("page check: on a merchant's page a good is ours by its kind and numbe
   p.on(1, ItemKind::Weapon, 300);
   p.on(2, ItemKind::Goods, 200);
   p.on(3, ItemKind::Goods, 300);
-  CHECK(p.closed() == Note{Side::Buy, 4, 0, 20, 3, 0, 0, 4, 3, 1, 0, 1, 0, 1, 0, 300});
+  CHECK(p.closed() == Note{Side::Buy, 4, 0, 20, 3, 0, 0, 0, 0, 4, 3, 1, 0, 1, 0, 1, 0, 300});
 }
 
 TEST_CASE("page check: what we have may come after the page, and a cell that wasn't ours becomes so") {
@@ -95,7 +95,7 @@ TEST_CASE("page check: what we have may come after the page, and a cell that was
   p.known = false;
   p.on(0, ItemKind::Goods, 500, 21);
   p.on(1, ItemKind::Goods, 600, 22);
-  SUBCASE("never") { CHECK(p.closed() == Note{Side::Sell, 2, 0, 20, 0, 0, 0, 2, 0, 0, 0, 0, 2, 1, 0, 100}); }
+  SUBCASE("never") { CHECK(p.closed() == Note{Side::Sell, 2, 0, 20, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 1, 0, 100}); }
   SUBCASE("first the one, and with the next list the other") {
     p.known = true;
     p.ours = {thing(ItemKind::Goods, 500, 21)};
@@ -104,7 +104,7 @@ TEST_CASE("page check: what we have may come after the page, and a cell that was
     p.on(1, ItemKind::Goods, 600, 22);
     p.ours.clear();  // sold since: it was ours when it was lit
     p.on(1, ItemKind::Goods, 600, 22);
-    CHECK(p.closed() == Note{Side::Sell, 5, 0, 20, 0, 0, 0, 2, 2, 0, 0, 0, 0, 1, 0, 400});
+    CHECK(p.closed() == Note{Side::Sell, 5, 0, 20, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 1, 0, 400});
   }
 }
 
@@ -140,21 +140,21 @@ TEST_CASE("page check: a page has gone when another window is up, when none was 
     CHECK(p.check.note() == std::nullopt);
     p.look(&without, 1);
     CHECK_FALSE(p.check.up());
-    CHECK(p.check.note() == Note{Side::Sell, 2, 0, 20, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, kPageGoneMs + 9});
+    CHECK(p.check.note() == Note{Side::Sell, 2, 0, 20, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, kPageGoneMs + 9});
   }
   SUBCASE("another window") {
     without.talk_window_number = 5;
     p.look(&without);
     CHECK_FALSE(p.check.up());
-    CHECK(p.check.note() == Note{Side::Sell, 1, 0, 20, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0});
+    CHECK(p.check.note() == Note{Side::Sell, 1, 0, 20, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0});
   }
   SUBCASE("another page at once") {
     p.ui.talk_window_number = 5;
     p.side = Side::Buy;
     p.on(0, ItemKind::Goods, 500);
     CHECK(p.check.up());
-    CHECK(p.check.note() == Note{Side::Sell, 1, 0, 20, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0});
-    CHECK(p.closed() == Note{Side::Buy, 1, 0, 20, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0});
+    CHECK(p.check.note() == Note{Side::Sell, 1, 0, 20, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0});
+    CHECK(p.closed() == Note{Side::Buy, 1, 0, 20, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0});
   }
 }
 
@@ -177,7 +177,7 @@ TEST_CASE("page check: kinds, boxes and looks that can't say are counted") {
   p.look(&p.ui);
   p.ui.shop_page->cells = 0;  // and a page with nothing on it says all there is
   p.look(&p.ui);
-  CHECK(p.closed() == Note{Side::Sell, 8, 1, 20, 1, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 700});
+  CHECK(p.closed() == Note{Side::Sell, 8, 1, 20, 1, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 2, 2, 700});
 }
 
 TEST_CASE("page check: a page's count is ours by the tab where the player sells, and by all goods where they buy") {
@@ -195,15 +195,17 @@ TEST_CASE("page check: a page's count is ours by the tab where the player sells,
   const auto counts = [&] {
     const auto n = p.closed();
     REQUIRE(n.has_value());
+    CHECK(n->orders == 0);
     return std::pair(n->counted, n->count_ours);
   };
   using Counts = std::pair<std::uint32_t, std::uint32_t>;
   SUBCASE("where they sell") {
     look(0, 2);
-    CHECK(counts() == Counts{0, 0});  // how many we have of each kind isn't known
-    ours.by_tab.emplace();
-    (*ours.by_tab)[0] = 2;
-    (*ours.by_tab)[8] = 1;
+    CHECK(counts() == Counts{0, 0});  // what stands in which tab isn't known
+    const std::vector<PageCheck::Row> rows{{0, {ItemKind::Goods, 500}, 21},
+                                           {8, {ItemKind::Weapon, 502}, 23},
+                                           {0, {ItemKind::Goods, 501}, 22}};
+    ours.rows = rows;
     look(0, 0, false);
     CHECK(counts() == Counts{0, 0});
     look(0, 2);
@@ -230,6 +232,65 @@ TEST_CASE("page check: a page's count is ours by the tab where the player sells,
     CHECK(counts() == Counts{1, 0});
     look(proto::Ui::kNoTab, 3);
     CHECK(counts() == Counts{1, 1});
+  }
+}
+
+TEST_CASE("page check: a page's whole list is ours where it has just our things in our order, whatever is empty") {
+  Played p;
+  p.ours = {thing(ItemKind::Goods, 500, 21), thing(ItemKind::Goods, 501, 22), thing(ItemKind::Weapon, 500, 23)};
+  const std::vector<PageCheck::Row> rows{{0, {ItemKind::Goods, 501}, 22},
+                                         {8, {ItemKind::Weapon, 500}, 23},
+                                         {0, {ItemKind::Goods, 500}, 21}};
+  PageCheck::Ours ours{true, p.ours, rows};
+  const auto look = [&](std::uint8_t tab, std::vector<proto::PageThing> there) {
+    p.ui.shop_page->tab = tab;
+    p.ui.page_things.clear();
+    for (const proto::PageThing& t : there) REQUIRE(p.ui.page_things.try_push_back(t));
+    p.now += 100;
+    p.check.look(&p.ui, p.side, ours, p.now);
+  };
+  const auto orders = [&] {
+    const auto n = p.closed();
+    REQUIRE(n.has_value());
+    CHECK(n->counted == 0);
+    return std::pair(n->orders, n->orders_ours);
+  };
+  using Orders = std::pair<std::uint32_t, std::uint32_t>;
+  const proto::PageThing a{proto::page_thing(ItemKind::Goods, 500), 21}, b{proto::page_thing(ItemKind::Goods, 501), 22},
+      c{proto::page_thing(ItemKind::Weapon, 500), 23}, none{};
+  SUBCASE("where they sell") {
+    look(0, {});
+    CHECK(orders() == Orders{0, 0});  // not told
+    look(0, {b, none, none, a, none});
+    CHECK(orders() == Orders{1, 1});
+    look(0, {b, a});
+    look(8, {c});
+    look(9, {none, none});
+    look(3, {c});
+    CHECK(orders() == Orders{4, 3});
+    for (const std::vector<proto::PageThing>& other :
+         {std::vector{a, b}, {b}, {b, a, c}, {b, {a.thing, 99}}, {{b.thing + 1, 22}, a}, {none, none}}) {
+      look(0, {b, a});
+      look(0, other);  // by the newest look
+      CHECK(orders() == Orders{1, 0});
+    }
+    look(proto::Ui::kNoTab, {b, a});
+    CHECK(orders() == Orders{0, 0});
+    ours.rows.reset();
+    look(0, {b, a});
+    CHECK(orders() == Orders{0, 0});
+  }
+  SUBCASE("where they buy, whatever stands for a handle there") {
+    p.side = Side::Buy;
+    look(0, {{a.thing, 7}, none, {b.thing, 0}, {c.thing, 0xFFFF'FFFFu}});
+    CHECK(orders() == Orders{1, 1});
+    look(0, {b, a, c});
+    CHECK(orders() == Orders{1, 0});
+    look(proto::Ui::kNoTab, {a, b, c});
+    CHECK(orders() == Orders{1, 1});
+    ours.known = false;
+    look(0, {a, b, c});
+    CHECK(orders() == Orders{0, 0});
   }
 }
 

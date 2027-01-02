@@ -3426,93 +3426,130 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 
-TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own list, what stands there") {
-  WorldOptions with_list;
-  with_list.wares = true;  // for the kinds of the things in the player's own list
-  with_list.own = true;
-  FakeWorld w(with_list);
-  w.world();
-  std::string layout = w.layout;
-  const auto change = [&](const std::string& from, const std::string& to) {
-    const std::size_t at = layout.find(from);
-    REQUIRE(at != std::string::npos);
-    layout.replace(at, from.size(), to);
-  };
-  change("singleton = \"Menus\"\ncopy_size = 0x20", "singleton = \"Menus\"\ncopy_size = 0x60");
-  change("open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" } }",
-         "open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" }, "
-         "npc_menu = { off = 0x200, ty = \"u32\", far = true, group = \"ui\" }, "
-         "box = { off = 0x204, ty = \"u32\", far = true, group = \"ui\" }, "
-         "windows = { off = 0x208, ty = \"ptr\", far = true, group = \"ui\" } }");
-  const auto cls = [&](const std::string& name, const std::string& size, const std::string& fields) {
-    layout += "\n[class." + name + "]\n" + size + "\nstatus = \"confirmed\"\n[class." + name + ".fields]\n" + fields;
-  };
-  cls("windows", "copy_size = 0x60",
-      "window = { off = 0x10, ty = \"ptr\", group = \"ui\" }\nup = { off = 0x58, ty = \"u32\", group = \"ui\" }\n"
-      "choice = { off = 0x178, ty = \"i32\", far = true, group = \"ui\" }\n");
-  cls("window", "copy_size = 0x8",
-      "kind = { off = 0x0, ty = \"ptr\", group = \"ui\", enum = \"talk_window\" }\n"
-      "kinds = { off = 0x80, ty = \"ptr\", far = true, group = \"ui\" }\n"
-      "goods = { off = 0x88, ty = \"ptr\", far = true, group = \"ui\" }\n");
-  cls("window_goods", "copy_size = 0x10",
-      "cells = { off = 0x8, ty = \"ptr\", group = \"ui\" }\n"
-      "things = { off = 0x40, ty = \"ptr\", far = true, group = \"ui\" }\n");
-  cls("goods_cells", "copy_size = 0x20",
-      "count = { off = 0x10, ty = \"i32\", group = \"ui\" }\nlit = { off = 0x14, ty = \"i32\", group = \"ui\" }\n"
-      "columns = { off = 0x18, ty = \"i32\", group = \"ui\" }\n");
-  cls("page_things", "copy_size = 0x28",
-      "first = { off = 0x18, ty = \"ptr\", group = \"ui\" }\nend = { off = 0x20, ty = \"ptr\", group = \"ui\" }\n");
-  cls("page_thing", "stride = 0x18",
-      "many = { off = 0x0, ty = \"u32\", group = \"ui\" }\nthing = { off = 0xC, ty = \"u32\", group = \"ui\" }\n"
-      "handle = { off = 0x10, ty = \"u32\", group = \"ui\" }\n");
-  cls("window_kinds", "copy_size = 0x10", "row = { off = 0x8, ty = \"ptr\", group = \"ui\" }\n");
-  cls("kinds_row", "copy_size = 0x8", "lit = { off = 0x4, ty = \"i32\", group = \"ui\" }\n");
-  layout += "\n[enum.talk_window]\nvalues = { 4096 = \"list\", 4608 = \"shop\" }\n";
-  auto gated = gate_image(*w.sys, w.builds);
-  REQUIRE(gated.has_value());
-  DiscoveryOptions options;
-  options.frame = FrameProvider::OwnThread;
-  options.partial = true;
-  const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
-  if (!d.has_value()) {
-    for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
+// The menus with a shop's page up: its cells, the row of its kinds and its own list, whose entries are `step` bytes long.
+struct PageWorld {
+  static WorldOptions options() {
+    WorldOptions o;
+    o.wares = true;  // for the kinds of the things in the player's own list
+    o.own = true;
+    return o;
   }
-  REQUIRE(d.has_value());
-  const std::uint64_t old = w.instance("menus"), menus = w.mem.alloc(0x400);
-  for (std::uint64_t at = 0; at < 0x20; at += 8) {
-    w.mem.put<std::uint64_t>(menus + at, w.mem.get<std::uint64_t>(old + at));
-  }
-  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
-  ErBackend backend(*w.sys, *d);
-  const auto gt = en::proto::GameThread::issue();
-  (void)backend.first_tick(gt, false);
-  CHECK(backend.ask_talk({}));
+  FakeWorld w{options()};
+  std::uint32_t step;
+  std::optional<Discovery> found;  // the backend goes by it
+  std::unique_ptr<ErBackend> backend;
+  en::proto::GameThread gt = en::proto::GameThread::issue();
+  std::uint64_t base = 0, menus = 0, windows = 0, window = 0, goods = 0, cells = 0, things = 0, kinds = 0, row = 0;
+  en::proto::WorldSnapshot snap;
 
-  const std::uint64_t windows = w.mem.alloc(0x200), window = w.mem.alloc(0x100), goods = w.mem.alloc(0x80),
-                      cells = w.mem.alloc(0x40), things = w.mem.alloc(0x40), kinds = w.mem.alloc(0x40),
-                      row = w.mem.alloc(0x40), list = w.mem.alloc(0x200);
+  explicit PageWorld(std::uint32_t entry) : step(entry) {
+    w.world();
+    std::string layout = w.layout;
+    const auto change = [&](const std::string& from, const std::string& to) {
+      const std::size_t at = layout.find(from);
+      REQUIRE(at != std::string::npos);
+      layout.replace(at, from.size(), to);
+    };
+    change("singleton = \"Menus\"\ncopy_size = 0x20", "singleton = \"Menus\"\ncopy_size = 0x60");
+    change("open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" } }",
+           "open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" }, "
+           "npc_menu = { off = 0x200, ty = \"u32\", far = true, group = \"ui\" }, "
+           "box = { off = 0x204, ty = \"u32\", far = true, group = \"ui\" }, "
+           "windows = { off = 0x208, ty = \"ptr\", far = true, group = \"ui\" } }");
+    const auto cls = [&](const std::string& name, const std::string& size, const std::string& fields) {
+      layout += "\n[class." + name + "]\n" + size + "\nstatus = \"confirmed\"\n[class." + name + ".fields]\n" + fields;
+    };
+    cls("windows", "copy_size = 0x60",
+        "window = { off = 0x10, ty = \"ptr\", group = \"ui\" }\nup = { off = 0x58, ty = \"u32\", group = \"ui\" }\n"
+        "choice = { off = 0x178, ty = \"i32\", far = true, group = \"ui\" }\n");
+    cls("window", "copy_size = 0x8",
+        "kind = { off = 0x0, ty = \"ptr\", group = \"ui\", enum = \"talk_window\" }\n"
+        "kinds = { off = 0x80, ty = \"ptr\", far = true, group = \"ui\" }\n"
+        "goods = { off = 0x88, ty = \"ptr\", far = true, group = \"ui\" }\n");
+    cls("window_goods", "copy_size = 0x10",
+        "cells = { off = 0x8, ty = \"ptr\", group = \"ui\" }\n"
+        "things = { off = 0x40, ty = \"ptr\", far = true, group = \"ui\" }\n");
+    cls("goods_cells", "copy_size = 0x20",
+        "count = { off = 0x10, ty = \"i32\", group = \"ui\" }\nlit = { off = 0x14, ty = \"i32\", group = \"ui\" }\n"
+        "columns = { off = 0x18, ty = \"i32\", group = \"ui\" }\n");
+    cls("page_things", "copy_size = 0x28",
+        "first = { off = 0x18, ty = \"ptr\", group = \"ui\" }\nend = { off = 0x20, ty = \"ptr\", group = \"ui\" }\n");
+    cls("page_thing", "stride = " + std::to_string(step),
+        "many = { off = 0x0, ty = \"u32\", group = \"ui\" }\nthing = { off = 0xC, ty = \"u32\", group = \"ui\" }\n"
+        "handle = { off = 0x10, ty = \"u32\", group = \"ui\" }\n");
+    cls("window_kinds", "copy_size = 0x10", "row = { off = 0x8, ty = \"ptr\", group = \"ui\" }\n");
+    cls("kinds_row", "copy_size = 0x8", "lit = { off = 0x4, ty = \"i32\", group = \"ui\" }\n");
+    layout += "\n[enum.talk_window]\nvalues = { 4096 = \"list\", 4608 = \"shop\" }\n";
+    auto gated = gate_image(*w.sys, w.builds);
+    REQUIRE(gated.has_value());
+    DiscoveryOptions options;
+    options.frame = FrameProvider::OwnThread;
+    options.partial = true;
+    auto d = discover(*w.sys, *gated, w.patterns, layout, options);
+    if (!d.has_value()) {
+      for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
+    }
+    REQUIRE(d.has_value());
+    const std::uint64_t old = w.instance("menus");
+    menus = w.mem.alloc(0x400);
+    for (std::uint64_t at = 0; at < 0x20; at += 8) {
+      w.mem.put<std::uint64_t>(menus + at, w.mem.get<std::uint64_t>(old + at));
+    }
+    w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+    found.emplace(std::move(*d));
+    base = found->module_base();
+    backend = std::make_unique<ErBackend>(*w.sys, *found);
+    (void)backend->first_tick(gt, false);
+    CHECK(backend->ask_talk({}));
+    windows = w.mem.alloc(0x200);
+    for (std::uint64_t* const of : {&window, &goods}) *of = w.mem.alloc(0x100);
+    for (std::uint64_t* const of : {&cells, &things, &kinds, &row}) *of = w.mem.alloc(0x40);
+    w.mem.put<std::uint64_t>(menus + 0x208, windows);
+    w.mem.put<std::uint64_t>(windows + 0x10, window);
+    w.mem.put<std::uint32_t>(windows + 0x58, 1);
+    w.mem.put<std::uint64_t>(window, base + 4608);
+    w.mem.put<std::uint64_t>(window + 0x80, kinds);
+    w.mem.put<std::uint64_t>(window + 0x88, goods);
+    w.mem.put<std::uint64_t>(goods + 0x8, cells);
+    w.mem.put<std::uint64_t>(goods + 0x40, things);
+    w.mem.put<std::uint64_t>(kinds + 0x8, row);
+    w.mem.put<std::uint32_t>(row + 0x4, 12);
+    w.mem.put<std::uint32_t>(cells + 0x18, 5);
+  }
+  void thing(std::uint64_t list, std::uint32_t at, std::uint32_t many, std::uint32_t number, std::uint32_t handle) {
+    w.mem.put<std::uint32_t>(list + std::uint64_t{at} * step, many);
+    w.mem.put<std::uint32_t>(list + std::uint64_t{at} * step + 0xC, number);
+    w.mem.put<std::uint32_t>(list + std::uint64_t{at} * step + 0x10, handle);
+  }
+  // The page with that list, as many cells as it has entries, and the first of them lit.
+  void show(std::uint64_t list, std::uint32_t count) {
+    w.mem.put<std::uint64_t>(things + 0x18, list);
+    w.mem.put<std::uint64_t>(things + 0x20, list + std::uint64_t{count} * step);
+    w.mem.put<std::uint32_t>(cells + 0x10, count);
+    w.mem.put<std::uint32_t>(cells + 0x14, 0);
+  }
+  const en::proto::Ui& look() {
+    REQUIRE(backend->snapshot(gt, snap).has_value());
+    return snap.ui;
+  }
+};
+
+TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own list, what stands there") {
   constexpr std::uint32_t kStep = 0x18;
+  PageWorld p(kStep);
+  FakeWorld& w = p.w;
+  ErBackend& backend = *p.backend;
+  const auto& gt = p.gt;
+  const std::uint64_t menus = p.menus, windows = p.windows, window = p.window, goods = p.goods, cells = p.cells,
+                      things = p.things, row = p.row, list = w.mem.alloc(0x200);
   const auto thing = [&](std::uint32_t at, std::uint32_t many, std::uint32_t number, std::uint32_t handle) {
-    w.mem.put<std::uint32_t>(list + at * kStep, many);
-    w.mem.put<std::uint32_t>(list + at * kStep + 0xC, number);
-    w.mem.put<std::uint32_t>(list + at * kStep + 0x10, handle);
+    p.thing(list, at, many, number, handle);
   };
   const auto length = [&](std::uint64_t bytes) { w.mem.put<std::uint64_t>(things + 0x20, list + bytes); };
   const auto put = [&](std::uint32_t count, std::uint32_t lit) {
     w.mem.put<std::uint32_t>(cells + 0x10, count);
     w.mem.put<std::uint32_t>(cells + 0x14, lit);
   };
-  w.mem.put<std::uint64_t>(menus + 0x208, windows);
-  w.mem.put<std::uint64_t>(windows + 0x10, window);
-  w.mem.put<std::uint32_t>(windows + 0x58, 1);
-  w.mem.put<std::uint64_t>(window, d->module_base() + 4608);
-  w.mem.put<std::uint64_t>(window + 0x80, kinds);
-  w.mem.put<std::uint64_t>(window + 0x88, goods);
-  w.mem.put<std::uint64_t>(goods + 0x8, cells);
-  w.mem.put<std::uint64_t>(goods + 0x40, things);
-  w.mem.put<std::uint64_t>(kinds + 0x8, row);
-  w.mem.put<std::uint32_t>(row + 0x4, 12);
-  w.mem.put<std::uint32_t>(cells + 0x18, 5);
   w.mem.put<std::uint64_t>(things + 0x18, list);
   thing(0, 1, 0x1000'2710u, 0x9080'00ECu);
   thing(1, 23, 0x4000'06A4u, 0xB000'06A4u);
@@ -3617,9 +3654,9 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
   w.mem.put<std::uint64_t>(goods + 0x8, cells);
   CHECK(look() == Told(second));
   // Another window has something else at those places, and one that has gone has anything there.
-  w.mem.put<std::uint64_t>(window, d->module_base() + 4096);
+  w.mem.put<std::uint64_t>(window, p.base + 4096);
   CHECK(look() == Told());
-  w.mem.put<std::uint64_t>(window, d->module_base() + 4608);
+  w.mem.put<std::uint64_t>(window, p.base + 4608);
   w.mem.put<std::uint32_t>(windows + 0x58, 0);
   CHECK(look() == Told());
   w.mem.put<std::uint32_t>(windows + 0x58, 1);
@@ -3638,7 +3675,7 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
   w.mem.put<std::uint64_t>(things + 0x18, list);
   copier.before_copy = nullptr;
   CHECK(look() == Told(second));
-  // How many of its cells hold a thing is told once the whole list was looked through, a piece a look.
+  // How many of its cells hold a thing is told once the whole list was looked through, four pieces a look.
   const auto counted = [&]() -> std::optional<std::uint32_t> {
     REQUIRE(backend.snapshot(gt, snap).has_value());
     if (!snap.ui.shop_page || !snap.ui.shop_page->counted) return std::nullopt;
@@ -3649,41 +3686,168 @@ TEST_CASE("backend: a shop's page tells which cell is lit and, by the page's own
   CHECK(counted() == Count(2));
   thing(2, 1, 0x4000'2710u, 1);
   CHECK(counted() == Count(3));
-  const std::uint64_t more = w.mem.alloc(400 * kStep);
-  for (std::uint32_t i = 0; i < 300; ++i) w.mem.put<std::uint32_t>(more + i * kStep + 0xC, 0x4000'1000u + i);
-  w.mem.put<std::uint32_t>(more + 300 * kStep + 0xC, 0xFFFF'FFFFu);
+  const std::uint64_t more = w.mem.alloc(1600 * kStep);
+  for (std::uint32_t i = 0; i < 1300; ++i) w.mem.put<std::uint32_t>(more + i * kStep + 0xC, 0x4000'1000u + i);
+  w.mem.put<std::uint32_t>(more + 1300 * kStep + 0xC, 0xFFFF'FFFFu);
   w.mem.put<std::uint64_t>(things + 0x18, more);
-  w.mem.put<std::uint64_t>(things + 0x20, more + 400 * kStep);
-  put(400, 1);
-  CHECK(counted() == std::nullopt);  // 170 of them, and then 340
+  w.mem.put<std::uint64_t>(things + 0x20, more + 1600 * kStep);
+  put(1600, 1);
+  CHECK(counted() == std::nullopt);  // 680 of them, and then 1,360
   CHECK(counted() == std::nullopt);
-  CHECK(counted() == Count(300));
-  w.mem.put<std::uint32_t>(more + 300 * kStep + 0xC, 0x4000'2000u);
-  CHECK(counted() == Count(300));
-  CHECK(counted() == Count(300));
-  CHECK(counted() == Count(301));
+  CHECK(counted() == Count(1300));
+  w.mem.put<std::uint32_t>(more + 1300 * kStep + 0xC, 0x4000'2000u);
+  CHECK(counted() == Count(1300));
+  CHECK(counted() == Count(1300));
+  CHECK(counted() == Count(1301));
   w.mem.put<std::uint32_t>(row + 0x4, 13);  // another tab: from the beginning, though the list stands where it stood
   CHECK(counted() == std::nullopt);
   CHECK(counted() == std::nullopt);
-  CHECK(counted() == Count(301));
+  CHECK(counted() == Count(1301));
   w.mem.put<std::uint32_t>(windows + 0x58, 0);
   CHECK(counted() == std::nullopt);
   w.mem.put<std::uint32_t>(windows + 0x58, 1);
   CHECK(counted() == std::nullopt);
   CHECK(counted() == std::nullopt);
-  CHECK(counted() == Count(301));
+  CHECK(counted() == Count(1301));
   // The same list with fewer, and another list with as many: each from the beginning.
-  w.mem.put<std::uint64_t>(things + 0x20, more + 200 * kStep);
-  put(200, 1);
+  w.mem.put<std::uint64_t>(things + 0x20, more + 800 * kStep);
+  put(800, 1);
   CHECK(counted() == std::nullopt);
-  CHECK(counted() == Count(200));
-  const std::uint64_t other = w.mem.alloc(200 * kStep);
+  CHECK(counted() == Count(800));
+  const std::uint64_t other = w.mem.alloc(800 * kStep);
   for (std::uint32_t i = 0; i < 50; ++i) w.mem.put<std::uint32_t>(other + i * kStep + 0xC, 0x4000'1000u + i);
   w.mem.put<std::uint64_t>(things + 0x18, other);
-  w.mem.put<std::uint64_t>(things + 0x20, other + 200 * kStep);
+  w.mem.put<std::uint64_t>(things + 0x20, other + 800 * kStep);
   CHECK(counted() == std::nullopt);
   CHECK(counted() == Count(50));
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
+}
+
+TEST_CASE("backend: what stands in each cell of a shop's page is told once the whole list read the same twice") {
+  PageWorld p(0xD8);  // 18 entries to a piece, 72 to a look
+  using en::proto::ItemKind;
+  using en::proto::page_thing;
+  using en::proto::PageThing;
+  using Things = std::vector<PageThing>;
+  const auto told = [&]() -> Things {
+    const auto& ui = p.look();
+    return {ui.page_things.begin(), ui.page_things.end()};
+  };
+  const auto after = [&](int looks) {  // what each look but the last tells is nothing
+    for (int i = 1; i < looks; ++i) CHECK(told().empty());
+    return told();
+  };
+  // A thing of each kind, between empty cells told by nothing and by all ones.
+  const std::uint64_t five = p.w.mem.alloc(8 * 0xD8);
+  p.thing(five, 0, 3, 0x4000'06A4u, 0xB000'06A4u);
+  p.thing(five, 1, 0, 0, 0x1234u);
+  p.thing(five, 2, 1, 0x000F'4240u, 0x8080'0001u);
+  p.thing(five, 3, 1, 0xFFFF'FFFFu, 0xFFFF'FFFFu);
+  p.thing(five, 4, 1, 0x1000'2710u, 0x9080'00ECu);
+  p.thing(five, 5, 1, 0x2000'03E8u, 0xA080'0002u);
+  p.thing(five, 6, 1, 0x8000'2710u, 0xC080'0003u);
+  p.thing(five, 7, 9, 0x4000'06A4u, 0);
+  p.show(five, 8);
+  const Things all{{page_thing(ItemKind::Goods, 1700), 0xB000'06A4u},
+                   {},
+                   {page_thing(ItemKind::Weapon, 1'000'000), 0x8080'0001u},
+                   {},
+                   {page_thing(ItemKind::Armour, 10'000), 0x9080'00ECu},
+                   {page_thing(ItemKind::Talisman, 1000), 0xA080'0002u},
+                   {page_thing(ItemKind::Ash, 10'000), 0xC080'0003u},
+                   {page_thing(ItemKind::Goods, 1700), 0}};
+  CHECK(after(2) == all);
+  CHECK(told() == all);
+  CHECK(p.snap.ui.shop_page->filled == 6);
+  // How many there are, and which cell is lit, are no part of it.
+  p.w.mem.put<std::uint32_t>(five, 2);
+  p.w.mem.put<std::uint32_t>(p.cells + 0x14, 4);
+  CHECK(told() == all);
+  // Two things that change places, with everything else as it was; a handle alone; and a cell that empties.
+  p.thing(five, 4, 1, 0x2000'03E8u, 0xA080'0002u);
+  p.thing(five, 5, 1, 0x1000'2710u, 0x9080'00ECu);
+  Things now = all;
+  std::swap(now[4], now[5]);
+  CHECK(after(2) == now);
+  p.w.mem.put<std::uint32_t>(five + 7 * 0xD8 + 0x10, 77);
+  now[7].one = 77;
+  CHECK(after(2) == now);
+  p.thing(five, 2, 0, 0, 0);
+  now[2] = {};
+  CHECK(after(2) == now);
+  p.w.mem.put<std::uint32_t>(five + 0x10, 78);  // the first of them: the rest of that round reads as before
+  now[0].one = 78;
+  CHECK(after(2) == now);
+  // A kind that no list has, or a number of nothing, at one place: the page isn't told at all.
+  for (const std::uint32_t odd : {0x5000'2710u, 0x3000'0001u, 0x4000'0000u, 0x1000'0000u}) {
+    p.thing(five, 2, 1, odd, 5);
+    CHECK(after(4).empty());
+    CHECK(p.snap.ui.shop_page->filled == 6);
+  }
+  p.thing(five, 2, 0, 0, 0);
+  CHECK(after(2) == now);
+  // Another tab, another window, and a list that has gone elsewhere: each from the beginning.
+  p.w.mem.put<std::uint32_t>(p.row + 0x4, 3);
+  CHECK(after(2) == now);
+  p.w.mem.put<std::uint32_t>(p.windows + 0x58, 0);
+  CHECK(told().empty());
+  p.w.mem.put<std::uint32_t>(p.windows + 0x58, 1);
+  CHECK(after(2) == now);
+  const std::uint64_t moved = p.w.mem.alloc(8 * 0xD8);
+  for (std::uint64_t at = 0; at < 8 * 0xD8; at += 8) p.w.mem.put(moved + at, p.w.mem.get<std::uint64_t>(five + at));
+  p.show(moved, 8);
+  CHECK(after(2) == now);
+  // Nothing where the page has more cells than its list has entries, and nothing on a page that is empty.
+  p.w.mem.put<std::uint32_t>(p.cells + 0x10, 10);
+  CHECK(after(3).empty());
+  p.show(moved, 0);
+  CHECK(after(3).empty());
+
+  // As many as there is room for, in six looks a round; one more, and nothing is told of it but the count.
+  const std::uint64_t many = p.w.mem.alloc(401 * 0xD8);
+  Things long_one;
+  for (std::uint32_t i = 0; i < 401; ++i) {
+    p.thing(many, i, 1, 0x4000'1000u + i, 0xB000'1000u + i);
+    if (i < 400) long_one.push_back({page_thing(ItemKind::Goods, 0x1000 + i), 0xB000'1000u + i});
+  }
+  p.show(many, 401);
+  CHECK(after(32).empty());
+  CHECK(p.snap.ui.shop_page->filled == 401);
+  p.show(many, 400);
+  CHECK(after(12) == long_one);
+  CHECK(told() == long_one);
+  // A list that is sorted anew while it is looked through: never half old and half new, wherever the look stands.
+  for (int lead = 0; lead < 6; ++lead) {
+    CAPTURE(lead);
+    for (int i = 0; i < lead; ++i) CHECK(told() == long_one);
+    for (std::uint32_t i = 0; i < 400; ++i) p.thing(many, i, 1, 0x4000'1000u + 399 - i, 0xB000'1000u + 399 - i);
+    Things other(long_one.rbegin(), long_one.rend());
+    int looks = 0;
+    for (; looks < 20; ++looks) {
+      if (const Things t = told(); !t.empty()) {
+        CHECK(t == other);
+        break;
+      }
+    }
+    CHECK(looks >= 11);
+    CHECK(looks <= 12);
+    for (std::uint32_t i = 0; i < 400; ++i) p.thing(many, i, 1, 0x4000'1000u + i, 0xB000'1000u + i);
+    while (told() != long_one) REQUIRE(++looks < 60);
+  }
+  // The list goes elsewhere, or gets longer, in the middle of a look: what was read then may be anything.
+  auto& copier = p.w.sys->fake_copier();
+  for (const std::uint64_t which : {p.things + 0x18, p.things + 0x20}) {
+    const auto was = p.w.mem.get<std::uint64_t>(which);
+    int seen = 0;
+    copier.before_copy = [&](std::uint64_t address) {
+      if (address >= many && address < many + 400 * 0xD8 && ++seen == 2) p.w.mem.put<std::uint64_t>(which, was + 0xD8);
+    };
+    CHECK(told().empty());
+    copier.before_copy = nullptr;
+    p.w.mem.put<std::uint64_t>(which, was);
+    CHECK(after(12) == long_one);
+  }
+  CHECK(p.backend->book().state(Group::Ui) != GroupState::Tripped);
 }
 
 TEST_CASE("backend: the game's talk record is read through the layout only where the build places the talks' "

@@ -158,6 +158,7 @@ class Wares {
   // order. Goods that are shown stay where they are until they are put away.
   using Kinds = std::array<bool, proto::kItemKinds>;
   void ordered(const Kinds& kinds);
+  static void put_in_order(std::vector<Good>& goods, const Kinds& ordered);
   void held(std::optional<std::uint32_t> runes);  // what the player has
   void turn(std::string_view tab);                // the player turned to it (GRACEUI_LIST_TAB)
   void tick(std::uint64_t now_ms);
@@ -194,7 +195,6 @@ class Wares {
   };
   void look(std::uint64_t now_ms);
   void taken(const proto::WaresTold& told, std::uint64_t now_ms);  // the end of the goods
-  void put_in_order(std::vector<Good>& goods) const;
   void next_words(std::uint64_t now_ms);
   void next_pictures();
   void place_cells();

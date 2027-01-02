@@ -171,7 +171,7 @@ void Wares::own(std::vector<Good> goods, std::size_t carried, bool whole, std::u
   if (whole != whole_ || carried != carried_) body_new_ = true;
   whole_ = whole;
   carried_ = carried;
-  put_in_order(goods);
+  put_in_order(goods, ordered_);
   const bool changed = goods != goods_;
   goods_ = std::move(goods);
   if (!std::exchange(known_, true)) body_now_ = true;
@@ -352,7 +352,7 @@ void Wares::told(const WaresTold& told, std::uint64_t now_ms) {
 void Wares::ordered(const Kinds& kinds) {
   if (shown_ || kinds == ordered_) return;
   ordered_ = kinds;
-  put_in_order(goods_);
+  put_in_order(goods_, ordered_);
 }
 
 // Kind after kind, whatever shelf each stands on: in the order of the inventory's own tabs (kTabs), which a merchant's page
@@ -360,9 +360,9 @@ void Wares::ordered(const Kinds& kinds) {
 // has no kind stands at the end. In a kind by the game's number, where that can be told to be one to sort by; what has
 // none then stands behind, and all the rest by the shop's rows, or as the player's own were told, whatever order they
 // stood in before.
-void Wares::put_in_order(std::vector<Good>& goods) const {
+void Wares::put_in_order(std::vector<Good>& goods, const Kinds& ordered) {
   std::ranges::sort(goods, {}, [&](const Good& g) {
-    const bool by = g.thing && g.order && ordered_[static_cast<std::size_t>(*g.thing)];
+    const bool by = g.thing && g.order && ordered[static_cast<std::size_t>(*g.thing)];
     return std::tuple(g.tab ? static_cast<std::size_t>(*g.tab) : kTabs.size(),
                       by ? *g.order : std::numeric_limits<std::uint32_t>::max(), g.at);
   });
@@ -381,7 +381,7 @@ void Wares::taken(const WaresTold& told, std::uint64_t now_ms) {
   }
   unread_ = false;
   counts_.more = told.got == WaresTold::Got::More;
-  put_in_order(coming_);
+  put_in_order(coming_, ordered_);
   const bool changed = !known_ || coming_ != goods_;
   goods_ = std::exchange(coming_, {});
   const bool first = !std::exchange(known_, true);
